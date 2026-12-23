@@ -1,0 +1,136 @@
+/* 任我行 · 新壳
+   纸、白卡、发丝线、宋体、一点绿。
+   首页三个入口的比例照旧页面实测值：一列扁行，标题 42px。 */
+
+:root{
+  --card:#FFFFFF;
+  --faint:var(--ui-muted);
+  --rule:#D9D2C1;
+  --sage:var(--ui-tool-fg);
+  --sage-deep:var(--ui-pressed);
+  --sage-wash:var(--ui-tint);
+  --tab:66px;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",serif;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+html,body{margin:0;height:100%}
+body{
+  background:var(--canvas);
+  color:var(--ink);
+  font-family:var(--ui-sans);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+.page{
+  max-width:430px;
+  margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 38px) 20px calc(var(--tab) + env(safe-area-inset-bottom) + 20px);
+}
+
+/* ── 抬头：两行，第二行绿；标题下一条实线把目次与标题分开 ── */
+.head{
+  padding-bottom:24px;
+  border-bottom:1px solid var(--rule);
+}
+.headline{
+  margin:0;
+  font-family:var(--serif);
+  font-size:42px;
+  line-height:1.28;
+  font-weight:600;
+  letter-spacing:.005em;
+  color:var(--ink);
+}
+.headline em{
+  display:block;
+  font-style:normal;
+  color:var(--sage);
+}
+
+/* ── 三个入口：一列扁行，与旧页面同比例 ───────────────── */
+.doors{
+  display:flex;
+  flex-direction:column;
+  margin-top:14px;
+}
+.door{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  height:104px;
+  padding:0 4px 0 2px;
+  border:0;
+  border-bottom:1px solid var(--line);
+  background:none;
+  font:inherit;
+  color:inherit;
+  text-align:left;
+  cursor:pointer;
+  transition:opacity .14s ease;
+}
+.door:last-child{border-bottom:0}
+.door:active{opacity:.5}
+.door:focus-visible{outline:2px solid var(--sage-deep);outline-offset:-2px}
+
+.door-name{
+  font-family:var(--serif);
+  font-size:23px;
+  font-weight:600;
+  letter-spacing:.03em;
+  line-height:1.2;
+}
+.door-action{
+  flex:none;
+  margin-left:auto;
+  display:grid;
+  place-items:center;
+  width:26px;
+  height:26px;
+  color:var(--faint);
+}
+.door-action svg{width:15px;height:15px}
+
+/* 第一项是新增计划，箭头给一点绿，跟后面两条区分开 */
+.door:first-child .door-action{color:var(--sage)}
+
+/* ── 底栏 ─────────────────────────────────────────── */
+.tabbar{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:5;
+  max-width:430px;
+  margin:0 auto;
+  height:calc(var(--tab) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  background:var(--canvas);
+  backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);
+}
+.tab{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  border:0;
+  background:none;
+  font:inherit;
+  font:var(--ui-minor);
+  letter-spacing:.05em;
+  color:var(--faint);
+  cursor:pointer;
+}
+.tab svg{width:var(--ui-icon-size);height:var(--ui-icon-size)}
+.tab.is-on{color:var(--ui-tool-fg)}
+.tab:focus-visible{outline:2px solid var(--sage-deep);outline-offset:-6px}
+
+@media (min-width:431px){
+  body{background:#fbfcf9}
+}

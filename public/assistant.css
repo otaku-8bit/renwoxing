@@ -1,0 +1,1030 @@
+.ai-dialog{width:min(720px,calc(100vw - 32px));max-height:90dvh;box-sizing:border-box;padding:24px;border:0;border-radius:16px;background:#fffefb;color:#3b3833;box-shadow:0 16px 60px #3b383340;overflow:auto;font-size:14px}
+.ai-dialog::backdrop{background:#3b383360}.ai-header{display:flex;align-items:center;justify-content:space-between;gap:16px}.ai-header h2{margin:0;font-size:24px}.ai-dialog button{font:inherit;cursor:pointer;min-height:44px;padding:9px 14px;border:1px solid #ddd5c6;border-radius:8px;background:transparent;color:#3b3833}.ai-dialog button:disabled{opacity:.5;cursor:default}.ai-dialog button:focus-visible,.ai-dialog summary:focus-visible{outline:2px solid #7e9678;outline-offset:3px}.ai-dialog .ai-primary{background:#e8a87c;border-color:transparent;font-weight:650}.ai-header button{border:0}.ai-intro,.ai-dialog small,.ai-settings p{font-size:12px;color:#8a8478;line-height:1.7}.ai-toolbar{display:flex;align-items:center;gap:8px;margin:16px 0}.ai-toolbar>span{flex:1;font-size:12px;color:#8a8478}.ai-dialog details{margin:16px 0}.ai-dialog summary{cursor:pointer;min-height:32px;font-weight:550}.ai-settings{display:grid;gap:16px}.ai-settings fieldset{border:0;padding:0;display:grid;gap:14px;margin:12px 0}.ai-settings legend{font-weight:650;font-size:16px;margin-bottom:12px}.ai-settings label,.ai-compose{display:grid;gap:8px}.ai-dialog input:not([type=checkbox]),.ai-dialog textarea{box-sizing:border-box;width:100%;min-width:0;background:#f4f0e8;border:1px solid #ddd5c6;border-radius:8px;padding:11px;font:inherit;color:#3b3833;caret-color:#7e9678}.ai-dialog input:not([type=checkbox]){min-height:44px}.ai-dialog textarea{resize:vertical;min-height:90px}.ai-dialog .ai-check{display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-size:12px;line-height:1.6}.ai-check input{accent-color:#7e9678;width:17px;height:17px;flex:none;margin:1px 0}.ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ai-message{padding:18px 0;border-top:1px solid #ddd5c6}.ai-message strong{font-size:12px;color:#7e9678}.ai-message.is-user strong{color:#8a8478}.ai-message p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:8px 0}.ai-progress{font-size:12px;color:#8a8478}.ai-warning,.ai-status.error,.ai-message.is-error p{color:#a43724;font-size:13px;line-height:1.7}.ai-proposal{border-top:2px solid #7e9678;padding-top:16px;margin:20px 0}.ai-proposal h3{font-size:20px;margin:0 0 12px}.ai-proposal p,.ai-proposal li{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.ai-draft-day{margin:16px 0}.ai-draft-day h4{margin:0}.ai-draft-day ol{padding-left:22px;margin:8px 0}.ai-draft-day small{display:block}.ai-compose{border-top:1px solid #ddd5c6;padding-top:20px;margin-top:20px}.ai-sources li{margin:8px 0;overflow-wrap:anywhere}.ai-sources small{display:block}.ai-sources a{color:#7e9678;text-underline-offset:3px}.ai-settings a{color:#7e9678;text-underline-offset:2px;overflow-wrap:anywhere}.ai-status{font-size:13px;line-height:1.7;margin-bottom:0}.ai-dialog ::selection{background:#f7e3d2}.ai-dialog{scrollbar-width:thin;scrollbar-color:#cfc8ba transparent}
+.wb-heading-actions{display:flex;gap:8px}.wb-heading-actions button{background:#fffefb;border:1px solid #ddd5c6;border-radius:10px;padding:10px 14px;min-height:44px;color:#3b3833}.wb-heading-actions [data-ai-assistant]{color:#7e9678}
+@media(max-width:640px){.ai-dialog{width:calc(100vw - 20px);padding:18px;max-height:92dvh}.ai-header h2{font-size:21px}.ai-toolbar{flex-wrap:wrap}.ai-toolbar>span{flex-basis:100%}.wb-heading-actions{gap:6px}.wb-heading-actions button{padding:8px;font-size:12px!important}.ai-actions>button{flex:1}}
+
+/* Conversation surface: brand header, quiet reading column, anchored composer. */
+.ai-dialog.is-chat{--ai-ink:#3b3833;--ai-muted:#58624f;--ai-line:#c4c9b7;--ai-accent:#7e9678;--ai-frame:#dce3cf;--ai-canvas:#f0eee3;--ai-paper:#fffefb;width:min(760px,calc(100vw - 24px));height:min(860px,94dvh);max-height:94dvh;padding:0;overflow:hidden;border:1px solid #778568;border-radius:16px;background:var(--ai-frame);box-shadow:none}
+.ai-dialog.is-chat[open]{display:flex;flex-direction:column}
+.is-chat::backdrop{background:#3b38334d}
+.ai-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.is-chat .ai-header{padding:22px 28px 4px;flex:none;background:var(--ai-frame)}
+.is-chat .ai-header h2{font-size:23px;letter-spacing:-.025em;line-height:1.35}
+.ai-brand-mark{display:grid;place-items:center;width:36px;height:40px;color:#7e9678}
+.ai-brand-mark svg{width:32px;height:32px}
+.is-chat .ai-header button{display:grid;place-items:center;width:44px;padding:10px;color:var(--ai-muted);border:0;border-radius:50%}
+.is-chat .ai-header button svg{width:20px;height:20px}
+.is-chat .ai-header button:hover{background:#eeece2}
+.is-chat .ai-toolbar{margin:0;padding:0 28px 14px 76px;border-bottom:1px solid #adb99c;flex:none;background:var(--ai-frame)}
+.is-chat .ai-toolbar>span{font-size:12px;font-variant-numeric:tabular-nums;color:#4e5c43}.ai-trip-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}.ai-trip-meta>span{display:inline-flex;align-items:center;gap:5px}.ai-trip-meta svg{width:14px;height:14px;flex:none}
+.is-chat .ai-toolbar button{display:flex;align-items:center;gap:7px;border:0;color:var(--ai-muted);font-size:12px;padding:0 10px;min-height:36px}
+.is-chat .ai-toolbar button svg{width:16px;height:16px}
+.is-chat .ai-toolbar button:hover{background:#eeece2;color:var(--ai-ink)}
+.ai-scroll{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 32px 28px;scrollbar-width:thin;scrollbar-color:#c6c6b9 transparent;scroll-padding:20px;background:var(--ai-canvas)}
+.is-chat .ai-options{margin:12px 0 26px}
+.is-chat .ai-options summary{font-size:12px;color:var(--ai-muted);font-weight:400;min-height:40px;align-content:center}
+.ai-summary-label{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}.ai-summary-label svg{width:18px;height:18px;color:#596849}
+.is-chat .ai-options[open]{padding-bottom:12px;border-bottom:1px solid var(--ai-line)}
+/* 行程结束之后：助手还在，但只读。一句话说清楚，别让人对着按钮猜。 */
+.ai-readonly{margin:12px 0 0;padding:8px 12px;border:1px dashed #cfd4c0;border-radius:10px;font-size:12px;line-height:1.6;letter-spacing:.02em;color:var(--ai-muted,#58624f)}
+/* 已结束：排程定格，勾选「行程锁定」没有意义，直接收起来 */
+.ai-dialog.is-readonly .ai-options{display:none}
+.ai-welcome{padding:clamp(24px,7vh,70px) 0 42px;max-width:520px}
+.ai-welcome h3{font-size:clamp(26px,4vw,34px);font-weight:650;letter-spacing:-.03em;margin:0 0 14px;line-height:1.4;text-wrap:balance}
+.ai-welcome>p{font-size:15px;color:var(--ai-muted);line-height:1.8;margin:0 0 30px}
+.ai-suggestions{display:flex;flex-wrap:wrap;gap:10px}
+.ai-suggestions button{font-size:13px;background:transparent;border:1px solid var(--ai-line);border-radius:10px;padding:10px 14px}
+.ai-suggestions button:hover{background:#f4f0e8}
+.is-chat .ai-message{border:1px solid #d1d4c4;border-radius:4px 14px 14px 14px;background:var(--ai-paper);padding:18px 20px;margin:24px 0 28px}
+.is-chat .ai-message>strong{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px;color:var(--ai-muted);margin-bottom:12px}
+.ai-reply-mark{display:inline-flex;color:#4e6140;background:#eaefe3;padding:5px;border-radius:50%}
+.ai-reply-mark svg{width:20px;height:20px}
+.ai-message>strong small{font-size:11px;font-weight:400;margin-left:auto;color:var(--ai-muted)}
+.is-chat .ai-message.is-user{background:#f4dcc5;border-color:#d1ae8c;border-radius:14px 14px 4px 14px;padding:12px 18px;width:fit-content;max-width:85%;margin-left:auto}
+.is-chat .ai-message.is-user>strong{display:none}
+.is-chat .ai-message.is-user p{margin:0;white-space:pre-wrap}
+.ai-message-body{font-size:15px;line-height:1.9;overflow-wrap:anywhere;color:var(--ai-ink)}
+.is-chat .ai-message-body p{white-space:normal;line-height:1.9;margin:8px 0 16px}
+.is-chat .ai-message-body strong{font-size:inherit;font-weight:650;color:inherit}
+.ai-message-body h1,.ai-message-body h2,.ai-message-body h3,.ai-message-body h4{font-size:17px;font-weight:650;margin:26px 0 10px;line-height:1.5;letter-spacing:0}
+.ai-message-body>:first-child{margin-top:0}.ai-message-body>:last-child{margin-bottom:0}
+.ai-message-body ul,.ai-message-body ol{padding-left:22px;margin:10px 0 20px}
+.ai-message-body li{margin:8px 0;padding-left:3px}.ai-message-body li::marker{color:#808373}
+.ai-message-body a{color:var(--ai-accent);text-underline-offset:3px}
+.ai-message-body pre{overflow:auto;padding:14px;background:#efeee6;border-radius:8px}
+.ai-message-body code{font-size:13px}.ai-message-body table{display:block;max-width:100%;overflow:auto;border-collapse:collapse;font-size:13px}
+.ai-message-body td,.ai-message-body th{padding:10px;border-bottom:1px solid var(--ai-line);text-align:left;white-space:normal}
+.ai-message-body th{background:#f4f0e8}.ai-message-body blockquote{margin:16px 0;padding-left:14px;border-left:1px solid #bcbfb0;color:#62655a}
+.ai-message-body hr{border:0;border-top:1px solid var(--ai-line);margin:24px 0}
+.is-chat .ai-progress{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ai-muted);margin:18px 0}
+.is-chat .ai-progress:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ai-accent)}
+.is-chat .ai-proposal{border-top:1px solid var(--ai-line);padding:24px 0 0;margin:30px 0 16px}
+.is-chat .ai-proposal h3{font-size:22px;letter-spacing:-.02em}.is-chat .ai-draft-day{padding:16px 0;border-bottom:1px solid var(--ai-line);margin:0}
+.is-chat .ai-draft-day h4{font-size:14px;font-variant-numeric:tabular-nums}.is-chat .ai-draft-day li{margin:10px 0}
+.is-chat .ai-compose{flex:none;margin:0;padding:10px 20px 10px;display:block;border-top:1px solid #adb99c;background:var(--ai-frame)}
+.ai-input-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ai-input-box{border:1px solid #849273;background:var(--ai-paper);border-radius:14px;transition:border-color .18s ease}
+.ai-input-box:focus-within{border-color:var(--ai-accent)}
+.is-chat .ai-compose textarea{display:block;border:0;background:transparent;outline:0;box-shadow:none;border-radius:14px;padding:12px 16px 2px;resize:none;min-height:44px;max-height:132px;font-size:16px;line-height:1.55}
+.is-chat .ai-compose textarea::placeholder{color:#707267;opacity:1}
+.ai-compose-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px;padding:0 8px 6px}
+.ai-send-actions{display:flex;align-items:center;gap:6px;margin-left:auto}.ai-model-tag{font-size:11px;line-height:1;letter-spacing:.04em;color:var(--ai-muted);white-space:nowrap;user-select:none;padding-right:2px}.ai-model-tag.is-pro{color:#8d3c23;font-weight:650}
+.ai-dialog .ai-send{width:44px;height:44px;border-radius:50%;background:#e8a87c;color:#3b3833;padding:11px;border:0}
+.ai-send svg{width:22px;height:22px;display:block}.ai-dialog .ai-send:hover:enabled{background:#ee9169}.ai-dialog .ai-send:active:enabled{background:#e86e39}
+.ai-dialog [data-ai-stop]{font-size:12px;border:0}
+.ai-deep-toggle{display:flex;align-items:center;gap:7px;position:relative;cursor:pointer;min-height:44px;padding:0 9px;border-radius:9px;color:var(--ai-muted);font-size:12px;user-select:none}
+.ai-deep-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.ai-deep-toggle svg{width:17px;height:17px}
+.ai-switch-track{display:inline-flex;align-items:center;width:24px;height:14px;border:1px solid #919486;border-radius:9px;margin-left:3px;padding:2px;box-sizing:border-box}
+.ai-switch-track:after{content:'';width:8px;height:8px;background:#73776a;border-radius:50%}
+.ai-deep-toggle:has(input:checked){background:#f8e8da;color:#8d3c23}
+.ai-deep-toggle:has(input:checked) .ai-switch-track{background:#7e9678;border-color:#7e9678;justify-content:flex-end}
+.ai-deep-toggle:has(input:checked) .ai-switch-track:after{background:#fffefb}
+.ai-deep-toggle:has(input:focus-visible){outline:2px solid var(--ai-accent);outline-offset:2px}
+.ai-deep-toggle:has(input:disabled){cursor:default;opacity:.6}.ai-deep-toggle:hover{background:#efede3}
+/* 「查社交攻略」跟深度思考并排，和深度思考共用一套尺寸与底色，但没有开关滑块 —— 它是单次授权。 */
+.ai-social-toggle{display:flex;align-items:center;gap:6px;position:relative;cursor:pointer;min-height:44px;padding:0 9px;border-radius:9px;color:var(--ai-muted);font-size:12px;user-select:none}
+.ai-social-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.ai-social-toggle svg{width:16px;height:16px;flex:none}
+.ai-social-toggle:has(input:checked){background:#f8e8da;color:#8d3c23}
+.ai-social-toggle:has(input:focus-visible){outline:2px solid var(--ai-accent);outline-offset:2px}
+.ai-social-toggle:has(input:disabled){opacity:.55;cursor:default}
+.ai-social-toggle:hover{background:#efede3}
+.ai-social-cost{display:none;margin:5px 6px 0;font-size:11px;line-height:1.5;color:#8d3c23}
+.ai-compose:has([data-ai-social]:checked) .ai-social-cost{display:block}
+
+.is-chat .ai-status{flex:none;margin:0;padding:0 24px 8px;background:var(--ai-frame);color:var(--ai-muted);font-size:12px}
+.is-chat .ai-status:empty{display:none}.is-chat .ai-status.error{color:#a43724}
+.ai-dialog button:hover:enabled{border-color:#a9ad9d}.ai-dialog [hidden]{display:none!important}
+@media(max-width:640px){
+.ai-dialog.is-chat{width:calc(100vw - 16px);height:94dvh;max-height:94dvh;max-width:none;border-radius:16px}
+.is-chat .ai-header{padding:16px 18px 0}.is-chat .ai-header h2{font-size:21px}.ai-heading{gap:8px}.ai-brand-mark{width:28px}.ai-brand-mark svg{width:27px;height:27px}
+.is-chat .ai-toolbar{padding:0 18px 10px 54px;flex-wrap:nowrap;gap:4px}.is-chat .ai-toolbar>span{flex-basis:auto;font-size:11px}.is-chat .ai-toolbar button{font-size:11px;padding:0 6px;min-height:44px}
+.ai-scroll{padding:0 14px 14px}.is-chat .ai-message{padding:16px}.ai-trip-meta{gap:6px 10px}.is-chat .ai-compose{padding:8px 10px 8px}.ai-welcome{padding-top:28px}
+.ai-message-body{font-size:15px}.is-chat .ai-message.is-user{max-width:90%;padding:10px 14px}.is-chat .ai-status{padding:0 14px 8px}.ai-dialog .ai-send-actions button{flex:none}.is-chat .ai-compose textarea{padding:11px 14px 2px}.ai-compose-actions{gap:2px;padding:0 6px 6px}.ai-deep-toggle,.ai-social-toggle{padding:0 7px;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.ai-input-box{transition:none}}
+
+/* Context references stay close to the composer; details share the scroll area. */
+.ai-reference-tags{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;margin:0;padding:5px 9px;border-bottom:1px solid #dde2d2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.ai-reference-label{font-size:11px;color:#4d5844;letter-spacing:.02em}
+.ai-reference-tags::-webkit-scrollbar{display:none}.ai-reference-tags>*{flex:none}.ai-reference-tags svg{width:15px;height:15px;flex:none}
+.ai-dialog .ai-reference-tags button{display:inline-flex;align-items:center;gap:4px;min-height:26px;font-size:11px;padding:2px 7px;border-radius:7px;background:transparent;color:var(--ui-active)}
+.ai-dialog .ai-reference-base{border:1px solid #a7b19b}
+.ai-dialog .ai-reference-add{border:1px dashed #87977a}
+.ai-reference-chip{display:inline-flex;max-width:100%;background:#fffefb;border:1px solid #a7b19b;border-radius:8px;overflow:hidden}
+.ai-dialog .ai-reference-chip button{border:0;border-radius:0;min-width:0}.ai-reference-chip button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+.ai-dialog .ai-reference-chip button:last-child{padding:6px 8px;border-left:1px solid #d6dccd;flex:none}
+.ai-dialog .ai-reference-tags button:hover:enabled{background:#e9eedd}
+.ai-dialog .ai-reference-tags button:focus-visible,.ai-reference-panel button:focus-visible{outline:2px solid #7e9678;outline-offset:-2px}
+.ai-reference-panel{background:#fffefb;border:1px solid #bcc5af;border-radius:12px;margin:14px 0;padding:14px 16px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.ai-reference-panel-head{display:flex;align-items:center;justify-content:space-between;color:#56614b;font-size:12px}
+.ai-dialog .ai-reference-panel-head button{padding:8px;width:36px;height:36px;min-height:36px;border:0;background:transparent}.ai-reference-panel-head svg{width:18px;height:18px}
+.ai-reference-panel h3{font-size:17px;margin:0 0 8px}.ai-reference-panel p{margin:8px 0;color:#4f5749}.ai-reference-panel>small{display:block;color:#59604f;font-size:12px;border-top:1px solid #ddd5c6;padding-top:10px;margin-top:12px}
+.ai-reference-panel dl{margin:10px 0}.ai-reference-panel dt{font-weight:600;color:#3f4b36}.ai-reference-panel dd{margin:0 0 8px;white-space:pre-wrap}
+.ai-reference-list{max-height:200px;overflow:auto;overscroll-behavior:contain}.ai-reference-list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #ddd5c6}.ai-reference-list>div>span{min-width:0}.ai-reference-list small{display:block;color:#59604f}.ai-dialog .ai-reference-list button{font-size:12px;white-space:nowrap;min-height:40px;padding:6px 12px}
+@media(pointer:coarse){.ai-dialog .ai-reference-tags button{min-height:36px}.ai-dialog .ai-reference-chip button:last-child{min-width:36px}}
+
+/* Reusable seven-day forecast, independent of model-authored Markdown. */
+.weather-card{min-width:0;margin:20px 0 4px;padding:16px 0 0;border-top:1px solid #d1d4c4;color:#3b3833;font-size:12px}
+.weather-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.weather-heading h4{font-size:17px;line-height:1.5;margin:0;overflow-wrap:anywhere}.weather-heading h4 span{font-size:12px;font-weight:400;color:#58624f;margin-left:10px}.weather-region{color:#58624f;flex:none}
+.weather-days{display:grid;grid-template-columns:repeat(7,minmax(74px,1fr));gap:3px;overflow-x:auto;padding:3px 1px 8px;scrollbar-width:thin;scrollbar-color:#aab69b transparent;overscroll-behavior-x:contain;border-radius:8px}
+.weather-days:focus-visible{outline:2px solid #7e9678;outline-offset:2px}
+.weather-day{display:flex;flex-direction:column;align-items:center;padding:10px 2px 6px;border-radius:8px;gap:5px;font-variant-numeric:tabular-nums;white-space:nowrap}.weather-day.is-trip{background:#eaefe3}
+.weather-date{font-weight:650;font-size:13px}.weather-weekday,.weather-rain{color:#58624f;font-size:11px}.weather-icon{display:block;width:30px;height:32px;margin:6px 0;color:#52634a}.weather-icon.is-sun,.weather-icon.is-cloud-sun{color:#a35d24}.weather-icon.is-rain,.weather-icon.is-storm,.weather-icon.is-snow{color:#426679}
+.weather-temperature{font-size:13px;line-height:1.7}.weather-temperature span{color:#737b69;font-weight:400}.weather-trip{min-height:16px;font-size:10px;font-weight:600;color:#4b5e3c}
+.weather-card footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:10px;font-size:10px;color:#58624f;line-height:1.7}.weather-card footer a{color:inherit;text-underline-offset:3px}
+.ai-message .weather-note,.weather-card.is-unavailable p{font-size:12px;line-height:1.7;margin:10px 0 0;color:#805039}
+.ai-pending-weather{margin:20px 0;padding:0 18px 16px;background:var(--ai-paper);border:1px solid #d1d4c4;border-radius:14px}.ai-pending-weather .weather-card:first-child{border-top:0;margin-top:0}
+@media(max-width:640px){.weather-days{grid-template-columns:repeat(7,76px)}.weather-heading{gap:6px}.weather-heading h4{font-size:16px}.weather-region{font-size:11px}.weather-card footer{display:block}.weather-card footer>span{display:block}}
+.ai-message .weather-legend,.ai-pending-weather .weather-legend{font-size:10px;color:#58624f;margin:0 0 6px;line-height:1.5}
+.weather-rain{font-size:10px}
+
+/* 窗口矮的时候，标题区和输入区一起让位，把高度留给消息。 */
+@media(max-height:700px){
+  .is-chat .ai-header{padding:9px 14px 0;align-items:center}
+  .is-chat .ai-header h2{font-size:18px;line-height:1.25}
+  .is-chat .ai-brand-mark svg{width:20px;height:20px}
+  .is-chat .ai-header button{width:36px;min-height:36px;padding:6px}
+  .is-chat .ai-toolbar{margin:0 0 4px}
+  .is-chat .ai-toolbar button{min-height:36px;padding:5px 10px;font-size:12px}
+  .is-chat .ai-compose{padding:6px 8px 6px}
+  .is-chat .ai-compose textarea{min-height:40px;padding:7px 10px 0;font-size:15px}
+  .ai-compose-actions{padding:0 4px 2px}
+  .ai-reference-tags{padding:3px 7px}
+}
+
+/* 采用范围：草稿常常只有一天让人满意，整份采用会把他满意的部分也换掉。
+   面板只在点「只取其中一天」时展开，默认仍然是一枚主按钮。 */
+.ai-scope{margin-top:12px;padding:14px;border:1px solid #ddd5c6;border-radius:10px;background:#faf7f1}
+.ai-scope>p{margin:0 0 10px;font-size:13px;color:#3b3833}
+.ai-scope-days{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:2px}
+.ai-scope-days button{flex:none;min-height:38px;padding:6px 14px;font-size:13px;font-variant-numeric:tabular-nums;border-radius:999px;background:#fff}
+.ai-scope-days button.is-on{border-color:#7e9678;background:#eef2e9;font-weight:650}
+.ai-scope-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.ai-scope-target{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#8a8478}
+.ai-scope-target input{width:auto!important;min-height:38px!important;padding:6px 10px!important;font-size:13px}
+.ai-scope small{display:block;margin-top:10px}
+.ai-adopted{margin:12px 0 0;font-size:13px;color:#5c6b56}
+@media(max-width:640px){.ai-actions>button{flex:1 1 calc(50% - 4px)}.ai-scope{padding:12px}}
+.ai-scope-actions{display:flex;align-items:center;gap:12px}
+.ai-scope-actions small{margin:0;flex:1;color:#8a8478}
+.ai-scope-alt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed #ddd5c6}
+.ai-scope-alt>span{font-size:12px;color:#8a8478}
+.ai-scope-alt .ai-scope-target{gap:6px}
+.ai-scope-alt .ai-scope-target input{width:132px!important}
+
+/* ── 纸上写的字 ───────────────────────────────────────────────────────────
+   助手原来是「抹茶绿 + 杏橙」：绿框、绿顶、橘色发送键。那套颜色在全站找不到第二处，
+   而行程页是暖纸 + 赭红。同一个应用里出现第三种主色，看起来就像嵌进来的插件。
+   这里只改颜色、线宽和圆角，不动任何尺寸与结构 —— 尺寸牵一发动全身，颜色不会。 */
+.ai-dialog.is-chat{
+ --ai-ink:#332f28;--ai-muted:#776f61;--ai-line:#e3dbc9;--ai-accent:#b4553a;
+ --ai-frame:#f6f1e6;--ai-canvas:#fbf8f1;--ai-paper:#fffdf8;
+ background:var(--ai-canvas);border:1px solid #e7decd;box-shadow:0 18px 60px #332f2820;
+}
+/* 顶部不再是一整块色：只留一条细线，把「抬头」和「内容」分开 */
+.ai-dialog.is-chat .ai-header{padding:20px 26px 2px;background:transparent}
+.ai-dialog.is-chat .ai-header h2{font-size:22px;letter-spacing:-.02em}
+.ai-dialog.is-chat .ai-brand-mark{color:var(--ai-accent)}
+.ai-dialog.is-chat .ai-toolbar{padding:0 26px 12px 74px;background:transparent;border-bottom:1px solid var(--ai-line)}
+.ai-dialog.is-chat .ai-toolbar>span{color:var(--ai-muted)}
+.ai-dialog.is-chat .ai-header button:hover,.ai-dialog.is-chat .ai-toolbar button:hover{background:#f1ead9;color:var(--ai-ink)}
+/* 人说的话：暖赭底，不是糖果橙 */
+.ai-dialog.is-chat .ai-message.is-user{background:#f6e8dd;border-color:#e5cdb8}
+/* 助手说的话：一张纸片，不抢视线 */
+.ai-dialog.is-chat .ai-message{border-color:var(--ai-line);background:var(--ai-paper);border-radius:3px 12px 12px 12px}
+.ai-dialog.is-chat .ai-message>strong{color:#776f61}
+.ai-dialog.is-chat .ai-reply-mark{color:var(--ai-accent);background:none}
+.ai-dialog.is-chat .ai-progress:before{background:var(--ai-accent)}
+.ai-dialog.is-chat .ai-progress{color:var(--ai-muted)}
+.ai-dialog.is-chat .ai-readonly{border-color:#dccdb4;color:var(--ai-muted)}
+/* 输入区：纸白 + 一根细线，不再描深绿框 */
+.ai-dialog.is-chat .ai-compose{padding:10px 18px;background:transparent;border-top:1px solid var(--ai-line)}
+.ai-dialog.is-chat .ai-input-box{border:1px solid #ded4c2;background:var(--ai-paper);border-radius:12px;box-shadow:0 1px 0 #332f280a}
+.ai-dialog.is-chat .ai-input-box:focus-within{border-color:#c9a08c;box-shadow:0 0 0 3px #b4553a12}
+.ai-dialog.is-chat .ai-reference-tags{border-bottom:1px solid #efe7d7}
+.ai-dialog.is-chat .ai-reference-chip,.ai-dialog.is-chat .ai-reference-base{border-color:#ded3bf;background:var(--ai-paper)}
+.ai-dialog.is-chat .ai-reference-add{border-color:#cdbfa6}
+/* 发送键：全站唯一的那个强调色，就给它 */
+.ai-dialog.is-chat .ai-send{background:var(--ai-accent);color:#fff8ef}
+.ai-dialog.is-chat .ai-send:hover:enabled{background:#9e4830}
+.ai-dialog.is-chat .ai-send:active:enabled{background:#8c3f29}
+.ai-dialog.is-chat .ai-deep-toggle:has(input:checked){background:#f4e3d9;color:#8d3c23}
+.ai-dialog.is-chat .ai-switch-track{border-color:#cdc3ae}
+.ai-dialog.is-chat .ai-model-tag.is-pro{color:#8d3c23}
+/* 草稿、引用、天气这些「纸片」统一到同一根线 */
+.ai-dialog.is-chat .ai-pending-weather,.ai-dialog.is-chat .weather-card,.ai-dialog.is-chat .ai-reference-panel{border-color:var(--ai-line)}
+.ai-dialog.is-chat .ai-proposal{border-top-color:#d9cfbb}
+/* 主按钮也归到赭色：原来那枚橘色（#e8a87c）是全站第二套主色，和行程页的赭红打架 */
+.ai-dialog.is-chat .ai-primary{background:var(--ai-accent);border-color:transparent;color:#fff8ef}
+.ai-dialog.is-chat .ai-primary:hover:enabled{background:#9e4830}
+.ai-dialog.is-chat .ai-primary:disabled{background:#d9cfbe;color:#8a8274}
+/* 「只取其中一天」「另存为新计划」这类次按钮：纸白 + 细线，按下才变 */
+.ai-dialog.is-chat .ai-actions button:not(.ai-primary){background:var(--ai-paper);border-color:#ded4c2;color:var(--ai-ink)}
+.ai-dialog.is-chat .ai-actions button:not(.ai-primary):hover:enabled{border-color:#c9a08c;background:#fdf6ee}
+/* 细节：原生三角是纯黑实心，和这套暖色格格不入；它旁边本来就有路线图标，去掉不丢信息 */
+.ai-dialog.is-chat .ai-options summary{list-style:none}
+.ai-dialog.is-chat .ai-options summary::-webkit-details-marker{display:none}
+.ai-dialog.is-chat .ai-compose textarea::placeholder{color:#8d8375}
+.ai-dialog.is-chat ::selection{background:#f0dccf}
+.ai-dialog.is-chat{scrollbar-width:thin;scrollbar-color:#d8cdb8 transparent}
+.ai-dialog.is-chat .ai-scroll{scrollbar-width:thin;scrollbar-color:#d8cdb8 transparent}
+/* 助手说的话不再是一张浮起来的白卡片（纸白压在米白上，几乎看不出边界），
+   改成信纸上的一段：一根赭色细线起头，没有框。人的话仍然是有底色的气泡，
+   一眼就能分开「谁在说」。 */
+.ai-dialog.is-chat .ai-message{background:none;border:0;border-left:2px solid #ddc6b0;border-radius:0;padding:2px 0 2px 16px;margin:22px 0 26px}
+.ai-dialog.is-chat .ai-message.is-user{border-left:0;border:1px solid #e5cdb8;background:#f6e8dd;padding:12px 18px;border-radius:14px 14px 4px 14px;margin-left:auto;margin-right:0}
+.ai-dialog.is-chat .ai-message.is-error{border-left-color:#c8846b}
+/* 空态：把欢迎语放到剩余空间的中间，别让它顶在上面、下面空一大片 */
+.ai-dialog.is-chat .ai-scroll:has(.ai-welcome){display:flex;flex-direction:column}
+.ai-dialog.is-chat .ai-scroll:has(.ai-welcome) .ai-results{display:flex;flex-direction:column;flex:1;min-height:0}
+.ai-dialog.is-chat .ai-welcome{margin:auto 0;padding:20px 0 56px}
+/* 折叠项的原生三角跟正文一样是墨色，改赭色就够；只有「行程锁定」那一行自带图标，才把三角去掉 */
+.ai-dialog.is-chat summary::marker{color:#b4553a}
+/* 原生那个黑色实心三角是这套暖色里唯一一块纯黑。换成赭色小箭头，展开时转 90° */
+.ai-dialog.is-chat .ai-proposal summary,.ai-dialog.is-chat .ai-sources summary{list-style:none}
+.ai-dialog.is-chat .ai-proposal summary::-webkit-details-marker,.ai-dialog.is-chat .ai-sources summary::-webkit-details-marker{display:none}
+/* 回复末尾的「下一句」：单行横滚不换行，比正文小一档，跟「本次参考」同一视觉量级。
+   它不是欢迎页那三枚 —— 那三枚是开场白，这三枚是这一轮之后的下一句话。 */
+.ai-dialog.is-chat .ai-followups{display:flex;gap:8px;overflow-x:auto;margin:-6px 0 26px;padding:2px 0 4px;scrollbar-width:none}
+.ai-dialog.is-chat .ai-followups::-webkit-scrollbar{display:none}
+.ai-dialog.is-chat .ai-followups button{flex:none;font-size:12.5px;line-height:1.4;white-space:nowrap;padding:7px 13px;border-radius:999px;border:1px solid #e0d5c1;background:#fffdf8;color:#5a5449}
+.ai-dialog.is-chat .ai-followups button:hover:enabled{border-color:#c9a08c;background:#fdf6ee;color:#b4553a}
+.ai-dialog.is-chat .ai-followups button:disabled{opacity:.45}
+/* 设置页里那一行「地图能不能用」。平时灰着，坏了才变警示色 ——
+   它存在的意义就是别再让人靠「试一下」才发现没配好。 */
+.ai-settings .ai-map-state{margin:0;font-size:12px;line-height:1.7;color:#8a8478}
+.ai-settings .ai-map-state.is-bad{color:#a43724}
+
+/* ── 空态不占满一屏 ────────────────────────────────────────────────────────
+   一句对话都没有的时候，面板就该只有内容那么高。
+   原来固定 94dvh：欢迎语被 margin:auto 塞在中间，上面一片、下面一片 ——
+   整屏都被它占着，却什么也没写。高度还在小屏上被 94dvh 二次钉死，所以
+   换成内容撑开、最多 88dvh，真聊起来（有历史）仍旧是满高的一面墙。 */
+/* 注意：这里必须是 fit-content，不能写 auto。modal dialog 的 UA 样式给了上下 inset:0，
+   height:auto 会被解析成「撑满上下之间那一段」—— 写 auto 就等于没改。 */
+.ai-dialog.is-chat.is-idle{height:fit-content;max-height:88dvh}
+.ai-dialog.is-chat.is-idle .ai-scroll{flex:0 1 auto}
+.ai-dialog.is-chat.is-idle .ai-welcome{margin:0;padding:6px 0 18px}
+.ai-dialog.is-chat.is-idle .ai-welcome h3{font-size:clamp(22px,3.4vw,28px)}
+.ai-dialog.is-chat.is-idle .ai-welcome>p{margin-bottom:18px;font-size:14px}
+
+/* 输入区收成一行：深度思考 / 查社交攻略 / 型号 / 发送。
+   360 宽时这三块加起来 301px，容器可用 292px —— 差 9px 就掉到第二行，
+   掉下去以后输入框底下空出一整条（约 50px），看着像没画完。 */
+.ai-compose-actions{gap:2px;padding:0 4px 4px}
+.ai-compose-actions .ai-deep-toggle,.ai-compose-actions .ai-social-toggle{padding:0 5px}
+@media(max-width:352px){.ai-model-tag{display:none}}
+
+/* 「行程锁定」只有一行字，上下各 16px 在手机上就是两指宽的空 */
+.ai-dialog.is-chat .ai-options{margin:6px 0}
+
+/* 320 宽时「新对话」会被挤成两行（“新对 / 话”）。按钮里的字不许断，
+   要让位就让上面那行城市/日期去换行 —— 它是信息，断成两行还读得懂。 */
+.is-chat .ai-toolbar button{white-space:nowrap}
+.is-chat .ai-toolbar .ai-trip-meta{min-width:0}
+
+/* 模型服务那六枚：折行排，不做横滚。横滚会把第三家切掉半个，
+   看着像没画完 —— 而这六枚本来就该一眼都看见（选谁用谁）。 */
+.ai-settings .ai-providers{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.ai-provider{flex:none;min-height:36px;padding:0 14px;border:1px solid #e0d5c1;border-radius:999px;background:#fffdf8;color:#5a5449;font-size:13px;white-space:nowrap}
+.ai-provider[aria-pressed=true]{border-color:#7e9678;background:#f3f6f1;color:#4f6b4a;font-weight:500}
+.ai-provider:hover:enabled{border-color:#c9a08c}
+/* 这一家的「怎么填」：模型名会不会变、地址结尾是 /v1 还是 /v4，都在这一句里。 */
+.ai-settings .ai-provider-hint{margin:0 0 4px;font-size:12px;line-height:1.7;color:#8a8478}
+
+/* 候选视觉：助手与设置使用轻纸白和深绿墨，保留对话、配置和错误状态。 */
+html body .ai-dialog {
+  --ai-ink: var(--ui-ink);
+  --ai-muted: var(--ui-muted);
+  --ai-line: #dce8dd;
+  --ai-accent: var(--ui-active);
+  --ai-frame: #f3f8f2;
+  --ai-canvas: #fbfcf9;
+  --ai-paper: var(--ui-surface);
+  background: var(--ai-paper); color: var(--ai-ink);
+  border-color: var(--ai-line); box-shadow: 0 18px 60px rgba(36, 62, 47, .14);
+}
+html body .ai-dialog.is-chat { background: var(--ai-canvas); border-color: var(--ai-line); }
+html body .ai-dialog button { color: var(--ai-ink); border-color: var(--ai-line); }
+html body .ai-dialog button:focus-visible,
+html body .ai-dialog summary:focus-visible { outline-color: #47745c; }
+html body .ai-dialog .ai-primary,
+html body .ai-dialog.is-chat .ai-primary,
+html body .ai-dialog.is-chat .ai-send {
+  background: #345f50; color: #fff; border-color: #345f50;
+}
+html body .ai-dialog .ai-primary:hover:enabled,
+html body .ai-dialog.is-chat .ai-primary:hover:enabled,
+html body .ai-dialog.is-chat .ai-send:hover:enabled { background: #284d40; color: #fff; }
+html body .ai-dialog .ai-primary:disabled,
+html body .ai-dialog.is-chat .ai-primary:disabled { background: #dbe6db; border-color: #dbe6db; color: #6d7f70; opacity: 1; }
+html body .ai-dialog .ai-intro,
+html body .ai-dialog .ai-settings p,
+html body .ai-dialog .ai-settings small { color: var(--ai-muted); }
+html body .ai-dialog input:not([type="checkbox"]),
+html body .ai-dialog textarea { background: #f7faf5; color: var(--ai-ink); border-color: #d6e4d8; caret-color: var(--ui-active); }
+html body .ai-dialog .ai-check input { accent-color: var(--ui-active); }
+html body .ai-dialog .ai-settings a { color: var(--ui-active); }
+html body .ai-dialog .ai-provider { color: #53695b; background: #fffefa; border-color: #d6e4d8; }
+html body .ai-dialog .ai-provider[aria-pressed="true"] { color: #264f3d; background: #e9f2e8; border-color: #8fb19a; }
+html body .ai-dialog.is-chat .ai-header button:hover,
+html body .ai-dialog.is-chat .ai-toolbar button:hover,
+html body .ai-dialog.is-chat .ai-actions button:not(.ai-primary):hover:enabled { background: #edf5ec; color: var(--ui-ink); }
+html body .ai-dialog.is-chat .ai-message.is-user { background: #eaf3e9; border-color: #d7e7d8; }
+html body .ai-dialog.is-chat .ai-message:not(.is-user) { border-left-color: #c9ddce; }
+html body .ai-dialog.is-chat .ai-message.is-error { border-left-color: #c8846b; }
+html body .ai-dialog.is-chat .ai-input-box { background: var(--ai-paper); border-color: #d6e4d8; }
+html body .ai-dialog.is-chat .ai-input-box:focus-within { border-color: #83aa90; box-shadow: 0 0 0 3px rgba(69, 116, 83, .09); }
+html body .ai-dialog.is-chat .ai-reference-tags { border-color: #e2ece2; }
+html body .ai-dialog.is-chat .ai-reference-chip,
+html body .ai-dialog.is-chat .ai-reference-base,
+html body .ai-dialog.is-chat .ai-reference-add { border-color: #d1e0d3; }
+html body .ai-dialog.is-chat .ai-deep-toggle:has(input:checked),
+html body .ai-dialog.is-chat .ai-social-toggle:has(input:checked) { background: #e4f0e5; color: #285842; }
+html body .ai-dialog.is-chat .ai-switch-track { border-color: #a8c0af; }
+html body .ai-dialog.is-chat .ai-model-tag.is-pro { color: var(--ui-active); }
+html body .ai-dialog.is-chat .ai-followups button { background: #fffefa; color: #476556; border-color: #d6e4d8; }
+html body .ai-dialog.is-chat .ai-followups button:hover:enabled { background: #edf5ec; color: #254e3c; border-color: #9dbba5; }
+html body .ai-dialog .ai-status.error,
+html body .ai-dialog .ai-warning,
+html body .ai-dialog .ai-message.is-error p,
+html body .ai-dialog .ai-map-state.is-bad { color: #a43724; }
+html body .ai-dialog.is-chat {
+  --ai-ink: var(--ui-ink); --ai-muted: var(--ui-muted); --ai-line: #dce8dd;
+  --ai-accent: var(--ui-active); --ai-frame: #f3f8f2; --ai-canvas: #fbfcf9; --ai-paper: var(--ui-surface);
+}
+
+/* Connection settings have one scroll surface. Saving stays reachable above the keyboard. */
+.ai-dialog.is-settings[open] {
+  display: flex; flex-direction: column; gap: 0; overflow: hidden;
+  max-height: 88dvh; padding: 0; width: min(560px, calc(100vw - 24px));
+}
+.ai-dialog.is-settings .ai-header { flex: none; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.ai-dialog.is-settings .ai-header h2 { font-size: clamp(19px, 4.8vw, 23px); }
+.ai-dialog.is-settings .ai-settings { display: flex; flex-direction: column; min-height: 0; gap: 0; margin: 0; }
+.ai-settings-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; }
+.ai-settings-scroll fieldset { min-width: 0; }
+.ai-settings-scroll > fieldset { border: 0; padding: 0; margin: 0 0 15px; }
+.ai-settings-scroll > details { border-top: 1px solid var(--line); margin: 0; }
+.ai-settings-scroll > details > summary { display: list-item; padding: 13px 0; cursor: pointer; line-height: 20px; }
+.ai-settings-scroll > details > fieldset { margin: 0 0 12px; padding: 2px 0 0; border: 0; }
+.ai-settings-scroll label:not(.ai-check) { display: grid; gap: 4px; margin: 7px 0 4px; }
+.ai-settings-scroll input:not([type=checkbox]) { box-sizing: border-box; min-width: 0; width: 100%; font-size: 16px; }
+.ai-dialog.is-settings .ai-providers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 6px 0 10px; }
+.ai-dialog.is-settings .ai-provider { min-width: 0; padding: 4px; white-space: normal; font-size: 13px; min-height: 44px; line-height: 1.3; }
+.ai-dialog.is-settings .ai-settings > .ai-actions { flex: none; display: flex; flex-wrap: wrap; margin: 0; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.ai-dialog.is-settings .ai-settings > .ai-actions button { flex: 1 1 auto; margin: 0; }
+.ai-dialog.is-settings .ai-settings > .ai-actions .ai-primary { background: #2f5949; color: #fff; border-color: #2f5949; }
+.ai-dialog.is-settings .ai-status { flex: none; margin: 0; padding: 0 18px 10px; }
+.ai-dialog.is-settings .ai-status:empty { display: none; }
+.ai-dialog.is-settings .ai-load-retry, .ai-dialog.is-settings .ai-loading { align-self: start; margin: 16px 18px; }
+.ai-dialog.is-settings .ai-key-note { margin: 12px 0 0; }
+/* 行程助手。在一个窗口里完成提问和阅读。 */
+html body dialog.ai-dialog.is-chat {
+  --journal-paper:#FFFCF6;
+  --journal-text:#2B302F;
+  --journal-sub:#5E6867;
+  --journal-blue:#3F637E;
+  --journal-green:#255B48;
+  --journal-terra:#88523B;
+  --journal-rule:#E7E4DC;
+  --journal-side:clamp(18px,5.4vw,30px);
+  --ai-canvas:var(--journal-paper);
+  --ai-paper:var(--journal-paper);
+  --ai-ink:var(--journal-text);
+  --ai-line:var(--journal-rule);
+  --ai-muted:var(--journal-sub);
+  --ai-accent:var(--journal-green);
+  --ai-frame:#FFFEFB;
+  --ui-active:var(--journal-green);
+  --ui-ink:var(--journal-text);
+  --ui-muted:var(--journal-sub);
+  --ui-line:var(--journal-rule);
+  --ui-tint:#ECF3F0;
+  --ui-off:#E8EFEE;
+  --ui-unavailable:#66716F;
+  --ui-tool-fg:var(--journal-green);
+  background:var(--journal-paper);color:var(--journal-text);
+  border:0;border-radius:24px;
+  position:fixed;
+  width:min(600px,calc(100vw - 24px));
+  height:fit-content;max-height:min(860px,94dvh);
+  --sheet-min:405px;
+  box-shadow:0 10px 44px #20393320,0 2px 9px #47423908;
+}
+html body dialog.ai-dialog.is-chat[open] {display:flex;flex-flow:column nowrap}
+html body dialog.ai-dialog.is-chat[open] {min-height:min(var(--sheet-min),94dvh)}
+html body dialog.ai-dialog.is-chat[open].is-idle {min-height:0;max-height:88dvh}
+
+/* 顶部只保留标题和两个动作。 */
+.ai-dialog.is-chat[open] .ai-header {
+  display:flex;align-items:center;justify-content:start;
+  padding:8px calc(var(--journal-side) - 10px) 0 var(--journal-side);
+  gap:4px;border:0;background:transparent
+}
+.ai-dialog.is-chat[open] .ai-heading{gap:8px}
+html body .ai-dialog.is-chat[open] .ai-brand-mark {width:21px;height:28px;color:var(--journal-green)}
+html body .ai-dialog.is-chat[open] .ai-brand-mark .ui-icon {width:21px;height:21px}
+html body .ai-dialog.is-chat[open] .ai-header #ai-title {
+  font:600 19px/1.4 var(--ui-serif);letter-spacing:.02em;color:var(--journal-text);
+  white-space:nowrap
+}
+html body .ai-dialog.is-chat[open] .ai-toolbar{flex:none;margin:0 0 0 auto;padding:0;border:0}
+html body .ai-dialog.is-chat[open] .ai-toolbar button {
+  font:500 13px/1.45 var(--ui-sans); letter-spacing:0;
+  display:inline-flex;place-items:center;flex:none;width:auto;gap:6px;padding:0 7px;min-height:44px;border-radius:12px;color:var(--journal-green);white-space:nowrap
+}
+html body .ai-dialog.is-chat[open] button[data-ui-dismiss]{color:var(--journal-sub)}
+.ai-dialog.is-chat[open] .ai-scroll {
+  flex:1 1 auto;min-height:0;padding:0 var(--journal-side) 16px;
+  background:transparent;scrollbar-width:thin;scrollbar-color:#C8D5D0 transparent
+}
+.ai-dialog.is-chat.is-idle[open] .ai-scroll {flex:0 1 auto;padding-bottom:0}
+.ai-dialog.is-chat[open] .ai-context-line {
+  position:relative; min-height:40px; margin:0; font:400 12px/1.45 var(--ui-sans);
+  font-variant-numeric:tabular-nums
+}
+html body .ai-dialog.is-chat[open] .ai-context-line:not(:has(.ai-options[open])) {
+  position:sticky;top:0;z-index:2;background:var(--journal-paper)
+}
+html body .ai-dialog.is-chat[open] .ai-scroll {scroll-padding-block:46px 14px}
+html body .ai-dialog.is-chat[open] .ai-trip-meta {
+  position:absolute;top:0;left:0;right:104px;min-height:40px;
+  font-size:12px;gap:12px;align-items:center;display:flex;
+  flex-wrap:nowrap;color:var(--journal-blue)
+}
+.ai-dialog.is-chat[open] .ai-trip-meta .ai-city{min-width:0}
+.ai-dialog.is-chat[open] .ai-city span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-dialog.is-chat[open] .ai-trip-meta>span:last-child{flex:none;white-space:nowrap}
+.ai-dialog.is-chat[open] .ai-trip-meta svg{height:15px;width:15px}
+.ai-dialog.is-chat.is-readonly[open] .ai-trip-meta{right:0}
+html body .ai-dialog.is-chat[open] details.ai-options{margin:0;padding:0;border:0}
+.ai-dialog.is-chat[open] .ai-options summary {
+  display:flex;align-items:center;justify-content:flex-end;gap:5px;
+  width:fit-content;min-height:40px;margin-left:auto;cursor:pointer;
+  font:500 12px/1.45 var(--ui-sans);border-radius:7px;
+}
+html body .ai-dialog.is-chat[open] .ai-summary-label,
+html body .ai-dialog.is-chat[open] .ai-summary-label svg {
+  gap:5px;color:var(--journal-terra)
+}
+.ai-dialog.is-chat[open] .ai-summary-label svg {width:16px;height:16px}
+.ai-dialog.is-chat[open] .ai-summary-label .ai-fold {width:13px;height:13px}
+.ai-dialog.is-chat[open] details[open] .ai-fold {transform:rotate(180deg)}
+.ai-dialog.is-chat[open] .ai-options p {margin:7px 0 11px}
+.ai-dialog.is-chat[open] .ai-options label {margin:0;min-height:40px;align-items:center}
+.ai-dialog.is-chat[open] .ai-options[open] {padding-block-end:10px}
+/* 欢迎区。快捷问题点选后只填入原输入框。 */
+html body .ai-dialog.is-chat[open] .ai-welcome {
+  margin:0;max-width:none;padding:16px 0 21px
+}
+html body .ai-dialog.is-chat[open] .ai-welcome h3 {
+  margin:0 0 14px;display:flex;align-items:center;
+  font:600 clamp(21px,5.85vw,26px)/1.45 var(--ui-serif);letter-spacing:.01em;
+  color:var(--journal-text);gap:8px;
+}
+.ai-dialog.is-chat[open] .ai-welcome h3::after,
+#insp-quick #insp-chat .insp-chat-welcome h3::after {
+  content:''; flex:1 1 0;min-width:0;margin-inline-start:auto;
+  height:48px;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTIgNTYiIGZpbGw9Im5vbmUiPgo8Y2lyY2xlIGN4PSI3NiIgY3k9IjE4IiByPSI4IiBmaWxsPSIjRUFCOTkyIiBvcGFjaXR5PSIuODUiLz4KPHBhdGggZmlsbD0iI2Q5ZTdlOCIgZD0iTTggNDFRMjQgMzYgMzQgMzh0MjEtNHE2LTUgMTctNGwyMCAzIDEyIDZxLTM0IDctOTYgMloiLz4KPHBhdGggZmlsbD0iI2IzY2ZjNiIgZD0iTTAgNDFsOS0ycTYtMSAxNS02bDEzLTggNC0xIDEwIDUgNi0yIDEyIDcgOSA0IDEyIDItNSAxWiIvPgo8cGF0aCBmaWxsPSIjODBhODliIiBkPSJNMzEgNDFsMTMtNSAxNS01IDE0IDUgMTQtNHE1LTEgMTIgM2wxMiA1LTE1IDJaIiBvcGFjaXR5PSIuNjUiLz4KPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA0MXE3LTEgMTMtNWwxNS05cTctNiAxMi0ybDkgNm0tOS0zIDMgMm0yLTJxNy0zIDEwIDBsNiA0IiBzdHJva2U9IiM2MTg1NzgiIHN0cm9rZS13aWR0aD0iMS4yNSIvPgo8cGF0aCBkPSJNMzYgNDBxNy0yIDE0LTYgOC02IDE0LTNsMTIgNSA4IDJtLTgtMnExMy04IDIwLTJsMTAgNSIgc3Ryb2tlPSIjNGM3NDY4IiBzdHJva2Utd2lkdGg9IjEuMzUiLz4KPHBhdGggZD0iTTYgNDJxOCAxIDMyIDBtNyAwIDIzIC41bTE0LTEgMjUtLjNNMjIgNDZsMjQgLjNtNSA0IDEyIC4zbS0yOS0xIDYtLjJtMzEtMi4zIDE4IC40bS01LTNoMTMiIHN0cm9rZT0iIzc3OTlhMiIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KPHBhdGggZD0iTTI3IDE2cTQtMSA2IDIgMS00IDYtNW02LTNxMyAwIDQgMiAyLTMgNC0zbTM1IDE0cTMtMSA1IDEgMS0zIDQtNCIgc3Ryb2tlPSIjNDk2YzY1IiBzdHJva2Utd2lkdGg9IjEuNCIvPgo8L2c+PC9zdmc+Cg==") 100% 50%/contain no-repeat
+}
+html body .ai-dialog.is-chat[open] .ai-suggestions{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-inline:-7px
+}
+html body .ai-dialog.is-chat[open] .ai-suggestions button {
+  border:0;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;
+  font:400 clamp(12px,3.45vw,15px)/1.45 var(--ui-sans);text-align:center;letter-spacing:0;
+  padding:4px 0;gap:11px;border-radius:11px;
+  color:var(--journal-text); background:none; box-shadow:none
+}
+html body .ai-dialog.is-chat[open] .ai-suggestions .ui-icon{width:23px;height:23px;color:var(--journal-green)}
+html body .ai-dialog.is-chat[open] .ai-suggestions button:active{background:#edf2ed}
+@media(hover:hover){
+  html body .ai-dialog.is-chat[open] .ai-suggestions button:hover{background:#F3F4EE}
+}
+/* 对话直接排在纸面上，只有用户发出的内容带浅蓝底。 */
+html body .ai-dialog.is-chat[open] .ai-message:not(.is-user):not(.is-error) {
+  border:none;background:transparent;box-shadow:none;margin:20px 0;padding:0
+}
+html body .ai-dialog.is-chat[open] .ai-message:not(.is-user)>strong {color:var(--journal-green);font-size:13px;gap:6px;margin-bottom:6px}
+html body .ai-dialog.is-chat[open] .ai-reply-mark{padding:0}
+html body .ai-dialog.is-chat[open] .ai-message-body{font-size:15px;color:var(--journal-text)}
+html body .ai-dialog.is-chat[open] .ai-message.is-user {
+  background:#E6EFF6;color:var(--journal-text);border:0;
+  margin:20px 0 20px auto;padding:9px 14px;border-radius:16px 16px 4px 16px
+}
+html body .ai-dialog.is-chat[open] .ai-message.is-user p{margin:0;line-height:1.65}
+html body .ai-dialog.is-chat[open] .ai-message a{color:var(--journal-blue)}
+/* 引用、书写和发送共享窗口边缘。 */
+html body dialog.ai-dialog.is-chat .ai-compose {
+  position:relative;flex:none;order:1;display:block;width:100%;
+  margin:0;border:0;padding:0;
+  background:#FFFEFB
+}
+html body dialog.ai-dialog.is-chat .ai-input-box,
+html body dialog.ai-dialog.is-chat .ai-input-box:focus-within {
+  display:block;background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+html body dialog.ai-dialog.is-chat .ai-reference-tags {
+  display:flex;align-items:center;gap:14px;margin:0;overflow:visible;
+  padding:0 var(--journal-side);min-height:40px;
+  border:0;background:linear-gradient(95deg,#EAF2F6,#F0F5F5)
+}
+html body dialog.ai-dialog.is-chat .ai-reference-tags :is(button,.ai-reference-chip) {
+  background:transparent;color:var(--journal-blue);border:0;
+  min-height:40px;display:inline-flex;align-items:center;gap:5px;
+  padding:0;white-space:nowrap;font:500 12px/1.4 var(--ui-sans);box-shadow:none;
+}
+html body dialog.ai-dialog.is-chat .ai-reference-tags .ai-reference-chip {
+  gap:0;flex:none;max-width:none;border-radius:0;overflow:visible
+}
+html body dialog.ai-dialog.is-chat .ai-reference-tags .ai-reference-chip button:last-child {
+  min-width:40px;justify-content:center;margin-right:0
+}
+html body dialog.ai-dialog.is-chat .ai-reference-tags .ai-reference-chip button:last-child .ui-icon{width:14px;height:14px}
+html body dialog.ai-dialog.is-chat .ai-reference-tags button .ui-icon{width:16px;height:16px}
+html body dialog.ai-dialog.is-chat .ai-reference-tags .ai-reference-add{font-weight:400}
+html body dialog.ai-dialog.is-chat .ai-reference-tags button:active{color:var(--journal-green);opacity:.8}
+html body dialog.ai-dialog.is-chat .ai-reference-tags button:focus-visible {outline-offset:-1px}
+html body dialog.ai-dialog.is-chat .ai-input-box #ai-message {
+  display:block;width:100%;min-height:40px;max-height:132px;
+  padding:0 var(--journal-side);resize:none;
+  background:transparent;color:var(--journal-text);caret-color:var(--journal-green);
+  border:solid transparent;border-width:6px 0;border-radius:0;outline:0;box-shadow:none;font:400 16px/24px var(--ui-sans)
+}
+html body dialog.ai-dialog.is-chat #ai-message::placeholder{color:#687474!important;opacity:1}
+html body dialog.ai-dialog.is-chat .ai-compose-actions {
+  display:flex;align-items:center;flex-wrap:wrap;gap:3px;
+  padding:0 calc(var(--journal-side) - 4px) 7px;
+}
+html body .ai-dialog.is-chat .ai-compose-actions :is(.ai-deep-toggle,.ai-social-toggle) {
+  color:var(--journal-sub);font:400 12px/1.4 var(--ui-sans);
+  border:0;gap:5px;min-height:44px;padding-inline:4px;white-space:nowrap
+}
+html body .ai-dialog.is-chat .ai-compose-actions label:has(input:checked) {color:var(--journal-green);background:#E7F1EA}
+html body .ai-dialog.is-chat .ai-switch-track {border-color:#718481}
+html body .ai-dialog.is-chat .ai-switch-track::after {background:#627672}
+html body .ai-dialog.is-chat label:has(input:checked) .ai-switch-track {background:var(--journal-green);border-color:var(--journal-green)}
+html body .ai-dialog.is-chat label:has(input:checked) .ai-switch-track::after {background:#fff}
+html body dialog.ai-dialog.is-chat .ai-model-tag {color:var(--journal-sub)}
+html body dialog.ai-dialog.is-chat .ai-send {color:white;background:var(--journal-green);border:3px solid #FFFEFB;background-clip:padding-box}
+html body dialog.ai-dialog.is-chat .ai-send:disabled {color:#657572;background:#E8EFEE;border:3px solid #FFFEFB;opacity:1}
+html body dialog.ai-dialog.is-chat .ai-send-actions {gap:6px}
+html body dialog.ai-dialog.is-chat button[data-ai-stop] {color:var(--journal-terra);padding:0 7px}
+html body dialog.ai-dialog.is-chat .ai-social-cost {margin:0;padding:0 var(--journal-side) 6px}
+html body .ai-dialog.is-chat .ai-status {
+  max-height:min(112px,calc(var(--chat-visible,100dvh) * .19));overflow:auto;
+  padding:2px var(--journal-side) 9px;background:transparent;
+  overflow-wrap:anywhere;font:400 12px/1.45 var(--ui-sans)
+}
+html body .ai-dialog.is-chat .ai-status:not(.error){color:var(--journal-sub)}
+html body .ai-dialog.is-chat .ai-scroll:has(.ai-reference-panel:not([hidden])) .ai-welcome {display:none}
+html body .ai-dialog.is-chat .ai-reference-panel {
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  margin:6px 0 16px;padding:0
+}
+html body .ai-dialog.is-chat .ai-reference-panel :is(.ai-reference-panel-head,dt,button){color:var(--journal-blue)}
+html body .ai-dialog.is-chat .ai-reference-panel :is(p,small){color:var(--journal-sub);border-color:var(--journal-rule)}
+html body .ai-dialog.is-chat .ai-reference-panel .ai-reference-list>div {border-color:var(--journal-rule)}
+html body .ai-dialog.is-chat .ai-reference-list button{background:#EDF3F6;border:0;color:var(--journal-blue)}
+@media (max-width:365px) {
+  html body .ai-dialog.is-chat[open] .ai-trip-meta {gap:8px;font-size:11.5px;right:94px}
+  html body .ai-dialog.is-chat[open] .ai-trip-meta>span{gap:4px}
+  html body .ai-dialog.is-chat[open] .ai-compose-actions {padding-inline:10px}
+  html body .ai-dialog.is-chat[open] .ai-welcome h3{font-size:20px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ai-dialog.is-chat[open] .ai-fold {transition:transform 180ms ease}
+}
+
+
+html body dialog.ai-dialog.is-chat .ai-send-actions:has([data-ai-stop]:not([hidden])) .ai-send:disabled {display:none}
+html body dialog.ai-dialog.is-chat [data-ai-stop]:not([hidden]) {
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--ui-tint);font:500 12px/1.3 var(--ui-sans);
+  color:var(--journal-green);min-height:42px;min-width:44px;padding-inline:6px;white-space:nowrap
+}
+@media(max-height:525px){
+  html body dialog.ai-dialog.is-chat[open] {max-height:calc(100dvh - 12px)}
+  html body dialog.ai-dialog.is-chat .ai-header {padding-top:3px}
+  html body dialog.ai-dialog.is-chat .ai-welcome {padding:2px 0 8px}
+  html body dialog.ai-dialog.is-chat .ai-welcome h3 {margin-bottom:6px;font-size:19px}
+  html body dialog.ai-dialog.is-chat .ai-welcome h3::after {height:35px}
+  html body dialog.ai-dialog.is-chat .ai-input-box #ai-message {max-height:84px}
+  html body dialog.ai-dialog.is-chat .ai-compose-actions{padding-bottom:3px}
+}
+@media(forced-colors:active){
+  html body dialog.ai-dialog.is-chat .ai-input-box #ai-message:focus-visible { outline:2px solid Highlight;outline-offset:-2px }
+}
+html body dialog.ai-dialog.is-chat .ai-reference-tags .ai-reference-items{
+  display:flex;align-items:center;gap:12px;
+  flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;
+  overscroll-behavior-inline:contain;scrollbar-width:none
+}
+html body dialog.ai-dialog.is-chat .ai-reference-items::-webkit-scrollbar {display:none}
+html body dialog.ai-dialog.is-chat .ai-reference-items>*{flex:none}
+html body dialog.ai-dialog.is-chat .ai-reference-tags:has(.ai-reference-chip) {gap:6px}
+html body dialog.ai-dialog.is-chat .ai-reference-panel-head {float:right}
+html body dialog.ai-dialog.is-chat .ai-reference-panel-head span {display:none}
+html body dialog.ai-dialog.is-chat .ai-reference-panel h3 {min-height:44px;display:flex;align-items:center;margin-bottom:6px}
+html body dialog.ai-dialog.is-chat .ai-reference-panel [data-ai-close-reference]{width:44px;height:44px;margin-right:-10px}
+html body dialog.ai-dialog.is-chat .ai-reference-tags button:disabled{opacity:.64}
+html body dialog.ai-dialog.is-chat .ai-input-box:has(#ai-message:focus) .ai-reference-tags {
+  background:linear-gradient(95deg,#E3EEF4,#EFF5F5)
+}
+html body dialog.ai-dialog.is-chat .ai-send-actions .ai-send .ui-icon{height:19px;width:19px}
+html body dialog.ai-dialog.is-chat .ai-input-box #ai-message:focus-visible{
+  background:linear-gradient(#7F9995,#7F9995) center calc(100% - 2px)/calc(100% - 2 * var(--journal-side)) 1px no-repeat;
+}
+@media(pointer:coarse) {
+  html body dialog.ai-dialog.is-chat .ai-input-box #ai-message:focus-visible {background:none}
+}
+/* 手机上贴边显示，面板只向上长。长内容只在阅读区滚动。 */
+@media(max-width:640px),(max-height:540px) and (pointer:coarse) {
+  html body dialog.ai-dialog.is-chat[open] {
+    position:fixed;inset:auto 0 var(--chat-bottom,0px);margin:0 auto;
+    width:min(100%,700px);max-width:none;
+    min-height:min(var(--sheet-min),var(--chat-visible,100dvh) - 16px - env(safe-area-inset-top,0px));
+    max-height:calc(var(--chat-visible,100dvh) - 16px - env(safe-area-inset-top,0px));
+    border-radius:26px 26px 0 0;box-shadow:0 -6px 30px rgba(21,41,36,.07)
+  }
+  html body dialog.ai-dialog.is-chat[open].is-idle {
+    min-height:0;
+    max-height:calc(var(--chat-visible,100dvh) - 16px - env(safe-area-inset-top,0px))
+  }
+  html body dialog.ai-dialog.is-chat[open] .ai-compose-actions {
+    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))
+  }
+}
+html body dialog.ai-dialog.is-chat[open]::backdrop{
+  background:rgba(29,42,39,.25);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)
+}
+/* 只在阅读长消息时柔化固定行与滚动文字的交界。 */
+html body .ai-dialog.is-chat[open]:not(.is-idle,.is-compact) .ai-context-line:not(:has(.ai-options[open]))::after {
+  content:"";position:absolute;top:100%;inset-inline:0;height:13px;
+  background:linear-gradient(var(--journal-paper) 24%,transparent);
+  pointer-events:none
+}
+html body dialog.ai-dialog.is-chat[open].is-compact .ai-context-line:not(:has(.ai-options[open])){position:relative}
+html body dialog.ai-dialog.is-chat[open].is-compact .ai-compose-actions{padding-bottom:4px}
+html body dialog.ai-dialog.is-chat[open].is-compact .ai-input-box #ai-message{max-height:84px}
+html body dialog.ai-dialog.is-chat[open].is-compact .ai-suggestions button{min-height:58px;gap:6px}
+html body dialog.ai-dialog.is-chat[open].is-compact .ai-welcome{padding:4px 0 8px}
+html body dialog.ai-dialog.is-chat[open].is-compact .ai-welcome h3 {margin-bottom:7px;font-size:20px}
+html body dialog.ai-dialog.is-chat[open].is-compact .ai-welcome h3::after{height:32px}
+@media(prefers-reduced-motion:no-preference) {
+  html body dialog.ai-dialog.is-chat[open] .ai-suggestions button {transition:transform 150ms ease-out,background-color 150ms}
+  html body dialog.ai-dialog.is-chat[open] .ai-suggestions button:active {transform:scale(.965)}
+  html body dialog.ai-dialog.is-chat[open] .ai-send {transition:background-color 160ms,transform 150ms ease-out}
+}
+
+/* 小屏键盘、长输入和可滚动的多档案行。 */
+html body dialog.ai-dialog.is-chat .ai-reference-items {touch-action:pan-x pan-y pinch-zoom}
+html body dialog.ai-dialog.is-chat .ai-reference-chip button[data-ai-reference] {min-width:40px}
+html body dialog.ai-dialog.is-chat .ai-reference-items :is(.ai-reference-base,.ai-reference-chip) {flex-shrink:0}
+html body dialog.ai-dialog.is-chat .ai-compose-actions label:focus-within,html body dialog.ai-dialog.is-chat .ai-options summary:focus-visible{outline:2px solid #3F637E;outline-offset:-1px}
+html body dialog.ai-dialog.is-chat .ai-compose-actions label:has(input:disabled) {opacity:.66}
+html body dialog.ai-dialog.is-chat .ai-send:active:enabled{background-color:#204A3C}
+html body dialog.ai-dialog.is-chat .ai-compose:has([data-ai-social]:checked) .ai-social-cost{color:var(--journal-terra)}
+html body dialog.ai-dialog.is-chat.is-readonly .ai-context-line {min-height:40px}
+html body dialog.ai-dialog.is-chat .ai-readonly {padding:0;border:0;color:var(--journal-sub)}
+@media (max-width:340px) {
+  html body dialog.ai-dialog.is-chat[open] .ai-suggestions button {font-size:12.5px}
+  html body dialog.ai-dialog.is-chat[open] .ai-heading {gap:6px}
+  html body dialog.ai-dialog.is-chat .ai-compose-actions .ai-deep-toggle,
+  html body dialog.ai-dialog.is-chat .ai-compose-actions .ai-social-toggle{padding-inline:3px;gap:4px}
+}
+/* 键盘挤到阅读范围很小时，优先保留三个入口的完整文字。 */
+html body dialog.ai-dialog.is-chat[open].ai-short .ai-header {padding-top:3px}
+html body dialog.ai-dialog.is-chat[open].ai-short .ai-input-box #ai-message {max-height:60px}
+html body dialog.ai-dialog.is-chat[open].ai-short .ai-welcome {padding:2px 0 6px}
+html body dialog.ai-dialog.is-chat[open].ai-short .ai-welcome h3 {
+  font-size:19px;margin-bottom:3px;
+  display:var(--ai-greeting-display,flex)
+}
+html body dialog.ai-dialog.is-chat[open].ai-short .ai-welcome h3::after {height:28px}
+html body dialog.ai-dialog.is-chat[open].ai-short .ai-suggestions button {min-height:56px;gap:5px}
+html body dialog.ai-dialog.is-chat[open].ai-short .ai-suggestions .ui-icon {width:19px;height:19px}
+@media (prefers-reduced-motion:no-preference) and (max-width:640px) {
+  html body dialog.ai-dialog.is-chat[open] {animation:ai-sheet-in .23s cubic-bezier(.2,.75,.25,1)}
+  html body dialog.ai-dialog.is-chat[open]::backdrop {animation:ai-fade-in .18s ease-out}
+  @keyframes ai-sheet-in{from{opacity:.25;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes ai-fade-in{from{opacity:0}to{opacity:1}}
+}
+@media (min-width:641px) and (min-height:541px) {
+  html body dialog.ai-dialog.is-chat[open],html body dialog.ai-dialog.is-chat[open].is-idle {min-height:min(438px,88dvh)}
+  html body .ai-dialog.is-chat[open].is-idle .ai-scroll {flex:1 1 auto}
+  html body .ai-dialog.is-chat[open].is-idle .ai-welcome {padding-top:22px}
+}
+
+/* 引用和书写在同一张纸上。保持原本的触控面积。 */
+html body dialog.ai-dialog.is-chat[open] .ai-compose {
+  --reference-ink:#41647a;
+  --reference-action:#546760;
+  --reference-focus:#376786;
+  --reference-gutter:var(--journal-side);
+  background:linear-gradient(180deg,var(--journal-paper) 0,#fffdf9 42px,#fffefb 100%);
+}
+html body dialog.ai-dialog.is-chat[open] .ai-input-box .ai-reference-tags,
+html body dialog.ai-dialog.is-chat[open] .ai-input-box:has(#ai-message:focus) .ai-reference-tags {
+  gap:16px;
+  padding-inline:var(--reference-gutter);
+  background:none;
+  border:0;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-input-box .ai-reference-tags:has(.ai-reference-chip) {
+  gap:8px;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-tags .ai-reference-items {
+  gap:13px;
+  scroll-snap-type:x proximity;scroll-padding-inline:2px;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button {
+  font-size:12.5px;line-height:1.45;
+  color:var(--reference-ink);
+  background:transparent;
+  flex-shrink:0;min-height:40px;
+  position:relative;isolation:isolate;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-tags .ai-reference-add {
+  color:var(--reference-action);
+  font-weight:400;
+  gap:3px;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-chip button[data-ai-remove-reference] {
+  color:var(--reference-action);
+  width:40px;min-width:40px;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-chip + .ai-reference-chip {
+  margin-left:-6px;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button:focus-visible {
+  outline:2px solid var(--reference-focus);outline-offset:-2px;border-radius:6px;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button:active:enabled {
+  color:var(--journal-green);
+}
+html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message::selection {
+  background:#cde2e8;color:#223c43;
+}
+@media (hover:hover) {
+  html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button:hover:enabled {
+    color:var(--journal-green);text-decoration:underline;text-underline-offset:4px;
+    text-decoration-thickness:1px;text-decoration-color:#9baea5;
+  }
+}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-items > * {scroll-snap-align:start}
+html body dialog.ai-dialog.is-chat[open]:not(.is-compact) .ai-welcome {
+  padding-bottom:10px
+}
+@media (max-width:355px){
+  html body dialog.ai-dialog.is-chat[open] .ai-reference-tags .ai-reference-items {gap:10px}
+  html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button {font-size:12px}
+}
+@media (forced-colors:active){
+  html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button {text-decoration:underline}
+  html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message:focus-visible {
+    outline:2px solid Highlight;outline-offset:-2px;
+  }
+}
+
+/* A  手账批注。只有带入提问的内容才带一笔浅蓝。 */
+html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button {padding-block:6px 0}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button[data-ai-reference] {font-weight:500;padding-right:2px;}
+html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button[data-ai-reference]::before {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  left:18px;right:0;height:11px;bottom:7px;
+  background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTIgMTUiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgogIDxwYXRoIGZpbGw9IiNiN2Q0ZGMiIGZpbGwtb3BhY2l0eT0iLjU2IiBkPSJNMS4zIDYuMUMxNiAzLjggMzEgMyA0NS40IDMuMlE3NS45IDIuMiA5Ny4xIDEuOUwxMDkgMWwtLjkgMiAyLjQuMi0yLjEgMy43IDEuMS41LTIuMSAzLjhDODMgMTAuNiA2NCAxMS4yIDUwIDExLjVRMzIgMTEuNyAzLjIgMTRsLjctMy0yLjQtLjEgMS0yLjd6Ii8+CiAgPHBhdGggZmlsbD0iI2FiY2JkNSIgZmlsbC1vcGFjaXR5PSIuMjUiIGQ9Ik00IDcuNUMxOS40IDUuMSA2MyA1LjYgMTExIDMuNmwtLjkgMS43UTU1IDcuNyAzNiA3LjlMMSAxMFoiLz4KPC9zdmc+Cg==") 0 0/100% 100% no-repeat;
+  transform:scaleX(.95);transform-origin:left center;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button[data-ai-reference]::before {
+    transition:opacity .16s ease-out,transform .2s cubic-bezier(.18,.8,.2,1);
+    opacity:.84;
+  }
+  html body dialog.ai-dialog.is-chat[open] .ai-input-box:focus-within button[data-ai-reference]::before,
+  html body dialog.ai-dialog.is-chat[open] .ai-reference-tags button[data-ai-reference]:hover::before {
+    opacity:1;transform:scaleX(1);
+  }
+}
+
+/* 只在 textarea 自身画底色和边界，留白、引用、工具都在输入范围外。 */
+html body dialog.ai-dialog.is-chat[open] .ai-input-box {
+  --field-edge:#76898F;
+  --field-fill:#EDF3F5;
+  --field-on:#506B76;
+  --field-ink:#243430;
+  --field-prompt:#50666E;
+  --field-inset:var(--journal-side);
+}
+html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message,
+html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message:focus-visible {
+  box-sizing:border-box;display:block;
+  width:calc(100% - 2 * var(--field-inset));
+  min-height:48px;max-height:120px;
+  margin:0 var(--field-inset) 6px;
+  padding:11px 14px;line-height:24px;
+  border:1px solid var(--field-edge);border-radius:14px;
+  background:var(--field-fill);color:var(--field-ink);caret-color:var(--field-on);
+  resize:none;appearance:none;-webkit-appearance:none;
+  cursor:text;outline:0;box-shadow:none;
+  overflow-y:auto;scrollbar-width:thin;scrollbar-color:#79948F transparent;
+  -webkit-tap-highlight-color:transparent;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message::placeholder {
+  color:var(--field-prompt)!important;opacity:1;
+}
+@media(hover:hover) and (pointer:fine){
+  html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message:hover:not(:focus,:read-only) {
+    border-color:#657E87;
+  }
+}
+html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message:focus {
+  border-color:var(--field-on);
+}
+html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message:read-only {
+  background:#F2F2ED;border-color:#B2BCB9;color:#53615E;
+  box-shadow:none;cursor:default;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message:read-only:focus-visible {
+  outline:2px solid #526867;outline-offset:-2px;
+}
+html body dialog.ai-dialog.is-chat[open].is-compact .ai-input-box #ai-message {
+  min-height:44px;max-height:92px;
+  margin-bottom:4px;padding-block:9px;
+}
+html body dialog.ai-dialog.is-chat[open].ai-short .ai-input-box #ai-message {
+  max-height:68px;margin-bottom:2px;
+}
+@media(prefers-reduced-motion:no-preference){
+  html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message {
+    transition:border-color .12s ease-out;
+  }
+}
+@media (prefers-contrast:more), (min-width:641px) and (pointer:fine) and (hover:hover) {
+  html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message:focus-visible:not(:read-only) {
+    outline:2px solid var(--field-on);outline-offset:-2px;
+  }
+}
+@media(forced-colors:active){
+  html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message {border-color:ButtonText}
+  html body dialog.ai-dialog.is-chat[open] .ai-input-box #ai-message:focus-visible:not(:read-only) {
+    outline:2px solid Highlight;outline-offset:-2px;
+  }
+}
+
+/* 日期文字承担唯一的日期切换入口。整趟范围和本轮指代并排，打开后只列实际出行日。 */
+html body dialog.ai-dialog.is-chat[open] .ai-date-scope {
+  display:grid;grid-template-columns:auto 14px;align-items:center;gap:1px 3px;
+  position:relative;margin:0;min-height:44px;font:inherit;font-size:12px;line-height:1.34;
+  padding:4px 0;color:var(--journal-blue);white-space:nowrap;flex-shrink:0;cursor:pointer;
+}
+.ai-date-scope strong {grid-column:1;font-weight:550;color:var(--journal-green)}
+.ai-date-scope .ui-icon {grid-row:1/3;grid-column:2}
+html body dialog.ai-dialog.is-chat[open] .ai-date-scope select {position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}
+.ai-date-scope:focus-within {outline:2px solid var(--journal-blue);outline-offset:2px;border-radius:8px}
+html body dialog.ai-dialog.is-chat[open] .ai-context-line:has(.ai-date-scope) {min-height:50px}
+html body dialog.ai-dialog.is-chat[open] .ai-context-line:has(.ai-date-scope) :is(.ai-options summary,.ai-trip-meta){min-height:48px}
+html body dialog.ai-dialog.is-chat[open] .ai-missing {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#78492d;font-size:13px}
+html body dialog.ai-dialog.is-chat[open] .ai-missing button {min-height:44px;display:flex;align-items:center;gap:1px;padding:0 3px;white-space:nowrap;color:#235744;background:none;border:0;font-size:13px}
+html body dialog.ai-dialog.is-chat[open] .ai-missing .ui-icon {width:14px;height:14px}
+.ai-advanced summary {padding:10px 0;color:#455f68;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
+@media(max-width:360px){
+  html body dialog.ai-dialog.is-chat[open] .ai-trip-meta{gap:5px;right:86px}
+  html body dialog.ai-dialog.is-chat[open] .ai-trip-meta:has(.ai-date-scope) .ai-city svg{display:none}
+  html body dialog.ai-dialog.is-chat[open] .ai-date-scope{font-size:11.5px}
+}
+
+.ai-settings [data-memory-settings] p,.ai-settings [data-memory-list]{font-size:14px;line-height:1.55;color:var(--ui-muted,#575957);padding-inline:4px}
+.ai-settings .ai-memory-line{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #32382e20}
+.ai-settings .ai-memory-line span{overflow-wrap:anywhere;color:var(--ui-ink,#222)}
+.ai-settings .ai-memory-line button{flex:none;min-height:44px;border:none;background:transparent;color:#854534;padding:0 6px}
+.ai-settings .ai-memory-line [data-confirm]{font-weight:650;text-decoration:underline}
+
+/* 出行助手的两种入口共用展开动作，不更换表单节点或会话。 */
+:is(#insp-chat,dialog.ai-dialog.is-chat) :is([data-insp-chat-expand],[data-ai-expand])[aria-pressed="false"] [data-ui-icon="minus"],
+:is(#insp-chat,dialog.ai-dialog.is-chat) :is([data-insp-chat-expand],[data-ai-expand])[aria-pressed="true"] [data-ui-icon="fit"] {display:none}
+html body dialog.ai-dialog.is-chat[open] .ai-toolbar {display:flex;gap:0}
+html body dialog.ai-dialog.is-chat[open] .ai-header {gap:0}
+html body dialog.ai-dialog.is-chat[open] .ai-toolbar button,
+#insp-quick #insp-chat .insp-chat-head button {
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;min-width:44px;height:44px;padding:0;flex:none;color:#255B48;
+}
+html body dialog.ai-dialog.is-chat[open] .ai-toolbar button .ui-icon,
+#insp-quick #insp-chat .insp-chat-head button .ui-icon {width:19px;height:19px}
+html body dialog.ai-dialog.is-chat[open]:not(.is-immersive)::backdrop {
+  background:rgba(26,43,39,.17);-webkit-backdrop-filter:none;backdrop-filter:none
+}
+@media(max-width:640px) {
+  /* 轻窗保留地图上部。键盘弹出后优先让给输入区和最近的回复。 */
+  html body dialog.ai-dialog.is-chat[open]:not(.is-immersive,.is-compact,.is-idle){
+    height:min(72dvh, var(--chat-visible,100dvh) - 20px);
+    min-height:0;
+  }
+}
+html body dialog.ai-dialog.is-chat[open].is-immersive,
+#insp-quick #insp-chat[data-open=true].is-immersive {
+  --immersive-height:calc(var(--chat-visible,100dvh) - env(safe-area-inset-top,0px));
+  position:fixed;inset:auto 0 var(--chat-bottom,0px) !important;margin:0 auto;
+  height:var(--immersive-height) !important;max-height:var(--immersive-height);
+  width:min(100%,760px) !important;max-width:none;min-height:0;
+  border:0;border-radius:0;box-shadow:0 0 0 100vmax #13272235;
+}
+html body dialog.ai-dialog.is-chat[open].is-immersive .ai-scroll {flex:1 1 auto}
+/* 发送中正文已在消息里出现，保留原字段与草稿供失败后恢复。 */
+html body dialog.ai-dialog.is-chat[open] .ai-input-box:has([data-ai-stop]:not([hidden])) #ai-message:read-only {
+  display:none
+}
+html body dialog.ai-dialog.is-chat[open].is-immersive.is-idle:not(.is-compact) .ai-welcome {
+  padding-top:min(13dvh,120px);
+}
+@media (prefers-reduced-motion:no-preference){
+  html body dialog.ai-dialog.is-chat[open] .ai-toolbar button:active,
+  #insp-quick #insp-chat .insp-chat-head button:active {transform:scale(.93)}
+}
+
+/* 全屏才显示每一条捷径实际会填入的问题，不让小窗多占一行。 */
+@media(min-height:660px){
+  html body dialog.ai-dialog.is-chat[open].is-immersive:not(.is-compact) .ai-suggestions,
+  #insp-quick #insp-chat.is-immersive:not(.is-compact) .insp-chat-egs {
+    display:flex;flex-direction:column;align-items:stretch;margin:20px 0 0;gap:0
+  }
+  html body dialog.ai-dialog.is-chat[open].is-immersive:not(.is-compact) .ai-suggestions button,
+  #insp-quick #insp-chat.is-immersive:not(.is-compact) .insp-chat-egs button {
+    display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;row-gap:4px;
+    align-content:center;justify-items:start;text-align:left;font-size:15px;font-weight:500;
+    padding:14px 3px;white-space:normal
+  }
+  html body dialog.ai-dialog.is-chat[open].is-immersive .ai-suggestions button+button,
+  #insp-quick #insp-chat.is-immersive .insp-chat-egs button+button {
+    background-image:linear-gradient(#e7e4dc,#e7e4dc);background-position:top right;
+    background-size:calc(100% - 40px) 1px;background-repeat:no-repeat
+  }
+  html body dialog.ai-dialog.is-chat[open].is-immersive .ai-suggestions .ui-icon,
+  #insp-quick #insp-chat.is-immersive .insp-chat-egs .ui-icon {grid-row:1/3;align-self:start}
+  html body dialog.ai-dialog.is-chat[open].is-immersive:not(.is-compact) .ai-suggestions button::after,
+  #insp-quick #insp-chat.is-immersive:not(.is-compact) .insp-chat-egs button::after {
+    content:attr(data-ai-suggest);grid-column:2;font-size:13px;line-height:1.5;font-weight:400;color:#5e6867
+  }
+  #insp-quick #insp-chat.is-immersive:not(.is-compact) .insp-chat-egs button::after {content:attr(data-insp-chat-eg)}
+}
+
+/* 出行参考独立于长期偏好和密钥配置。 */
+.travel-review{margin:12px 0 16px}
+.travel-review summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--ui-ink,#203832);font-weight:600}
+html body [data-travel-reference]{padding:8px 4px;border-top:1px solid #32382e20}
+html body [data-travel-reference] p{font-size:13px;line-height:1.55;margin:4px 0 8px;padding:0;color:var(--ui-muted,#565b59)}
+html body [data-travel-reference] button:not([data-reference-lesson]),#date-content .travel-review .travel-lessons button{font:inherit;min-height:44px;width:100%;margin:0;padding:6px 0;text-align:left;border:none;background:none;box-shadow:none;color:var(--ui-active,#235744);white-space:normal}
+html body [data-travel-reference] button[data-reference-toggle]{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+html body [data-reference-toggle] span:last-child{font-size:13px;background:#7771;color:#666;border-radius:18px;padding:5px 12px}
+html body [data-reference-toggle][aria-checked=true] span:last-child,#date-content .travel-review .travel-lessons button[aria-pressed=true]{color:#214c3f;background:#e3eee6}
+html body [data-travel-reference] button[data-reference-clear]{font-size:14px;color:#854534}
+#date-content .travel-review .travel-lessons button{padding:6px 12px;border-radius:12px;font-size:15px}
+@media print{.travel-review{display:none}}
+
+/* 个人页直达与设置共用记忆操作，直达时免去重复标题。 */
+.ai-dialog .personal-memory .ai-settings-scroll>details{border:0}
+.ai-dialog .personal-memory .ai-settings-scroll>details>summary{display:none}
+.ai-dialog .personal-memory .ai-settings-scroll{padding-top:8px}
+
+/* 设置和个人页共用同一份个人偏好，编辑只占用当前列表。 */
+.ai-settings [data-memory-list] :is(.pref-head,.pref-row,.pref-actions,.pref-enable,.pref-edit){
+ display:flex;align-items:center;gap:10px;justify-content:space-between;
+}
+.ai-settings [data-memory-list] button{
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;
+ padding:0 4px;min-height:44px;background:transparent;color:#28564a;
+ border:0;font-size:14px;font-weight:550;line-height:1.5;text-align:left;
+}
+.ai-settings [data-memory-list] svg{width:16px;height:16px;flex:none}
+.ai-settings .pref-head strong,.ai-settings .pref-editor>label:first-child{color:var(--ui-ink);font-size:16px;font-weight:650}
+.ai-settings .pref-row{padding:5px 0;border-top:1px solid #3447371c}
+.ai-settings [data-memory-list] .pref-edit{flex:1;min-width:0;padding:4px 0;font-size:15px;color:var(--ui-ink);font-weight:450}
+.ai-settings .pref-edit svg{color:#677b72}
+.ai-settings .pref-edit span{overflow-wrap:anywhere}
+.ai-settings .pref-edit small{display:block;color:#83633e;font-size:12px}
+.ai-settings [data-memory-list] .pref-switch{width:48px;position:relative;flex:none}
+.ai-settings .pref-switch::before,.ai-settings .pref-switch::after{content:"";position:absolute;border-radius:24px}
+.ai-settings .pref-switch::before{width:40px;height:24px;background:#899690}
+.ai-settings .pref-switch::after{width:18px;height:18px;background:white;transform:translateX(-8px);box-shadow:0 1px 3px #0e160e25}
+.ai-settings .pref-switch[aria-checked=true]::before{background:#2b6352}
+.ai-settings .pref-switch[aria-checked=true]::after{transform:translateX(8px)}
+@media(prefers-reduced-motion:no-preference){.ai-settings .pref-switch::after{transition:transform .18s ease-out}}
+.ai-settings [data-memory-list] .pref-enable{justify-content:flex-start;min-height:44px;gap:6px;margin:0}
+.ai-settings .pref-editor textarea{display:block;box-sizing:border-box;width:100%;resize:vertical;background:#f2f6f6;border:1px solid #93a9ac;color:#233c33;border-radius:12px;padding:12px;font-family:inherit;font-size:16px;line-height:1.55;margin-top:10px}
+.ai-settings [data-memory-list] .pref-actions{justify-content:flex-end;gap:12px;margin:6px 0 12px}
+.ai-settings [data-memory-list] [data-pref-save]{background:#28564a;color:white;border-radius:24px;padding:0 20px}
+.ai-settings [data-memory-list] [data-forget]{color:#924744;margin-right:auto}
+.ai-settings [data-pref-status]:not(:empty){color:#8b422e;font-size:14px;padding:6px 0}
+.ai-settings [data-memory-list] button:disabled{opacity:.6}
+
+.ai-settings .pref-editor{padding-block-end:2px;scroll-margin-block:10px}
+.ai-settings [data-memory-list] .pref-actions{flex-wrap:wrap}
+@media(max-width:360px){
+ .ai-settings [data-memory-list] .pref-actions{gap:6px}
+ .ai-settings [data-memory-list] [data-pref-save]{padding-inline:12px}
+}

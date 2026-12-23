@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { once } from 'node:events';
+import { Readable, Writable } from 'node:stream';
+import { samplePlaces } from '../lib/places.js';
+
+async function invoke(server,method,url,body,headers={}){
+  const bytes=body==null?null:Buffer.isBuffer(body)?body:Buffer.from(JSON.stringify(body));
+  const req=Readable.from(bytes?[bytes]:[]);Object.assign(req,{method,url,headers:{host:'127.0.0.1:4173',...headers}});
+  const chunks=[];
+  const res=new Writable({write(chunk,encoding,callback){chunks.push(Buffer.from(chunk));callback();}});
+  res.writeHead=(status,responseHeaders)=>{res.status=status;res.headers=responseHeaders;};
+  server.emit('request',req,res);
+  await once(res,'finish');
+  const data=Buffer.concat(chunks);
+  return {status:res.status,headers:res.headers,bytes:data,json(){return JSON.parse(data.toString())}};
+}
+
+test('each stop keeps its own text and media through reload and deletion',async t=>{
+  const dataDir=fs.mkdtempSync(path.join(os.tmpdir(),'date-agent-entries-'));
+  process.env.DATE_AGENT_DATA_DIR=dataDir;
+  const {createServer}=await import('../server.js');
+  const server=createServer();
+  t.after(()=>{fs.rmSync(dataDir,{recursive:true,force:true});delete process.env.DATE_AGENT_DATA_DIR;});
+  const request={origin:samplePlaces[0],date:'2026-09-28',startTime:'14:00',endTime:'21:30',budget:500,transport:'transit',city:'广州',preferences:'安静',avoid:'',returnHome:true};
+  const plan=(await invoke(server,'POST','/api/plan',request,{'content-type':'application/json'})).json();
+  const [first,second]=plan.stops.map(stop=>stop.place.id),prefix=`/api/plans/${plan.id}`;
+
+  const save=await invoke(server,'PUT',`${prefix}/entries/${first}`,{note:'第一次来这里。',actualCost:88.5},{'content-type':'application/json'});
+  assert.equal(save.status,200);
+  assert.equal(save.json().entries[first].actualCost,88.5);
+  assert.equal((await invoke(server,'PUT',`${prefix}/entries/${first}`,{note:'后来又写了一句。'},{'content-type':'application/json'})).json().entries[first].actualCost,88.5);
+  assert.equal((await invoke(server,'PUT',`${prefix}/entries/${first}`,{note:'无效',actualCost:-1},{'content-type':'application/json'})).status,400);
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==','base64');
+  const upload=await invoke(server,'POST',`${prefix}/entries/${first}/media`,png,{'content-type':'image/png','x-file-name':encodeURIComponent('照片.png')});
+  assert.equal(upload.status,200);
+  const entries=(await invoke(server,'GET',prefix+'/entries')).json().entries;
+  assert.equal(entries[first].note,'后来又写了一句。');
+  assert.equal(entries[first].actualCost,88.5);
+  assert.equal(entries[first].media.length,1);
+  assert.equal(entries[second],undefined);
+  const mediaId=entries[first].media[0].id;
+  const image=await invoke(server,'GET',`/api/media/${mediaId}`,null,{range:'bytes=0-7'});
+  assert.equal(image.status,206);
+  assert.equal(image.headers['content-type'],'image/png');
+  assert.deepEqual(image.bytes,png.subarray(0,8));
+  const clip=Buffer.from('short-video-fixture');
+  const videoUpload=await invoke(server,'POST',`${prefix}/entries/${second}/media`,clip,{'content-type':'video/mp4','x-file-name':'clip.mp4'});
+  assert.equal(videoUpload.status,200);
+  const covers=(await invoke(server,'GET','/api/home-photos')).json().photos;
+  assert.deepEqual(covers.map(item=>item.url),['/api/media/'+mediaId]);
+  assert.equal((await invoke(server,'DELETE',prefix)).status,200);
+  assert.deepEqual((await invoke(server,'GET','/api/home-photos')).json().photos,[]);
+  assert.equal((await invoke(server,'POST',prefix+'/restore')).status,200);
+  assert.equal((await invoke(server,'GET','/api/home-photos')).json().photos[0].url,'/api/media/'+mediaId);
+  const videoId=videoUpload.json().entries[second].media[0].id;
+  const video=await invoke(server,'GET',`/api/media/${videoId}`,null,{range:'bytes=0-4'});
+  assert.equal(video.status,206);
+  assert.equal(video.headers['content-type'],'video/mp4');
+  assert.deepEqual(video.bytes,clip.subarray(0,5));
+  const other=await invoke(server,'PUT',`${prefix}/entries/unknown`,{note:'错误地点'},{'content-type':'application/json'});
+  assert.equal(other.status,404);
+  const remove=await invoke(server,'DELETE',`${prefix}/media/${mediaId}`);
+  assert.equal(remove.status,200);
+  assert.equal((await invoke(server,'GET',prefix+'/entries')).json().entries[first].media.length,0);
+  assert.equal((await invoke(server,'GET',`/api/media/${mediaId}`)).status,404);
+  assert.deepEqual((await invoke(server,'GET','/api/home-photos')).json().photos,[]);
+  assert.equal((await invoke(server,'GET',prefix+'/entries')).json().entries[second].media.length,1);
+});

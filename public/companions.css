@@ -1,0 +1,200 @@
+/* ============================================================
+   关系档案 · 同行摘要
+   来源：行途志个人主页概念稿的同行者档案卡
+   落点：关系档案「某一位」的详情页
+   依赖：theme-atlas.css 的色板变量
+   说明：摘要卡片里一律使用短语元素，故按 span 组织样式
+   ============================================================ */
+
+/* 数字行：格子数跟着内容走（摘要里是「一起出行 / 去过的城市」两格） */
+.rel-stats-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.rel-stats-cell {
+  position: relative;
+  display: block;
+  padding: 20px 8px 18px;
+  text-align: center;
+}
+.rel-stats-cell + .rel-stats-cell::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 16px; bottom: 16px;
+  width: 1px;
+  background: var(--line-soft);
+}
+.rel-stats-cell strong {
+  display: block;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.rel-stats-cell small {
+  display: block;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+
+/* ---------- 详情页 · 同行摘要 ---------- */
+.rel-digest { margin: 22px 0 0; }
+.rel-digest:empty { display: none; }
+
+/* 照片条：最近同行的三张留念 */
+.rel-digest-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.rel-digest-photos > span {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f4f0e8;
+}
+.rel-digest-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rel-digest-photos .is-empty { display: grid; place-items: center; color: var(--subtle); }
+.rel-digest-photos .is-empty svg { width: 20px; height: 20px; }
+
+/* 爱心：走完一趟半颗，满 10 颗就停。实心用暖杏（--action），不跟主色的墨绿走 ——
+   绿心读起来像一个标记，不像「一起去过」这件事本身。
+   没点亮的那几颗留着浅轮廓，一眼能看出还有位置可攒。 */
+.rel-hearts {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 15px 0 0;
+  /* 主操作色（--action）直接铺满十颗会压过下面的大数字，
+     掺点白变浅一档，还是同一个色系。老 WebView 不认 color-mix 时退回原色。 */
+  color: var(--action, #e8a87c);
+  color: color-mix(in srgb, var(--action, #e8a87c) 82%, #fff);
+}
+.rel-heart { position: relative; display: block; flex: 0 0 auto; width: 19px; height: 19px; }
+.rel-heart svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.rel-heart-line { fill: none; stroke: #cbbfa9; stroke-width: 1.6; stroke-linejoin: round; }
+.rel-heart-solid { fill: currentColor; stroke: none; }
+.rel-heart[data-fill="empty"] .rel-heart-solid { display: none; }
+.rel-heart[data-fill="half"] .rel-heart-solid { clip-path: inset(0 50% 0 0); }
+
+/* 两格数字 */
+.rel-digest .rel-stats-row {
+  margin: 18px 0 0;
+  border-top: 0;
+  border-bottom-color: var(--line-soft);
+}
+.rel-digest .rel-stats-cell { padding: 16px 6px 14px; }
+.rel-digest .rel-stats-cell + .rel-stats-cell::before { top: 13px; bottom: 13px; }
+.rel-digest .rel-stats-cell strong { font-size: 22px; }
+.rel-digest .rel-stats-cell small { margin-top: 6px; font-size: 11.5px; }
+
+/* 一起去过的城市：一行小字，名字之间只用间隔号。
+   不做成标签墙 —— 这里只是摘要，不该比上面的数字更抢眼。 */
+.rel-digest-cities {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px;
+  margin: 14px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--ink);
+}
+.rel-digest-cities > small {
+  flex: 0 0 auto;
+  font-size: 11px; letter-spacing: .16em; color: var(--subtle);
+}
+.rel-digest-cities i { font-style: normal; margin: 0 6px; color: var(--subtle); }
+
+/* 最近一次同行 */
+.rel-digest-last { margin: 16px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink); }
+.rel-digest-last > small {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 11px;
+  letter-spacing: .16em;
+  color: var(--subtle);
+}
+.rel-digest-place { font-weight: 600; }
+.rel-digest-dot { margin: 0 7px; color: var(--subtle); }
+.rel-digest-state { color: var(--accent); }
+.rel-digest-state[data-state="active"] { color: #c88a5c; }
+
+@media (max-width: 700px) {
+  .rel-stats-cell { padding: 16px 4px 14px; }
+  .rel-stats-cell strong { font-size: 21px; }
+  .rel-stats-cell small { font-size: 11px; }
+  .rel-digest .rel-stats-cell strong { font-size: 20px; }
+}
+
+/* Remake · 关系档案，保留原有表单状态、危险操作和交互结构。 */
+html body #relationships-area .rel-heading {
+  margin: 18px 0 26px; padding-bottom: 0; border: 0;
+}
+html body #relationships-area .rel-heading h1,
+html body #relationships-area .rel-detail-head h1 {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  color: var(--ui-ink); font-weight: 600;
+}
+html body #relationships-area .rel-card,
+html body #relationships-area .rel-form,
+html body #relationships-area .rel-detail,
+html body #relationships-area .rel-footprints,
+html body #relationships-area .rel-empty {
+  background: #fffefa; border: 1px solid #dfe9e1; border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(42, 72, 51, .045);
+}
+html body #relationships-area .rel-card:hover { border-color: #a8c6b0; }
+html body #relationships-area .rel-card-copy strong {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  color: #254535; font-size: 17px;
+}
+html body #relationships-area .rel-avatar { background: #eaf2eb; color: #5e806a; }
+html body #relationships-area .rel-partner { background: #f0efe9; color: #8a7869; }
+html body #relationships-area .rel-family { background: #f1f3e9; color: #7a8960; }
+html body #relationships-area .rel-colleague { background: #eaf2f1; color: #61827b; }
+html body #relationships-area .rel-group { background: #edf0f4; color: #6e7d8a; }
+html body #relationships-area .rel-empty { background: #f5f8f3; border-color: #e0eae1; }
+html body #relationships-area .rel-empty button {
+  color: #fff; background: #416f57; border: 1px solid #416f57;
+}
+html body #relationships-area .rel-form label { color: #385345; }
+html body #relationships-area .rel-form input:not([type="radio"]):not([type="file"]),
+html body #relationships-area .rel-form textarea {
+  background: #fbfdfb; border-color: #cfdfd2; color: var(--ui-ink);
+}
+html body #relationships-area .rel-form input:focus,
+html body #relationships-area .rel-form textarea:focus { outline-color: #5d8c6c; }
+html body #relationships-area .rel-icon-options button {
+  background: #f2f6f1; border-color: #e1ebe2; color: #567562;
+}
+html body #relationships-area .rel-icon-options button[aria-pressed="true"] {
+  color: #244f39; background: #dfede1; border-color: #578364;
+  box-shadow: inset 0 0 0 1px #578364;
+}
+html body #relationships-area .rel-detail-head { border-bottom-color: #e3ece4; }
+html body #relationships-area .rel-detail-head button { color: #41684f; border-color: #cfdfd2; background: #f6faf6; }
+html body #relationships-area .rel-digest-photos > span { background: #eff5ef; border-color: #dfe9e0; }
+html body #relationships-area .rel-hearts { color: #6c9978; }
+html body #relationships-area .rel-heart-line { stroke: #bed2c2; }
+html body #relationships-area .rel-digest .rel-stats-row {
+  padding: 3px 0; background: #f2f7f2; border: 0; border-radius: 12px;
+}
+html body #relationships-area .rel-stats-cell strong { color: #315c44; }
+html body #relationships-area .rel-digest-cities > small,
+html body #relationships-area .rel-digest-last > small { letter-spacing: .04em; color: #687d70; }
+html body #relationships-area .rel-place-heading > svg { color: #688b70; }
+html body #relationships-area .rel-place summary { color: #416f57; }
+html body #relationships-area .rel-memory-add,
+html body #relationships-area .rel-footprints-head button,
+html body #relationships-area .rel-memory-actions button { border-color: #c7daca; color: #41674e; }
+html body #relationships-area .rel-memory-chip,
+html body #relationships-area #rel-memory-editor { background: #eff5ef; color: #395d46; }
+@media (max-width: 600px) {
+  html body #relationships-area .rel-form,
+  html body #relationships-area .rel-detail,
+  html body #relationships-area .rel-footprints { padding: 20px 18px; }
+  html body #relationships-area .rel-card { padding: 18px; }
+}

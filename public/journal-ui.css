@@ -1,0 +1,272 @@
+/* 原票显示仍生效的站数。草稿停在票册外，继续编辑仍进入同一张票。 */
+#trips-drafts {margin:8px 0 16px;}
+.trip-draft-row {display:flex; align-items:center; gap:0; border-block-end:1px dashed #d7d5c9;}
+.trip-draft-row button {min-height:48px; min-width:44px; padding:0; border:0; background:transparent; color:#53625f; font:inherit; box-shadow:none;}
+.trip-draft-row button:first-child {flex:1; min-width:0; display:flex; align-items:center; gap:9px; text-align:left; font-size:13px;}
+.trip-draft-row button:last-child {font-weight:400; color:#596966; font-size:15px;}
+.trip-draft-row [data-plan-delete]{font-size:21px!important}
+.trip-draft-row b {flex:1; display:flex; flex-wrap:wrap; column-gap:.55em; row-gap:2px; padding:8px 0; min-width:0; color:#262f2e; font-weight:550; line-height:1.4;}
+.trip-draft-row b i {font-style:normal; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:100%;}
+.trip-draft-row b i:nth-child(3) {font-weight:430; color:#53625f;}
+.trip-draft-row :is(span,em) {flex-shrink:0;}
+.trip-draft-row span {background:#f4eadd; color:#76532e; border-radius:5px; padding:3px 6px; font-size:12px;}
+.trip-draft-row em {font-style:normal; font-weight:600; color:#245a4b;}
+html body[data-view="trips"] #trips-area .hp-rec .hp-pending {display:block; color:#835527; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:550; letter-spacing:0; font-size:12px;}
+html body[data-view="trips"] #trips-area :is(.hp-resume,.hp-restore) {padding:0; border:none; background:none; box-shadow:none;}
+html body[data-view="trips"] #trips-area :is(.hp-resume,.hp-restore) .hp-reopen {font-size:12px; font-weight:650; letter-spacing:0; color:#245a4b;}
+html body[data-view="trips"] #trips-area .hp-leaf-remove {display:block; background:none; border:none; box-shadow:none; padding:0 4px; min-height:44px; margin:0 0 -8px auto; color:#84402c; font-size:12px;}
+html body[data-view="trips"] #trips-area .hp-leaf {background:#f2f1e7; border-color:#deddd3;}
+html body[data-view="trips"] #trips-area .hp-rec.open .history-delete{visibility:hidden;}
+@media(hover:none){html body[data-view="trips"] #trips-area .history-delete{display:none;}}
+/* 停靠位置独立于页面。腾出按钮的实际触区，滚动时不移动浮钮或逐张跳位。 */
+@media(max-width:960px){
+  body[data-view="trips"][data-tool-side="right"] #trips-area :is(#trips-now,#trips-list,#trips-drafts,.history-heading,.trips-bar,#trips-today,#trips-message) {padding-inline-end:54px; box-sizing:border-box;}
+  body[data-view="trips"][data-tool-side="left"] #trips-area :is(#trips-now,#trips-list,#trips-drafts,.history-heading,.trips-bar,#trips-today,#trips-message) {padding-inline-start:54px; box-sizing:border-box;}
+  html body[data-view="trips"][data-tool-side="left"] .topbar .topbar-left {margin-inline-start:54px;}
+  html body[data-view="trips"] #trips-area .hp-rec {max-width:100%;}
+  html body[data-view="trips"] #trips-area .hh-right {display:flex; flex-direction:row; align-items:center; gap:16px; margin-bottom:0;}
+  html body[data-view="trips"] #trips-area .history-trash {position:static; min-width:44px; min-height:44px; letter-spacing:0; opacity:1;}
+  html body[data-view="trips"] #trips-area .trips-order {flex:0 0 auto; white-space:nowrap; min-width:52px;}
+  html body[data-view="trips"] #trips-area .trips-order[hidden] {display:none;}
+  html body[data-view="trips"] #trips-area .trips-filters {width:100%; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0;}
+  html body[data-view="trips"] #trips-area .trips-filter {display:flex; flex-wrap:wrap; justify-content:center; align-content:center; padding:0; min-width:0; min-height:48px;}
+  html body[data-view="trips"] #trips-area .trips-filter em {color:#58685f; font-variant-numeric:tabular-nums;}
+  html body[data-view="trips"] #trips-area .trips-filter.is-on::after {left:16%; right:16%;}
+  html body[data-view="trips"] #trips-area .history-heading {margin-bottom:8px;}
+  html body[data-view="trips"] #trips-area .trips-bar {margin-bottom:10px; padding-block-end:0;}
+  html body[data-view="trips"] #trips-area .hp-expand {min-width:44px;}
+  html body[data-view="trips"] #trips-area .hp-rec.can-open :is(.hp-gl,.hp-line){padding-inline-end:39px;}
+  html body[data-view="trips"] #trips-area .trip-draft-row button:only-child {font-size:13px;}
+
+}
+@media(max-width:385px){
+  html body[data-view="trips"] {--hp-date:48px; --hp-stub:58px;}
+  html body[data-view="trips"] #trips-area .hp-rec .hp-gl {font-size:17px;}
+  html body[data-view="trips"] #trips-area .hp-rec .hp-pending {font-size:12px;}
+  html body[data-view="trips"] #trips-area .hp-added {display:none;}
+  html body[data-view="trips"] #trips-area .hp-rec.can-open .hp-line:not(.hp-pending) b.hp-b {display:none;}
+  html body[data-view="trips"] #trips-area .hp-rec.can-open .hp-line .hp-leader {display:none;}
+  html body[data-view="trips"] #trips-area .trips-filter {flex-direction:column; flex-wrap:nowrap; align-items:center; justify-content:center; font-size:13px;}
+  html body[data-view="trips"] #trips-area .trips-filter em {display:block; min-height:14px; margin:2px 0 0; line-height:14px;}
+  html body[data-view="trips"] #trips-area .trips-filter em:empty::after {content:'0';}
+  .trip-draft-row button:first-child {gap:4px; font-size:12px;}
+}
+
+/* 四个根页面使用同一个悬浮纸签。给系统手势区单独留白，不用透明的第二层底板。 */
+/* Android 会在弹层前面残留矩形的点击高亮，改为跟随按钮轮廓。 */
+html body[data-view] :is(button,[role=button],summary,a[href],.hp-stub,[data-ticket-detail]){-webkit-tap-highlight-color:transparent;}
+@media (hover:none) {
+ html body[data-view] :is(button,summary,a[href]):active:not(:disabled) {filter:brightness(.92);}
+}
+html body[data-view] #bottom-nav:not([hidden]) {
+  position:fixed; left:50%; right:auto; bottom:calc(11px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%);
+  display:grid; width:min(486px,calc(100% - clamp(24px,8vw,42px))); max-width:none;
+  grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-flow:column; grid-template-rows:auto;
+  gap:0; align-items:stretch; border:1px solid #fffcf4; box-shadow:0 5px 16px #453d2b20,0 1px 2px #5045350d;
+  background:rgba(255,254,248,.96); border-radius:999px; padding:5px; box-sizing:border-box;
+  backdrop-filter:blur(14px) saturate(1.12); -webkit-backdrop-filter:blur(14px) saturate(1.12);
+}
+html body[data-view] #bottom-nav button,html body[data-view] #bottom-nav button[aria-current="page"] {
+ display:grid; place-content:center; place-items:center; grid-template-rows:24px minmax(16px,auto);
+ gap:1px; min-width:0; min-height:48px; margin:0; padding:3px 2px; line-height:1.25; border:0;
+ border-radius:999px; background:transparent; box-shadow:none; color:#606c64; font-size:12px; font-weight:500;
+}
+html body[data-view] #bottom-nav button[aria-current="page"] {background:#e5ede5; color:#24493b; font-weight:650;}
+html body[data-view] #bottom-nav button span,
+html body[data-view] #bottom-nav button[aria-current="page"] span {background:transparent; width:34px; height:24px;}
+html body[data-view] #bottom-nav button svg {width:20px;height:20px;stroke-width:1.65;}
+html body[data-view] #bottom-nav[hidden],#rx-paper-journey[hidden]{display:none!important;}
+body[data-view="diary"] .topbar{display:none!important}
+body[data-view="diary"] :is(.shell, .layout){width:100%;min-width:0;max-width:none;display:block;margin:0;padding:0;border:none;background:none;box-shadow:none;}
+body[data-view="diary"] {background:#f8f6ee;}
+body[data-view="diary"] #rx-paper-journey {width:min(100%,548px); margin:0 auto;}
+
+body[data-view="diary"]:not([data-diary-stage="book"]) #insp-quick{visibility:hidden;pointer-events:none;}
+
+
+dialog.tickets-sheet {width:min(438px,calc(100% - 24px));max-width:100%;padding:0;border:0;border-radius:24px;color:#273d35;background:#fffdf7;box-shadow:0 12px 56px #1529222e;}
+dialog.tickets-sheet[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 42px - env(safe-area-inset-bottom));overflow:hidden;}
+.tickets-sheet::backdrop{background:#1b302731;}
+.tickets-sheet>header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px 20px;flex:none;}
+.tickets-sheet h2{margin:0;font:650 22px/1.35 var(--font-serif,serif);}
+.tickets-sheet :is(p,form,section,footer){margin:0;}
+.tickets-sheet form{min-height:0;display:flex;flex-direction:column;}
+.tickets-sheet .tickets-scroll{overflow:auto;overscroll-behavior:contain;padding:4px 18px 0;min-height:0;}
+.tickets-sheet button {min-height:44px;min-width:44px; display:inline-flex;align-items:center;justify-content:center;gap:5px; border:0; padding:6px 10px;color:#255a49;font-size:14px;background:transparent;box-shadow:none;}
+.tickets-sheet button svg {width:19px;height:19px;}
+.tickets-sheet .tickets-sources,.tickets-sheet .ticket-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+.tickets-sheet .tickets-sources button {background:#e6efe7;border-radius:16px;min-height:55px;}
+.tickets-sheet .tickets-sources button+button{color:#375c72; background:#e9f1f5;}
+.tickets-sheet .tickets-help,.tickets-sheet .tickets-alerts p{margin:10px 0;font-size:13px;color:#596b63;line-height:1.55;}
+.tickets-sheet .tickets-alerts p{color:#75532d; overflow-wrap:anywhere;}
+.tickets-sheet .tickets-alerts:not(:empty){padding:2px 12px; margin:8px 0; background:#f7f0e3; border-radius:14px;}
+.tickets-sheet .tickets-alerts p{margin:6px 0;line-height:1.45;}
+.tickets-sheet details {border:0;background:transparent;border-top:1px dashed #d8dacf; border-radius:0; box-shadow:none; margin:0; padding:0;}
+.tickets-sheet summary {display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;list-style:none;padding:10px 0;min-height:56px;cursor:pointer;font-size:14px;}
+.tickets-sheet summary b,.tickets-sheet summary span{overflow-wrap:anywhere;}
+.tickets-sheet summary small {grid-column:1/3;color:#607168;font:13px/1.45 system-ui,sans-serif; font-variant-numeric:tabular-nums;}
+.tickets-sheet summary::after{content:'';grid-column:3;grid-row:1/3;align-self:center;width:7px;height:7px;border-right:1.5px solid #607168;border-bottom:1.5px solid #607168;transform:rotate(45deg); margin:0 6px;}
+.tickets-sheet details[open] summary::after{transform:rotate(-135deg);}
+.tickets-sheet label{display:flex;flex-direction:column;gap:4px; min-width:0; font-size:13px;font-weight:500;color:#455b52;}
+.tickets-sheet :is(input:not([type=checkbox]),select){font:15px/1.4 system-ui,sans-serif; min-height:44px;width:100%;min-width:0;max-width:100%;border-radius:10px;border:1px solid #d0dacf;background:#fffefa;padding:6px;color:#233d33;box-sizing:border-box;}
+.tickets-sheet [aria-invalid=true]{outline:1px solid #ab5034;}
+.tickets-sheet label:is(.tickets-confirm,.ticket-keep){flex-direction:row;align-items:center;gap:8px; min-height:44px;}
+.tickets-sheet .ticket-keep{align-self:end;}
+.tickets-sheet [type=checkbox]{margin:0;width:18px;height:18px;flex:none;accent-color:#265847;}
+.tickets-sheet .ticket-ops{display:flex;align-items:center;padding:5px 0;}
+.tickets-sheet [data-drop]{color:#8c4435;margin-left:auto;}
+.tickets-sheet footer{padding:0 18px 16px;flex:none;}
+.tickets-sheet button[type=submit] {width:100%;min-height:48px;background:#265747;color:white;border-radius:26px;font-weight:620;}
+.tickets-sheet [role=alert],.tickets-sheet .tickets-alerts p.error{font:13px/1.5 system-ui,sans-serif;color:#913f27;}
+.tickets-sheet [hidden]{display:none!important;}
+@media(max-width:355px){.tickets-sheet .tickets-scroll,.tickets-sheet footer{padding-inline:12px}.tickets-sheet .ticket-fields {gap:8px}.tickets-sheet :is(input:not([type=checkbox]),select){font-size:13px;padding:4px;}}
+
+
+/* 创建的三步都保留同一处落指位置。滚动内容经过操作栏时，边界只留纸面的渐变。 */
+html body[data-view=plan] #plan-page-heading:not([hidden]) {
+  display:flex;flex-direction:column;
+  min-height:calc(100dvh - var(--builder-offset,105px) - 8px);
+  box-sizing:border-box;overflow:visible;
+}
+html body[data-view=plan] #plan-page-heading #builder-inline+.builder-next{
+  margin: auto 0 0;position:sticky;bottom:0;z-index:6;background:linear-gradient(transparent,#fbfcf9 13px);
+  padding:16px 0 calc(12px + env(safe-area-inset-bottom,0px));gap:3px;
+}
+html body[data-view=plan] #plan-page-heading #builder-status:not(:empty) {margin:0 2px 5px;color:#804422;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+html body[data-view=plan] #plan-page-heading #builder-status:empty{display:none}
+html body[data-view=plan] #plan-page-heading .builder-pager{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;margin-top:0}
+html body[data-view=plan] #plan-page-heading .builder-pager #builder-next {flex:1 1 auto;min-width:0;order:0;min-height:48px;padding:10px 6px;white-space:normal;line-height:1.3;overflow-wrap:anywhere;font-weight:600}
+html body[data-view=plan] #plan-page-heading .builder-pager #builder-back-step{padding-inline:14px;flex-shrink:0}
+html body :is(#builder-inline,#builder-dialog) #builder-contact-form {scroll-margin-bottom:100px}
+html body :is(#builder-inline,#builder-dialog) #builder-contact-form input {font-size:16px}
+html body :is(#builder-inline,#builder-dialog) .builder-contact-actions button {min-height:44px}
+html body #builder-contact-error:not(:empty){color:#804422;font-size:13px;line-height:1.55;margin-block:6px}
+html body #builder-people-list :is(.companion-option strong,.people-group-name) {overflow-wrap:anywhere}
+html body #builder-inline .date-calendar-mode:not([hidden]) {border-radius:15px;border-color:#dde2db;background:#f7f8f4}
+html body #builder-inline .date-calendar-mode .date-calendar-actions button:enabled {color:#376050}
+html body #builder-inline .date-calendar-mode .date-calendar-actions button:disabled {color:#65756b;opacity:1}
+@media(max-width:420px) and (max-height:700px) {
+ html body[data-view=plan] #builder-inline .date-calendar-mode:not([hidden]) {padding:1px 12px 7px;gap:0 8px}
+ html body[data-view=plan] #builder-inline .date-calendar-rule{font-size:12px}
+ html body[data-view=plan] #plan-page-heading .builder-pager #builder-next{min-height:44px}
+}
+
+/* 手机的创建页属于独立层级，底部没有主导航。日期多一周或显示提示时保持主按钮的位置。 */
+@media(max-width:700px){
+ html body[data-view=plan] #plan-page-heading:not([hidden]){padding-bottom:calc(105px + env(safe-area-inset-bottom,0px));min-height:0}
+ html body[data-view=plan] #plan-page-heading #builder-inline+.builder-next{
+   position:fixed;bottom:0;left:max(16px,calc(50% - 300px));right:max(16px,calc(50% - 300px));width:auto;
+   padding:16px 0 calc(14px + env(safe-area-inset-bottom,0px));margin:0;
+   background:linear-gradient(transparent,#fbfcf9 14px)
+ }
+ html body[data-view=plan] #plan-page-heading .builder-pager :is(#builder-back-step,#builder-next){min-height:48px}
+ html body[data-view=plan] #builder-inline :is(input,select,button){scroll-margin-block:10px 104px}
+ html body[data-view=plan] .layout.layout{padding-bottom:0}
+}
+@media(max-width:700px) and (max-height:710px){
+ html body[data-view=plan] #plan-page-heading #builder-step-heading{font-size:24px}
+ html body[data-view=plan] #plan-page-heading .history-heading{margin-bottom:8px;padding-top:0}
+ html body[data-view=plan] #plan-page-heading #builder-inline-steps{margin-bottom:10px}
+ html body[data-view=plan] #plan-page-heading #builder-inline .date-calendar-grid button{min-height:36px;height:36px;margin-block:0;font-size:14px}
+ html body[data-view=plan] #plan-page-heading #builder-inline .date-calendar-nav{margin:0}
+}
+html body #profile-area .personal-storage{color:#53645f;margin-top:10px;line-height:1.45}
+html body #relationships-area #rel-form{
+  background:transparent; margin:0;padding:0; box-shadow:none;border:none; min-width:0;
+}
+html body #relationships-area #rel-form .rel-editor-title {
+  margin:0 0 14px;font:600 clamp(24px,6.4vw,30px)/1.35 var(--ui-serif,serif);color:#243e36;outline:0
+}
+html body #relationships-area #rel-form .rel-avatar-editor{display:flex;align-items:center;gap:15px;margin:0 0 16px;width:100%;flex-flow:row nowrap}
+html body #rel-avatar-preview .rel-avatar {display:grid;place-items:center;width:64px;height:64px;border-radius:22px;overflow:hidden}
+html body #rel-avatar-preview .rel-avatar img {width:100%;height:100%;object-fit:cover}
+html body #relationships-area #rel-form .rel-photo-tools{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;min-width:0;line-height:1.2}
+html body #relationships-area #rel-form .rel-photo-tools :is(.text-link,.rel-upload){min-height:44px;padding:0;margin:0;color:#245b4b;font-weight:550;font-size:14px}
+html body #relationships-area #rel-form .rel-photo-tools .rel-small{flex:1 0 100%;font-size:12px;color:#586967;margin:0 0 5px;line-height:1.4}
+html body #relationships-area #rel-form .rel-name,html body #relationships-area #rel-form [data-group-field]{margin:0 0 12px;min-width:0}
+html body #relationships-area #rel-form :is(input[name=name],input[name=count],.rel-note-story textarea){
+  width:100%;min-width:0;min-height:48px;padding:11px 14px;color:#243430;background:#edf3f5;border:1px solid #84969c;border-radius:13px;font:400 16px/1.5 var(--ui-sans)
+}
+html body #relationships-area #rel-form :is(input[name=name],input[name=count],.rel-note-story textarea,.rel-note-row textarea)::placeholder{color:#50666e;opacity:1;font-weight:400}
+html body #relationships-area #rel-form :is(input[name=name],input[name=count],textarea):focus{border-color:#506b76;outline:2px solid #456b78;outline-offset:2px}
+html body #relationships-area #rel-form .rel-icon-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 10px;padding:0}
+html body #relationships-area #rel-form .rel-icon-options button{display:flex;justify-content:center;align-items:center;gap:4px;min-height:48px;width:100%;min-width:0;padding:5px 2px;border:1px solid #dce3dd;border-radius:12px;background:transparent;color:#415a52;font:500 13px/1.4 var(--ui-sans)}
+html body #relationships-area #rel-form .rel-icon-options button span {white-space:normal}
+html body #relationships-area #rel-form .rel-icon-options button svg{width:25px;height:25px}
+html body #relationships-area #rel-form .rel-icon-options button[aria-pressed=true]{background:#e4efe7;border-color:#719986;color:#214d40;box-shadow:none}
+html body #relationships-area #rel-form .rel-note{margin-top:14px;padding:5px 0 0;border-top:1px solid #dce2da}
+html body #relationships-area #rel-form .rel-note-head {margin:0;min-height:48px}
+html body #relationships-area #rel-form .rel-note-head>span:not(.rel-note-title){color:#52645e}
+html body #relationships-area #rel-form .rel-note-row textarea{background:none}
+html body #relationships-area #rel-form .rel-actions {display:flex;justify-content:flex-end;gap:12px;margin:16px 0 6px;flex-wrap:nowrap}
+html body #relationships-area #rel-form .rel-actions button {min-height:46px}
+html body #relationships-area #rel-form #rel-message:empty {display:none}
+html body #relationships-area :is(.rel-detail-head h1,.rel-card-copy strong,.rel-detail p) {overflow-wrap:anywhere;max-width:100%}
+@media(max-width:365px){
+ html body #relationships-area #rel-form .rel-icon-options button {flex-direction:column;font-size:12px;gap:0}
+ html body #relationships-area #rel-form .rel-editor-title{margin-bottom:8px}
+}
+
+
+/* 日记入场会横移 5px。在静止的外层裁掉横向溢出，避免撑宽移动端视口、带动固定底栏。
+   clip 不创建滚动容器，日记卡片仍能横滑，正文仍随页面纵向滚动。 */
+html body[data-view=diary]>.shell.shell>main.layout.layout {margin:0;padding:0;min-height:0;overflow-x:clip}
+/* WebView 的内容区已经避开原生系统栏，网页读取浏览器安全区即可。 */
+html body[data-view=diary]>.shell.shell {margin:0;padding:0}
+html body[data-view=diary] #rx-paper-journey .rx-diary {border-radius:0}
+html body[data-view=diary] #rx-paper-journey .rx-log {padding-top:max(18px,calc(10px + env(safe-area-inset-top)))}
+html body[data-view=diary] #rx-paper-journey .rx-screen,#rx-paper-journey .rx-years {padding-top:max(6px,env(safe-area-inset-top))}
+html body[data-view=diary] #rx-paper-journey :is(.rx-lines textarea,.rx-title):focus-visible {outline:none;box-shadow:none;caret-color:#245b4b}
+html body[data-view=diary] #rx-paper-journey .rx-coast{width:clamp(175px,58vw,222px);height:auto;max-width:80%;margin-bottom:2px}
+html body[data-view=diary] #rx-paper-journey .rx-blank {gap:7px;min-height:calc(var(--frame) - 22px)}
+html body[data-view=diary] #rx-paper-journey .rx-blank p{font:600 21px/1.45 var(--serif);color:var(--ink)}
+html body[data-view=diary] #rx-paper-journey .rx-blank small{color:#57685e;max-width:22em;line-height:1.7;font-size:13px;text-wrap:balance}
+html body[data-view=diary] #rx-paper-journey .rx-year-grid{grid-template-rows:repeat(4,minmax(70px,1fr));width:100%;max-height:540px;margin:auto 0}
+html body[data-view=diary] #rx-paper-journey .rx-year-grid button:not(.rx-no-entry) {background:#edf2eb;color:var(--ink)}
+html body[data-view=diary] #rx-paper-journey .rx-year-grid button[aria-pressed=true]{background:#dcebe3;outline:1px solid #69917d;outline-offset:-1px}
+html body[data-view=diary] #rx-paper-journey .rx-year-grid button span+span{font-size:13px;color:#586a64}
+html body[data-view=diary] #rx-paper-journey .rx-year-grid button:not(.rx-no-entry) span+span{color:var(--leaf);font-weight:600}
+html body[data-view=diary] #rx-paper-journey .rx-fetch {margin:14px var(--gutter);color:#83472d}
+html body #relationships-area #rel-form .rel-actions button[data-rel=cancel]{background:none;box-shadow:none;border:0;color:#3b5a50}
+html body #relationships-area #rel-form .rel-actions button.primary{padding-inline:23px}
+html body #relationships-area #rel-form .rel-actions button:focus-visible{outline:2px solid #356450;outline-offset:2px}
+html body:is([data-view=relationships],[data-view=trips],[data-view=plan]) .topbar.topbar:has(.page-path:not([hidden])){padding-top:max(14px,env(safe-area-inset-top))}
+@media(max-height:670px){
+ html body[data-view=diary] #rx-paper-journey .rx-log{padding-top:max(8px,env(safe-area-inset-top))}
+ html body:is([data-view=relationships],[data-view=trips],[data-view=plan]) .topbar.topbar:has(.page-path:not([hidden])){padding-top:max(7px,env(safe-area-inset-top))}
+ html body #relationships-area #rel-form .rel-avatar-editor {margin-bottom:8px}
+ html body #relationships-area #rel-form .rel-actions {margin-top:7px}
+ html body[data-view=plan] #plan-page-heading #builder-inline .date-calendar-grid button{height:34px;min-height:34px}
+}
+@media(forced-colors:active){
+ html body[data-view=diary] #rx-paper-journey :is(.rx-lines textarea,.rx-title):focus-visible{outline:1px solid Highlight}
+}
+
+/* 由本机存储层在无法完成读写时创建。正常使用时不占版面。 */
+html body #native-storage {
+  box-sizing:border-box; position:fixed; inset:0; margin:auto; padding:22px;
+  width:min(340px, calc(100vw - 36px)); height:fit-content; max-height:86dvh; overflow:auto;
+  color:#2b302f; background:#fffcf6; border:0; border-radius:20px;
+  box-shadow:0 16px 48px #18332926; text-align:left;
+}
+html body #native-storage::backdrop {background:rgb(20 40 34 / 36%);}
+html body #native-storage h2 {font-size:20px; line-height:1.45; margin:0; color:#243e39;}
+html body #native-storage p {font-size:15px; line-height:1.65; color:#525c58; margin:10px 0 18px;}
+html body #native-storage button, html body #native-storage-retry {
+  display:block; width:100%; min-height:46px; padding:10px 14px; border:none; border-radius:24px;
+  background:#255b48; color:white; font:inherit; font-weight:550; text-align:center;
+}
+html body #native-storage button + button {background:transparent; color:#465752; margin-top:4px;}
+html body #native-storage-retry {
+  position:fixed; z-index:2147483646; top:calc(10px + env(safe-area-inset-top)); left:50%;
+  transform:translateX(-50%); width:max-content; max-width:88vw; font-size:14px;
+  color:#fff; background:#79412d; box-shadow:0 4px 16px #5a33221a;
+}
+
+html body[data-view="home"] > #native-storage-retry {
+  top:calc(67px + env(safe-area-inset-top)); right:5%; left:auto; transform:none;
+  font-size:13px; padding:6px 12px; min-height:44px;
+}
+@media (max-height:630px) {
+  html body[data-view="home"] > #native-storage-retry {top:calc(13% + env(safe-area-inset-top));}
+}

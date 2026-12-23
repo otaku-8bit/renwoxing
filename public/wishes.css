@@ -1,0 +1,263 @@
+/* ============================================================
+   灵感 · 想去的地方
+   ------------------------------------------------------------
+   一页「存着」的册子，不是推荐流：没有封面大图、没有卡片框。
+   一条 = 一行字：地名 → 为什么想去 → 存了多久。
+   行的分隔交给一条发丝线，不描边框（全站同一套：别用容器框）。
+
+   版心跟历史页一样 600（变量 --hp-* 由 history.css 提供，
+   那里已经把 data-view="inspiration" 并进刊头选择器）。
+   ============================================================ */
+
+body[data-view="inspiration"] .home-panel { padding-top: 8px; }
+
+/* 刊头那行小字在浅底上太淡，几乎读不出来 —— 提一档到 --hp-sub，
+   并把字号从 9.5 抬到 10。字距保留：这行字靠字距立住，不靠粗细。 */
+body[data-view="inspiration"] .history-kicker { color: var(--hp-sub); font-size: 10px; opacity: .82; }
+
+.wish-intro {
+  margin: 0 0 26px; font-size: 12.5px; line-height: 1.9;
+  color: var(--hp-faint); letter-spacing: .02em;
+}
+
+/* ---------- 一条 ---------- */
+.wish-item {
+  padding: 17px 0 15px;
+  border-bottom: 1px solid rgba(120, 104, 78, .12);
+}
+.wish-item:first-child { padding-top: 4px; }
+
+.wish-line {
+  display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+  margin: 0;
+}
+.wish-name {
+  font-family: var(--hp-song);
+  font-size: 20px; font-weight: 600; letter-spacing: .02em; line-height: 1.35;
+  color: var(--hp-ink);
+}
+.wish-where {
+  font-size: 11.5px; letter-spacing: .08em; color: var(--hp-faint);
+  /* 地名后面的那座城是注脚，不是第二个标题 */
+  font-variant-numeric: tabular-nums;
+}
+
+/* 自己写的那句话：左边一道赭线，跟助手回复、印记里的记录同一套语言 */
+.wish-reason {
+  margin: 8px 0 0; padding-left: 11px;
+  border-left: 2px solid rgba(180, 85, 58, .42);
+  font-size: 13.5px; line-height: 1.85; color: #4a453c;
+  white-space: pre-wrap; word-break: break-word;
+}
+
+.wish-foot {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 10px 0 0; font-size: 11px; letter-spacing: .1em;
+  color: var(--hp-faint);
+}
+.wish-meta { display: flex; align-items: baseline; gap: 11px; flex-wrap: wrap; }
+.wish-acts { display: flex; align-items: baseline; gap: 13px; margin-left: auto; }
+.wish-foot button {
+  position: relative;
+  background: none; border: 0; padding: 0; min-height: 0;
+  font-size: 11px; letter-spacing: .1em; color: var(--hp-faint);
+  cursor: pointer; opacity: .66;
+  touch-action: manipulation;
+  transition: color .2s ease, opacity .2s ease;
+}
+/* 同样的 11px 小字：热区上下各撑 11、左右各 4（左右再宽就会跟旁边那枚叠起来，
+   中间空着的 13px 就分不清点的是谁）。 */
+.wish-foot button::after { content: ''; position: absolute; inset: -11px -4px; }
+.wish-foot button.is-armed { color: var(--insp-red, #b4553a); opacity: 1; }.wish-foot button:hover,
+.wish-foot button:focus-visible { color: var(--accent); opacity: 1; }
+.wish-state { color: #7b6a4e; }
+
+/* ---------- 已排进 ---------- */
+.wish-planned { margin: 26px 0 0; }
+.wish-planned[hidden] { display: none; }
+.wish-planned summary {
+  font-size: 11px; letter-spacing: .16em; color: var(--hp-faint);
+  cursor: pointer; list-style: none; padding: 6px 0;
+}
+.wish-planned summary::-webkit-details-marker { display: none; }
+.wish-planned > summary { display:flex;align-items:center;gap:7px;min-height:44px; }
+.wish-planned-list .wish-item { padding: 13px 0 12px; }
+.wish-planned-list .wish-name { font-size: 16px; color: #57524a; }
+.wish-planned-list .wish-reason { font-size: 12.5px; opacity: .82; }
+
+.wish-note {
+  margin: 26px 0 0; font-size: 11px; letter-spacing: .08em;
+  color: var(--hp-faint);
+}
+.wish-note[hidden] { display: none; }
+/* 收线跟上面那行小字要拉开一档，否则两行字挨着，像一句断掉的话 */
+#wish-end { margin-top: 28px; }
+
+/* 一条都没有的时候整块不出现（见 wishes.js 的 render）：
+   这一块是「已经存下的堆在这儿」，不是一张等着被填的空表。 */
+
+/* ---------- 收录对话框 ---------- */
+dialog.wish-dialog {
+  /* dialog 自带的 max-width 是 calc(100% - 6px - 2em)，会把 420 压成 544 那种怪数 */
+  width: min(420px, calc(100% - 32px));
+  max-width: min(420px, calc(100% - 32px));
+  padding: 0; border: 0; border-radius: 3px;
+  background: #fbf6e9;
+  color: var(--hp-ink, #23211c);
+  box-shadow: 0 24px 60px rgba(52, 44, 30, .26);
+}
+dialog.wish-dialog::backdrop { background: rgba(38, 33, 24, .38); }
+.wish-form { padding: 22px 22px 18px; }
+.wish-form-head { margin: 0 0 16px; }
+.wish-form-kicker {
+  margin: 0 0 5px; font-size: 9px; letter-spacing: .32em; text-indent: .32em;
+  color: #a29881;
+}
+.wish-form h2 {
+  margin: 0; font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 21px; font-weight: 600; letter-spacing: .04em; line-height: 1.3;
+}
+.wish-field { display: block; margin: 0 0 13px; }
+.wish-field span {
+  display: block; margin-bottom: 5px;
+  font-size: 10.5px; letter-spacing: .14em; color: #8b8476;
+}
+.wish-field input,
+.wish-field textarea {
+  display: block; width: 100%; box-sizing: border-box;
+  padding: 8px 10px; border: 1px solid rgba(120, 104, 78, .26); border-radius: 2px;
+  background: #fffdf6; color: #2c2a24;
+  font-family: inherit; font-size: 14px; line-height: 1.6;
+}
+.wish-field textarea { resize: vertical; min-height: 58px; }
+.wish-field input:focus-visible,
+.wish-field textarea:focus-visible { outline: 2px solid rgba(180, 85, 58, .32); outline-offset: 1px; }
+.wish-field.is-half { max-width: 52%; }
+.wish-form-note {
+  margin: -3px 0 16px; font-size: 11px; line-height: 1.8; color: #a29881;
+}
+.wish-form-foot {
+  display: flex; align-items: center; justify-content: flex-end; gap: 14px;
+}
+.wish-form-foot button {
+  background: none; border: 0; padding: 0; min-height: 0;
+  font-size: 12px; letter-spacing: .1em; color: #8b8476; cursor: pointer;
+}
+.wish-form-foot .wish-save {
+  padding: 8px 18px; border-radius: 2px;
+  background: #b4553a; color: #fdf7ea;
+  font-size: 12.5px; letter-spacing: .14em;
+}
+.wish-form-foot .wish-save:hover { background: #a04a31; }
+.wish-form-foot .wish-save:disabled { opacity: .6; cursor: default; }
+.wish-form-status {
+  margin: 10px 0 0; min-height: 0; font-size: 11.5px; line-height: 1.7; color: #8b8476;
+}
+.wish-form-status.is-error { color: #b4553a; }
+
+/* 别处的收录口：地点详情面板里那一行、印记里那一站。一行小字，不抢主按钮。
+   两处共用这一套 reset —— 印记那枚收进的是灵感页的素材卡（inspiration-shelf.js），
+   面板那枚收进的是「想去的地方」，去处不同，样子是同一个。 */
+[data-wish-collect],
+[data-sv-save] {
+  background: none; border: 0; padding: 0; min-height: 0;
+  font-size: 11.5px; letter-spacing: .1em; color: #8b8476; cursor: pointer;
+  transition: color .2s ease, opacity .2s ease;
+}
+[data-wish-collect]:hover,
+[data-wish-collect]:focus-visible,
+[data-sv-save]:hover,
+[data-sv-save]:focus-visible { color: #b4553a; }
+
+/* 印记里的那一站：贴着图注末尾，比站名再淡一档 ——
+   它是「还能再做一件事」的提示，不是这条记录的一部分。
+   字和末尾那枚小圆框横着排：勾不勾上由圆框说，字一直是「加入灵感」。 */
+.sv-again {
+  margin-left: auto; flex: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; letter-spacing: .12em; color: #a9a08c;
+  opacity: .9;
+}
+.sv-again:hover,
+.sv-again:focus-visible { color: #b4553a; opacity: 1; }
+
+/* 那一枚小圆框：空着 = 还没存，勾上 = 已经想去。
+   不写死颜色，跟着按钮的字色走 —— 灰的时候是空框，赭的时候是实心勾，
+   两处 hover 也就不用各写一遍。 */
+.sv-tick {
+  position: relative; flex: none;
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: .55;
+  transition: background .18s ease, border-color .18s ease, opacity .18s ease;
+}
+/* 勾是两条边转出来的，比塞一个字符稳：字号变了也不会错位。 */
+.sv-tick::after {
+  content: ''; position: absolute; left: 3.6px; top: 1.8px;
+  width: 3.6px; height: 6.4px;
+  border-right: 1.4px solid #fdf7ea; border-bottom: 1.4px solid #fdf7ea;
+  transform: rotate(40deg);
+  opacity: 0;
+  transition: opacity .14s ease;
+}
+.sv-again.is-collected { color: #b4553a; opacity: 1; }
+.sv-again.is-collected .sv-tick {
+  background: #b4553a; border-color: #b4553a; opacity: 1;
+}
+.sv-again.is-collected .sv-tick::after { opacity: 1; }
+/* 取消也要点得下去，所以勾上之后仍留一点 hover 反馈。 */
+.sv-again.is-collected:hover,
+.sv-again.is-collected:focus-visible { color: #a04a31; }
+.sv-again.is-collected:hover .sv-tick { background: #a04a31; border-color: #a04a31; }
+
+/* 请求在飞的那一下：只把字调淡，不加转圈 —— 一行小字旁边放个转圈比字还大。 */
+.sv-again.is-busy { opacity: .45; }
+
+/* 地点详情面板里那一行：主按钮下面，居中偏左，前后留一档气口 */
+.pick-wish { margin: 2px 0 10px; }
+.pick-wish [data-wish-collect] { font-size: 11.5px; }
+
+/* 存下之后那一下：出现在底栏上方，自己走；点它也能关。
+   三档靠左边那枚图标分开，底色只在出错时换 —— 成功不必抢眼，出错必须认得出。 */
+.wish-toast {
+  /* top/right 必须显式写回 auto：popover 的 UA 样式是 inset:0，不覆盖会跑到屏幕正中。 */
+  position: fixed; left: 50%; bottom: 96px; top: auto; right: auto; z-index: 60;
+  transform: translate(-50%, 8px);
+  margin: 0; padding: 9px 15px 9px 12px; border: 0; border-radius: 7px;
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(43, 38, 30, .92); color: #f7f1e2;
+  font-size: 12px; letter-spacing: .08em; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+}
+.wish-toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; cursor: pointer; }
+.wt-icon { display: none; }
+.wt-icon svg { display: block; width: 13px; height: 13px; }
+.wish-toast[data-kind="ok"] .wt-icon, .wish-toast[data-kind="warn"] .wt-icon, .wish-toast[data-kind="fail"] .wt-icon { display: block; }
+.wish-toast[data-kind="ok"] .wt-icon { color: #a6c79a; }
+.wish-toast[data-kind="warn"] .wt-icon { color: #dcb673; }
+.wish-toast[data-kind="fail"] .wt-icon { color: #e6998c; }
+.wish-toast[data-kind="fail"] { background: rgba(58, 32, 26, .94); }
+
+@media (max-width: 620px) {
+  /* 手机上一行摆不下「想去的地方」+ 那串统计：摘要会抢宽把标题挤成两行
+     （实测 h1 只剩 121px，「想去的地方」断成「想去的地 / 方」）。
+     让它换行——小字另起一行，标题独占一行。 */
+  body[data-view="inspiration"] .history-heading { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+  body[data-view="inspiration"] .hh-right { width: 100%; align-items: flex-start; margin-bottom: 0; }
+  body[data-view="inspiration"] .history-summary { white-space: normal; font-size: 10.5px; }
+
+  .wish-item { padding: 15px 0 13px; }
+  .wish-name { font-size: 18.5px; }
+  .wish-reason { font-size: 13px; }
+  .wish-form { padding: 18px 18px 15px; }
+  .wish-field.is-half { max-width: 100%; }
+  .wish-toast { bottom: 104px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wish-toast, .wish-foot button, [data-wish-collect], [data-sv-save] { transition: none; }
+}
+
+/* 能点的那一条（比如「把刚删掉的放回来」）多一道下划线提示，别让人以为它只是句话。 */
+.wish-toast.is-tappable .wt-text { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(247, 241, 226, .38); }

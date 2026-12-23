@@ -1,0 +1,78 @@
+/* 一整天的站，只允许两种颜色。
+   一多就不是「区分」了，是装饰 —— 每一行都有色，等于每一行都没色，
+   人扫一遍反而数不出「这天吃了三顿」。所以：
+
+     吃（咖啡 + 餐饮）  ＝ 暖黄框 + 淡黄底 + 站名后一个「吃」字
+     已经打过卡         ＝ 冷蓝框
+
+   一个是类别，一个是状态，本来就不是同一层的事。叠在同一站上时，
+   底和「吃」字留给吃，框留给打卡 —— 两个维度不抢同一个像素，
+   否则吃了饭又打了卡的店，会看不出它到底是哪一种。
+
+   为什么是框而不是左侧竖条：左条已经被「挂在某某旁边」占了
+   （.wb-item.is-beside 那条 2px 绿线），再来一条挤在同一侧，两条线的意思分不开。 */
+
+/* 选择器带 html body 是为了压过 theme-atlas.css 里那条 `html body .wb-item` 的米色底。 */
+html body .wb-item.is-eat {
+  background: #fbf6e9;
+  outline: 1.5px solid #d3ba7b;
+  outline-offset: -1.5px;
+}
+html body .wb-item.is-recorded {
+  background: #f1f5f8;
+  outline: 1.5px solid #9cb4c5;
+  outline-offset: -1.5px;
+}
+/* 吃了、也打了卡：底色和「吃」字说类别，框说状态。 */
+html body .wb-item.is-eat.is-recorded {
+  background: #fbf6e9;
+  outline-color: #9cb4c5;
+}
+
+/* 站名后面那个字。极小的字号配一块更小的底，只求一眼扫到「这站能坐下来吃」，
+   不想让它变成一枚正经的标签 —— 那会比站名还抢眼。 */
+.wb-item-eat {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(211, 186, 123, 0.38);
+  color: #7d6733;
+  font-size: 10px;
+  font-style: normal;
+  line-height: 1.45;
+  letter-spacing: 0.5px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+/* 打过卡之后那枚按钮换个说法，不然它一直写着「打卡」，
+   和框的颜色对不上：框说去过了，按钮还催你去一次。 */
+.wb-record.is-done {
+  color: #5f7484;
+}
+
+/* 草稿预览是挤在一起的小字列表，套不下底色和框 —— 只留站名后面那个字。 */
+.ai-eat {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(211, 186, 123, 0.3);
+  color: #8a7442;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 1.5;
+  vertical-align: 1px;
+}
+
+/* 拖动时那圈绿框必须压回来：它是「正被拖着」的唯一提示，
+   被吃的黄框盖掉，手指下就没了反馈。 */
+html body .wb-item.is-dragging {
+  outline: 2px solid #7e9678;
+  outline-offset: 0;
+}
+html body .wb-item.is-drop-target {
+  outline: 2px solid #7e9678;
+  outline-offset: 0;
+}

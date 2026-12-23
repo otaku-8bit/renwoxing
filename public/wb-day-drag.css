@@ -1,0 +1,60 @@
+/* 仅从日期按钮起手时接管触摸。在长按阈值前，手指移动只横向滚动日期条。 */
+#workbench-area .wb-tabs button[data-day] {
+  touch-action:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+#workbench-area .wb-day-dragging .wb-tabs button[data-day] {position:relative;cursor:grabbing}
+.wb-day-dragging :is(.wb-content,.wb-addbar,.wb-footer,.wb-peek) {opacity:.32;pointer-events:none}
+.wb-day-preview {
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;
+  background:#f3f4ef;color:#38544b;border-radius:inherit;overflow:hidden;
+  transition:background .18s,color .18s;
+}
+.wb-day-preview b {font-size:14px;line-height:18px;font-weight:600;white-space:nowrap}
+.wb-day-preview>span {
+  font-size:11px;line-height:16px;font-weight:500;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  animation:wb-day-shift .17s ease-out;
+}
+.wb-day-preview.from {box-shadow:inset 0 0 0 1px #98b8ab;background:#fafbf7}
+.wb-day-preview.into {background:#205646;color:white}
+.wb-day-preview.locked {background:#f7ebda;color:#905832}
+
+.wb-day-layer {
+  position:fixed;inset-block:0;z-index:1200;pointer-events:none;
+  font-size:14px;line-height:1.4;color:#205646;
+  -webkit-user-select:none;user-select:none;
+}
+.wb-day-layer :is(.wb-day-hint,.wb-day-bin,.wb-day-lift>div) {
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  box-sizing:border-box;text-align:center;font-weight:600;
+}
+.wb-day-hint {
+  position:absolute;left:6px;right:6px;min-height:42px;padding:4px;
+  font-size:13px;background:var(--wb-paper,#fffef9);border-radius:10px;
+}
+.wb-day-layer.above .wb-day-hint {box-shadow:0 3px 12px #163e3520}
+.wb-day-hint.blocked {color:#964724}
+.wb-day-bin {
+  position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:14px;right:14px;
+  height:62px;background:#f9e9e3;color:#9b4133;border-radius:16px;
+  transition:background .15s,color .15s;animation:wb-day-appear .2s ease-out;
+}
+.wb-day-layer.above .wb-day-bin {top:max(12px,env(safe-area-inset-top));bottom:auto}
+.wb-day-layer.over-bin .wb-day-bin {background:#a54236;color:white}
+.wb-day-layer.over-bin .wb-day-bin svg {transform:scale(1.15) rotate(-7deg)}
+.wb-day-lift {position:absolute;left:0;top:0;will-change:transform}
+.wb-day-lift>div {
+  background:#205646;color:#fffef7;border-radius:12px;padding:10px 15px;
+  box-shadow:0 8px 22px #163e3547;min-height:42px;white-space:nowrap;
+  transition:transform .16s,background .16s;animation:wb-day-appear .22s ease-out;
+}
+.wb-day-layer.over-bin .wb-day-lift>div {background:#a54236;transform:scale(.93)}
+@keyframes wb-day-shift {from{opacity:.35;transform:translateX(var(--shift))}}
+@keyframes wb-day-appear {from{opacity:.6;transform:translateY(14px) scale(.9)}}
+@media(prefers-reduced-motion:reduce) {
+  .wb-day-preview,.wb-day-preview>span,.wb-day-bin,.wb-day-lift>div {transition:none;animation:none}
+}

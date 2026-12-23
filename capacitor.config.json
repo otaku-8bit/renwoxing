@@ -1,0 +1,13 @@
+{
+  "appId": "app.renwoxing.trip.lab",
+  "appName": "任我行·实验版",
+  "webDir": "dist",
+  "loggingBehavior": "none",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

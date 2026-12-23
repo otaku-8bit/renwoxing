@@ -1,0 +1,311 @@
+/* 分享那张纸。入口是「行程」页已结束那张票的票根（写着「分享行程」），
+   所以这里只写纸本身的样子，不写触发它的票根（那个在 history.css）。 */
+
+body .story-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  width: min(680px, calc(100% - 32px));
+  max-height: min(92dvh, 860px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 28px 90px #3b383340;
+  overflow: hidden;
+}
+body .story-dialog::backdrop { background: #3b383370; }
+/* 弹层是在票根撕开的那一下浮上来的（见 app.js 的 hpShare）：
+   纸正飞出画，这一层才亮 —— 所以它不能「啪」地铺满，那样撕到一半就断了。
+   240ms 比撕票的收尾（约 210ms 淡出）略长，两层叠着落地。 */
+@media (prefers-reduced-motion: no-preference) {
+  body .story-dialog[open] { animation: story-rise .24s cubic-bezier(.2,.8,.3,1); }
+  body .story-dialog[open]::backdrop { animation: story-dim .24s ease-out; }
+}
+@keyframes story-rise { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+@keyframes story-dim { from { opacity: 0; } }
+
+.story-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 28px 18px;
+}
+.story-head h2 { margin: 4px 0 0; font-size: 22px; letter-spacing: -.02em; }
+.story-kicker span { white-space: nowrap; }
+.story-kicker { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+.story-close {
+  flex: none; min-height: 44px; padding: 8px 6px;
+  border: 0; background: transparent; color: var(--muted); font-size: 13px;
+}
+.story-close:hover { color: var(--ink); text-decoration: underline; }
+
+.story-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 28px 4px;
+  overscroll-behavior: contain;
+}
+.story-lede { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+
+.story-block { margin: 0 0 20px; }
+.story-block h3 { margin: 0 0 10px; font-size: 14px; font-weight: 500; }
+.story-block h3 span { margin-left: 8px; color: var(--muted); font-size: 11.5px; font-weight: 400; letter-spacing: .02em; }
+
+/* 框是跟着站数来的，所以先摆框、再摆候选照片：一眼能看出「哪一站在等图」。 */
+/* 小格固定窄一点：跟着画布的列数走会让每格撑到 200px 宽，
+   七站就把这一屏铺成大图墙，挑图反而看不见候选了。 */
+.story-frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.story-frame {
+  display: flex; flex-direction: column; gap: 5px; padding: 0;
+  border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.story-frame-pic {
+  position: relative; display: block; aspect-ratio: 1 / 1.22; overflow: hidden;
+  border: 1px dashed var(--line); border-radius: 6px; background: #fffdf7;
+}
+.story-frame.is-on .story-frame-pic { border: 1px solid var(--line); box-shadow: 0 1px 4px rgba(60, 50, 35, .16); }
+.story-frame-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.story-frame-empty {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--muted); font-size: 11.5px; letter-spacing: .04em;
+}
+/* 七站时一格只有 76px 宽，一行只够六个字 —— 站名是唯一能对号的东西，
+   给它两行，别让它变成「杨林口生态…」和「杨林口生态…」。 */
+.story-frame-name {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  color: var(--muted); font-size: 11.5px; line-height: 1.35;
+}
+.story-frame.is-on .story-frame-name { color: var(--ink); }
+
+.story-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.story-photo {
+  position: relative; display: block; padding: 0; overflow: hidden;
+  aspect-ratio: 1; border: 1px solid var(--line); border-radius: 10px;
+  background: #ece7da; cursor: pointer;
+}
+.story-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.story-photo.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+/* 角标写的是「落进第几个框」，不是勾 —— 一张照片只能在一个框里，
+   用户得知道它现在在哪一格。 */
+.story-photo-no {
+  position: absolute; right: 6px; top: 6px;
+  min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  background: var(--accent); color: #fff; font-size: 12px; line-height: 20px; text-align: center;
+}
+/* 空态那句话是栅格里的一格，不占整行就会被挤成三个字宽的一条。 */
+.story-photos .story-empty { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 12.5px; }
+.story-empty { margin: 0; color: var(--muted); font-size: 12.5px; }
+
+.story-photo-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.story-upload,
+.story-amap {
+  padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fffdf7; color: var(--ink); font: inherit; font-size: 12.5px;
+  line-height: 1.4; cursor: pointer;
+}
+.story-upload { display: inline-flex; align-items: center; }
+.story-amap { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.story-upload:hover,
+.story-amap:hover { background: #f4efe2; }
+.story-photo-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.story-photo-note:empty { display: none; }
+/* 图不依赖文案，所以出图入口放在照片这一块 —— 想只存张图的人不用先写两版字。 */
+.story-preview-go {
+  display: block; width: 100%; margin-top: 10px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fffdf7;
+  color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+}
+.story-preview-go:hover { background: #f4efe2; }
+
+.story-field {
+  display: block; margin: 0 0 16px;
+  font-size: 13px; color: var(--muted);
+}
+.story-field textarea,
+.story-field input {
+  display: block; width: 100%; margin-top: 8px; padding: 11px 13px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fffdf7;
+  color: var(--ink); font-size: 14px; line-height: 1.7; font-family: inherit;
+  resize: vertical;
+}
+.story-field textarea:focus,
+.story-field input:focus { outline: 2px solid #c9bda5; outline-offset: 1px; }
+
+.story-facts { margin: 4px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
+.story-facts summary { cursor: pointer; color: var(--muted); font-size: 12.5px; letter-spacing: .02em; }
+.story-facts summary:hover { color: var(--ink); }
+.story-facts ol { margin: 12px 0 8px; padding: 0; list-style: none; }
+.story-facts li {
+  display: grid; grid-template-columns: 62px 1fr auto; gap: 4px 10px;
+  padding: 7px 0; border-bottom: 1px dashed #e2dacb;
+  font-size: 13px;
+}
+.story-facts li b { color: var(--muted); font-weight: 400; font-family: "SF Mono", ui-monospace, monospace; font-size: 12px; }
+.story-facts li span { color: var(--ink); }
+.story-facts li i { color: var(--muted); font-style: normal; font-size: 11.5px; }
+.story-facts li s { grid-column: 2 / -1; color: #7b6f5d; text-decoration: none; font-size: 12px; }
+.story-factfoot { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; }
+
+.story-status { margin: 14px 0 0; min-height: 18px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.story-status:empty { display: none; }
+
+.story-foot {
+  flex: none; display: flex; justify-content: flex-end;
+  padding: 14px 28px 18px; border-top: 1px solid var(--line);
+}
+.story-foot .primary {
+  width: auto; min-height: 44px; padding: 10px 26px;
+  border: 0; border-radius: 999px; background: var(--accent); color: #fff;
+  font-size: 14px; cursor: pointer;
+}
+.story-foot .primary:disabled { opacity: .5; cursor: default; }
+
+.story-result { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; padding-bottom: 6px; }
+.story-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.story-tabs button {
+  padding: 7px 14px; border: 1px solid transparent; border-radius: 999px;
+  background: transparent; color: var(--muted); font-size: 12.5px; cursor: pointer;
+}
+.story-tabs button.is-on { border-color: var(--line); background: #f1ece0; color: var(--ink); }
+/* 不再自己滚：外层 .story-body 已经是滚动容器，里面再套一层，
+   正文就变成一条要看两次才能读完的窄缝。 */
+.story-out { max-height: none; overflow: visible; padding-right: 4px; }
+.story-out h3 { margin: 0 0 10px; font-size: 17px; letter-spacing: -.01em; }
+.story-text { white-space: normal; font-size: 14px; line-height: 1.95; color: #2f2a22; }
+/* 字数、点数、标签数这些是数出来的，数出来不对就说。用警示色，不用红色:
+   这一版照样能复制，只是别让人以为它合格。 */
+.story-note {
+  margin: 12px 0 0; padding: 9px 12px; border-radius: 8px;
+  background: #fbf3e2; border: 1px solid #e6d6b4;
+  color: #6b511d; font-size: 12px; line-height: 1.65;
+}
+.story-result-foot { display: flex; gap: 10px; margin-top: 14px; }.story-result-foot button {
+  flex: 1; min-height: 42px; border: 1px solid var(--line); border-radius: 10px;
+  background: transparent; color: var(--accent); font-size: 13px; cursor: pointer;
+}
+.story-result-foot button:hover { background: #f1ece0; }
+
+/* 点「看看这张图」不是把图塞到页尾，而是翻到一页：图占满中间，底下一排是保存。
+   它盖住整个弹层（连头部和「写成两版」那条一起），所以自己带一个「回到文字」，
+   不然进了这一页就没有回去的路。 */
+.story-image {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+.story-image[hidden] { display: none; }
+.story-image-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px 10px;
+}
+.story-image-kicker { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+.story-image-back {
+  flex: none; min-height: 44px; padding: 8px 4px;
+  border: 0; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer;
+}
+.story-image-back:hover { color: var(--ink); text-decoration: underline; }
+/* 图自己有比例（3:4），stage 给一个确定的盒子，图在里面 contain ——
+   横屏、桌面、窄屏都不裁不拉。用 max-width/height 百分比在 flex/grid 里算不准，
+   桌面上会把图下半截切掉。 */
+.story-image-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 2px 28px 10px;
+}
+.story-image canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* 图本身已经带桌面那一圈和撕边，再套一圈描边加圆角就成了「一张卡」，
+     把纸的手感削掉了。 */
+  border: 0;
+  border-radius: 2px;
+}
+.story-image-foot {
+  flex: none;
+  padding: 12px 28px 16px;
+  border-top: 1px solid var(--line);
+}
+/* 三种版式：图下面一排小药丸。不做缩略图 —— 缩略图要再造三张 120px 的
+   预览，图片一换就得跟着重画，代价全在这一排装饰上。 */
+.story-template-tabs {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 0 28px 4px;
+}
+.story-template-tabs button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.story-template-tabs button.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.story-image-foot button {
+  width: 100%; min-height: 46px;
+  border: 1px solid var(--accent); border-radius: 10px;
+  background: var(--accent); color: #fff; font: inherit; font-size: 14px; cursor: pointer;
+}
+.story-image-foot button:hover { filter: brightness(1.05); }
+.story-image-hint { margin: 10px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.6; text-align: center; }
+
+@media (max-width: 700px) {
+  body .story-dialog[open] { width: calc(100% - 16px); max-height: 94dvh; border-radius: 14px; }
+  .story-head { padding: 20px 18px 12px; }
+  .story-head h2 { font-size: 19px; }
+  .story-body { padding: 0 18px 2px; }
+  .story-foot { padding: 12px 18px 14px; }
+  .story-foot .primary { width: 100%; }
+  .story-result { padding: 14px 18px 16px; }
+  .story-image-head { padding: 18px 18px 8px; }
+  .story-image-stage { padding: 2px 18px 8px; }
+  .story-image-foot { padding: 12px 18px 16px; }
+  .story-template-tabs { padding: 0 18px 4px; }
+  .story-photos { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+  .story-facts li { grid-template-columns: 54px 1fr; }
+  .story-facts li i { grid-column: 2; }
+}
+
+.story-frames[hidden], .story-photos:empty { display: none; }
+.story-frame:disabled { opacity: 1; cursor: default; }
+.story-upload { position: relative; min-height: 44px; }
+.story-file-input {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.story-upload:focus-within { outline: 2px solid #345f50; outline-offset: 3px; }
+.story-upload:has(:disabled) { opacity: .55; }
+
+.story-image canvas[hidden] { display: none; }
+.story-frame.is-target .story-frame-pic { border: 2px solid var(--accent); }
+.story-image-feedback { display: flex; align-items: center; gap: 8px; padding: 0 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.story-image-feedback:has([data-story-image-status]:empty):has([data-story-image-retry][hidden]) { display: none; }
+.story-image-feedback button { flex: none; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--accent); text-decoration: underline; }
+.story-image-feedback button[hidden] { display: none; }
+.story-template-tabs button { min-height: 44px; }
+.story-image-foot button:disabled { opacity: .55; }

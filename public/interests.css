@@ -1,0 +1,95 @@
+/* 口味选择：两排胶囊 + 一句说明 + 两个出口。
+   和「我的空间」同一套纸面与墨色，不另起一种语气。 */
+
+.int-dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  width: min(92vw, 520px);
+  max-width: none;
+}
+.int-dialog::backdrop { background: rgba(59, 56, 51, .36); }
+
+.int-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: calc(100dvh - 48px);
+  padding: 26px 26px 18px;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 24px 60px rgba(59, 56, 51, .16);
+}
+
+.int-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.int-head h2 {
+  margin: 0;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.int-close {
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* 弹窗一开，焦点会落在第一个可聚焦的元素上，也就是这个「关闭」。
+   全站那圈 2px 外扩的焦点环在这里会框住两个字，显得像被选中了；
+   收到 1px 贴边，键盘走到这里仍然看得见。 */
+.int-close:focus-visible { outline: 1px solid var(--accent); outline-offset: 0; border-radius: 8px; }
+.int-lead { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+
+.int-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 2px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.int-group h3 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.int-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.int-tag {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.int-tag:hover { border-color: var(--accent); }
+.int-tag.is-on { border-color: var(--accent); background: var(--accent); color: #fffefb; }
+
+.int-error { margin: 0; color: #a8563f; font-size: 12px; }
+.int-error:has([data-int-error]:empty):has([data-int-retry][hidden]) { display: none; }
+
+.int-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.int-skip {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.int-save { width: auto; min-height: 44px; padding: 0 22px; font-size: 14px; }
+
+@media (max-width: 420px) {
+  .int-wrap { gap: 12px; padding: 22px 18px 14px; border-radius: 18px; }
+  .int-head h2 { font-size: 19px; }
+  .int-tag { min-height: 44px; padding: 0 13px; font-size: 13.5px; }
+  .int-tags { gap: 7px; }
+}

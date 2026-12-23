@@ -1,0 +1,1126 @@
+/* ============================================================
+   个人页 + 关系档案 · 行途志概念稿落地
+   来源：行途志个人主页概念稿（身份区 / 数据行 / 出行者印记 / 档案与设置）
+   配色与字体沿用 theme-atlas.css 变量；本文件最后加载
+   关系档案部分为同语言重设计（结构不动，只覆盖视觉）
+   ============================================================ */
+
+/* ================= 个人页 ================= */
+
+/* ---------- 身份区 ---------- */
+/* 只剩一行「我的空间」。原来是小字「我的空间」+ 标题「出行者档案」+ 一行
+   「N 条计划 · 点亮 N 城 · N 年开始记录」；后两行撤掉，小字放大到标题那一行。
+   字号 32：删到只剩一行，得压得住左边 64 的头像（原来 30 是三行里的中间一行）。
+   字距不写 —— style.css 里 `h1,h2,h3{letter-spacing:-.025em!important}` 统着全站标题，
+   这里再写会被吃掉。 */
+.personal-heading { display: flex; align-items: center; gap: 22px; margin-bottom: 34px; }
+/* 头像是一个按钮：点一下换照片。圆里默认是那枚人形，
+   换成照片之后就铺满整个圆（照片在 256 见方时就已经裁好，这里只负责填满）。 */
+.personal-avatar {
+  width: 64px; height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: #f0eae0;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+.personal-avatar svg { width: 30px; height: 30px; }
+.personal-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.personal-avatar:hover { border-color: var(--accent); color: var(--accent); }
+.personal-avatar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.personal-heading h1 { margin: 0; font-size: 32px; }
+
+/* 点已有照片的头像，先落到这一层薄纸上：换一张 / 用回默认。
+   页面上不常驻这两个动作，这一页除了那枚圆不该再长别的东西。 */
+dialog.avatar-dialog {
+  width: min(300px, calc(100% - 40px));
+  padding: 24px 24px 18px; border: 0; border-radius: 4px;
+  background: #fbf6e9;
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(52, 44, 30, .26);
+}
+dialog.avatar-dialog::backdrop { background: rgba(38, 33, 24, .38); }
+.avatar-sheet { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.avatar-close {
+  position: absolute; top: -12px; right: -12px;
+  width: 30px; height: 30px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px; line-height: 1;
+  cursor: pointer;
+}
+.avatar-close:hover { color: var(--ink); }
+.avatar-sheet img {
+  width: 132px; height: 132px;
+  border-radius: 50%; object-fit: cover; display: block;
+  border: 1px solid rgba(120, 104, 78, .34);
+}
+.avatar-acts { display: flex; flex-direction: column; align-items: center; gap: 11px; }
+.avatar-acts .primary { width: auto; min-width: 132px; padding: 0 22px; }
+.avatar-acts .text-link { font-size: 12.5px; color: var(--muted); }
+
+/* ---------- 数据行 ---------- */
+/* 格子数跟着内容走（现在三格：同行次数 / 点亮城市 / 历史计划）。
+   写死四列会在少一格时留一段空白，不如让它们平分。 */
+.personal-stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0 0 42px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.personal-stats:empty { display: none; }
+.personal-stats-cell { position: relative; display: block; padding: 22px 8px 20px; text-align: center; }
+.personal-stats-cell + .personal-stats-cell::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 18px; bottom: 18px;
+  width: 1px;
+  background: var(--line-soft);
+}
+.personal-stats-cell strong {
+  display: block;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.personal-stats-cell small { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+
+/* ---------- 出行者印记（城市图预设邮票 + 齿孔 + 邮戳） ---------- */
+.personal-stamps { margin: 0 0 42px; }
+.personal-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.personal-section-head h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.personal-section-note { font-size: 12px; color: var(--subtle); white-space: nowrap; }
+.personal-stamps-tools { display: inline-flex; align-items: center; gap: 12px; }
+.personal-seal-replay {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 12px; color: var(--subtle);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.personal-seal-replay:hover { color: var(--ink); }
+.personal-seal-replay[hidden] { display: none; }
+/* 「全部印记 ›」是这一块的出口，得比旁边那枚工具（重播盖章）重一档 */
+.personal-stamps-toggle {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 12px; color: var(--accent-dark);
+  white-space: nowrap; letter-spacing: .02em;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.personal-stamps-toggle:hover { color: var(--ink); }
+.personal-stamps-toggle[hidden] { display: none; }
+
+/* 个人页里是一条横向单行：首屏只铺最近去过的几枚，左右拖（或触屏滑）看其余，
+   高度恒定，不会把下面的「档案与设置」一直挤下去。
+   要看全走「全部印记 ›」—— 那是一个独立页面，不是在这一条上就地铺开。 */
+.personal-stamps-grid {
+  display: flex;
+  gap: 20px;
+  padding: 8px 0 14px;      /* 上下留白让右上角的邮戳溢出不被裁掉 */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.personal-stamps-grid.is-scrollable { cursor: grab; }
+.personal-stamps-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.personal-stamps-grid.is-dragging .personal-stamp { pointer-events: none; }
+.personal-stamps-grid > * { flex: 0 0 calc((100% - 40px) / 3); scroll-snap-align: start; }
+.personal-stamps-grid > .personal-stamps-empty { flex: 1 0 100%; }
+
+/* 印记整页：一版邮票铺开。年份段的页边注由 history.css 的 .hp-group 提供，
+   所以每段各自是一个 grid —— 一个 grid 跨段会把页边注挤进格子里。 */
+.personal-stamps-grid.is-page {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px 22px;
+  /* 左右各留 12px 给邮戳溢出（负 margin 抵消，列宽不变）——
+     盖章动画把邮戳放大到 2.5 倍再砸下来，整版十几枚依次砸会让页面横向一抽一抽；
+     这里 clip 掉横向那段瞬时溢出，纵向仍然 visible（邮戳从上方飞进来要用）。 */
+  padding: 4px 12px 8px;
+  margin: 0 -12px;
+  overflow-x: clip;
+  overflow-y: visible;
+  cursor: default;
+  scroll-snap-type: none;
+}
+.personal-stamps-grid.is-page > * { flex: none; }
+
+/* 邮票：外层只负责定位与动效，纸质本体在 .stamp-card 上（带四边齿孔） */
+.personal-stamp {
+  --perf: 4px;        /* 齿孔半径 */
+  --perf-gap: 13px;   /* 齿孔间距 */
+  --perf-ink: #cdc2a9;/* 齿孔颜色 */
+  position: relative;
+  display: block;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+.personal-stamp:hover { transform: translateY(-2px); }
+
+/* 齿孔圈：沿四条边打一排小圆点（点正好骑在纸边上，一半在外） */
+.personal-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 0,    var(--perf-ink) calc(var(--perf) - 1.1px), rgba(0,0,0,0) calc(var(--perf) - .9px)) 0 0 / var(--perf-gap) 100% repeat-x,
+    radial-gradient(circle at 50% 100%, var(--perf-ink) calc(var(--perf) - 1.1px), rgba(0,0,0,0) calc(var(--perf) - .9px)) 0 0 / var(--perf-gap) 100% repeat-x,
+    radial-gradient(circle at 0 50%,    var(--perf-ink) calc(var(--perf) - 1.1px), rgba(0,0,0,0) calc(var(--perf) - .9px)) 0 0 / 100% var(--perf-gap) repeat-y,
+    radial-gradient(circle at 100% 50%, var(--perf-ink) calc(var(--perf) - 1.1px), rgba(0,0,0,0) calc(var(--perf) - .9px)) 0 0 / 100% var(--perf-gap) repeat-y;
+}
+
+/* 邮票纸：四边用半圆缺口打出「齿孔」，像从整版上撕下来的一张 */
+.stamp-card {
+  position: relative;
+  display: block;
+  padding: 10px 10px 12px;
+  background: #fffdf8;
+  border-radius: 3px;
+  -webkit-mask:
+    radial-gradient(circle at 50% 0,    rgba(0,0,0,0) var(--perf), #000 calc(var(--perf) + .4px)) 0 0 / var(--perf-gap) 100% repeat-x,
+    radial-gradient(circle at 50% 100%, rgba(0,0,0,0) var(--perf), #000 calc(var(--perf) + .4px)) 0 0 / var(--perf-gap) 100% repeat-x,
+    radial-gradient(circle at 0 50%,    rgba(0,0,0,0) var(--perf), #000 calc(var(--perf) + .4px)) 0 0 / 100% var(--perf-gap) repeat-y,
+    radial-gradient(circle at 100% 50%, rgba(0,0,0,0) var(--perf), #000 calc(var(--perf) + .4px)) 0 0 / 100% var(--perf-gap) repeat-y;
+  mask:
+    radial-gradient(circle at 50% 0,    rgba(0,0,0,0) var(--perf), #000 calc(var(--perf) + .4px)) 0 0 / var(--perf-gap) 100% repeat-x,
+    radial-gradient(circle at 50% 100%, rgba(0,0,0,0) var(--perf), #000 calc(var(--perf) + .4px)) 0 0 / var(--perf-gap) 100% repeat-x,
+    radial-gradient(circle at 0 50%,    rgba(0,0,0,0) var(--perf), #000 calc(var(--perf) + .4px)) 0 0 / 100% var(--perf-gap) repeat-y,
+    radial-gradient(circle at 100% 50%, rgba(0,0,0,0) var(--perf), #000 calc(var(--perf) + .4px)) 0 0 / 100% var(--perf-gap) repeat-y;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* 城市画面（外沿一条发丝线，对应第一版邮票的内框线） */
+.stamp-scene {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  overflow: hidden;
+  background: #efe9dd;
+}
+.stamp-scene svg { display: block; width: 100%; height: 100%; }
+
+/* 城市名 + 点亮年月 / 到访次数 */
+.stamp-caption { position: relative; display: block; padding: 9px 2px 1px; text-align: center; }
+.stamp-caption strong {
+  display: block;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.stamp-visit {
+  display: block;
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: .01em;
+}
+.stamp-visit b {
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  font-weight: 600;
+  font-size: 12px;
+  margin: 0 2px;
+}
+/* 重复去的城市：把「到访 x 次」刻意提亮 */
+.stamp-visit.is-repeat,
+.stamp-visit.is-repeat b { color: var(--accent-dark); }
+
+/* 右上角邮戳「已去过」——压在画面角上，允许溢出齿孔 */
+.stamp-seal {
+  position: absolute;
+  top: -5px; right: -5px;
+  z-index: 3;
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  color: #b0512f;
+  border: 1.6px solid currentColor;
+  transform: rotate(-12deg);
+  mix-blend-mode: multiply;
+  opacity: .9;
+  pointer-events: none;
+}
+.stamp-seal::before {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: .5;
+}
+.stamp-seal::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+.stamp-seal > span {
+  writing-mode: vertical-rl;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  font-size: 11px;
+  letter-spacing: .04em;
+  line-height: 1;
+}
+
+/* 盖章动画：邮戳从上方砸下 → 回弹 → 落定，卡片同步微震 */
+@keyframes sealDrop {
+  0%   { transform: translateY(-30px) scale(2.5) rotate(-28deg); opacity: 0; }
+  42%  { opacity: 1; }
+  68%  { transform: translateY(1px) scale(.94) rotate(-10deg); opacity: 1; }
+  82%  { transform: translateY(-1px) scale(1.04) rotate(-13deg); }
+  100% { transform: translateY(0) scale(1) rotate(-12deg); opacity: .9; }
+}
+@keyframes sealInk {
+  0%   { transform: scale(.72); opacity: .5; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes cardPress {
+  0%, 58% { transform: none; }
+  70%     { transform: translateY(2px) scale(.997); }
+  84%     { transform: translateY(-1px); }
+  100%    { transform: none; }
+}
+.personal-stamp.is-sealing { animation: cardPress 780ms both; animation-delay: var(--seal-delay, 0ms); }
+.personal-stamp.is-sealing .stamp-seal {
+  animation: sealDrop 780ms cubic-bezier(.2, .85, .3, 1.3) both;
+  animation-delay: var(--seal-delay, 0ms);
+}
+.personal-stamp.is-sealing .stamp-seal::after {
+  animation: sealInk 620ms ease-out both;
+  animation-delay: calc(var(--seal-delay, 0ms) + 330ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .personal-stamp.is-sealing,
+  .personal-stamp.is-sealing .stamp-seal,
+  .personal-stamp.is-sealing .stamp-seal::after { animation: none !important; }
+}
+
+.personal-stamps-empty {
+  grid-column: 1 / -1;
+  display: block;
+  padding: 30px 20px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.personal-stamps-empty strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 6px; }
+
+/* ---------- 档案与设置 ---------- */
+.personal-section-label { margin: 0 0 14px; font-size: 12px; letter-spacing: .18em; color: var(--subtle); }
+.personal-menu {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 0;
+}
+.personal-entry { min-height: 0; padding: 20px 4px; border-radius: 0; gap: 16px; }
+.personal-entry + .personal-entry { border-top: 1px solid var(--line-soft); }
+.personal-entry > span:nth-child(2) { flex: 1; min-width: 0; }
+.personal-entry strong { font-family: Georgia, "Songti SC", "Noto Serif SC", serif; font-size: 16px; font-weight: 600; }
+.personal-entry-meta { margin-left: auto; font-size: 12px; color: var(--subtle); white-space: nowrap; }
+.personal-chevron { color: var(--subtle); }
+
+/* ================= 关系档案（同语言重设计） ================= */
+
+/* ---------- 列表 ---------- */
+.rel-heading { border-bottom: 1px solid var(--ink); padding-bottom: 22px; margin: 28px 0 30px; }
+.rel-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  transition: transform var(--motion-fast) var(--motion-ease),
+              border-color var(--motion-fast) var(--motion-ease);
+}
+.rel-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.rel-card-copy strong { font-family: Georgia, "Songti SC", "Noto Serif SC", serif; font-weight: 600; }
+/* 卡片上那一行「一起出行 N 回 · 广州、南京」。
+   比介绍要高一层：它是记录，不是自述。0 回时整行不出现（由脚本 hidden）。 */
+.rel-card-copy .rel-card-trips { color: var(--accent); letter-spacing: .02em; }
+.rel-avatar { border-radius: 18px; }
+.rel-empty { border-radius: 18px; border-color: var(--line); }
+
+/* ---------- 详情 ---------- */
+.rel-detail { border-radius: 18px; }
+.rel-detail-head { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.rel-detail-head button { border: 1px solid var(--line); background: transparent; border-radius: 12px; }
+.rel-facts { border-top: 0; padding-top: 22px; }
+.rel-footprints { border-radius: 18px; }
+.rel-place { border-top-color: var(--line-soft); }
+.rel-visit { border-top-color: var(--line-soft); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 700px) {
+  .personal-heading { margin-bottom: 28px; }
+  .personal-avatar { width: 54px; height: 54px; }
+  .personal-heading h1 { font-size: 28px; }
+  .personal-stats { margin-bottom: 34px; }
+  .personal-stats-cell { padding: 17px 4px 15px; }
+  .personal-stats-cell strong { font-size: 21px; }
+  .personal-stats-cell small { font-size: 11px; }
+  .personal-stamps { margin-bottom: 34px; }
+  /* 窄屏上「出行者印记 + 已点亮 N 枚 + 展开全部 + 重播盖章」一行排不下，允许换行而不是硬挤断字 */
+  .personal-section-head { flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+  .personal-section-head h2 { font-size: 18px; }
+  .personal-stamps-tools { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+  .personal-stamps-grid { gap: 16px; }
+  .personal-stamps-grid > * { flex: 0 0 calc((100% - 16px) / 2); }
+  .personal-stamps-grid.is-page { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+  .personal-stamp { --perf: 3.4px; --perf-gap: 11px; }
+  .stamp-card { padding: 8px 8px 10px; }
+  .stamp-seal { width: 38px; height: 38px; top: -5px; right: -5px; }
+  .stamp-seal > span { font-size: 10px; }
+  .stamp-caption strong { font-size: 13px; }
+  .stamp-visit { font-size: 10px; }
+  .personal-entry-meta { display: none; }
+}
+
+/* ============================================================
+   七、一枚印章变成按钮（点开看这一城的记录）
+   原先是 <span>，为了可点改成 <button>：这里把按钮自带的边、底、
+   内边距和字体全撤掉，让它读起来还是一张邮票，而不是一个网页按钮。
+   ============================================================ */
+button.personal-stamp {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  width: 100%;
+}
+button.personal-stamp:focus-visible { outline: 2px solid var(--accent, #b4553a); outline-offset: 3px; border-radius: 4px; }
+
+/* 自己挑的封面照：3:2 那块位置不变，照片居中裁进去（不拉伸、不留白边） */
+.stamp-scene.is-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* 只打过卡、没留记录的城市：不进墙，折在页尾一行里 */
+.stamps-bare {
+  margin: 6px 0 26px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.stamps-bare > summary { cursor: pointer; list-style: none; padding: 6px 0; }
+.stamps-bare > summary::-webkit-details-marker { display: none; }
+.stamps-bare ul { list-style: none; margin: 6px 0 0; padding: 0 0 0 16px; }
+.stamps-bare li { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--line-soft); }
+.stamps-bare li b { font-weight: 500; color: var(--ink); }
+.stamps-bare li span { font-size: 12px; }
+
+/* ============================================================
+   八、点开之后的那层纸
+   一层 dialog 盖在墙上：关掉回到原处，不新开页面。
+   版式沿用信纸：刊头三行小字 → 一趟一段 → 站一行一行往下排。
+   ============================================================ */
+/* ---------- 一枚印章点开之后：一页影集 ----------
+   原来是「左时刻 / 中站名 / 右状态」的三栏行，两道虚线撑三行内容，
+   读起来像考勤记录；照片缩成 62px 挂在站名下面当附件。
+   现在照片是主体，站名做图注，只打过卡的站收进页脚一行小字。 */
+dialog.stamp-view {
+  width: min(560px, calc(100vw - 32px));
+  /* UA 默认给 dialog 一句 max-width: calc(100% - 6px - 2em)，不显式盖掉，
+     560 会被压成五百出头，右边缘跟整站版心对不齐。 */
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: min(84vh, 720px);
+  padding: 0;
+  border: 1px solid rgba(120, 104, 78, .2);
+  border-radius: 10px;
+  background: #fbf6e9;
+  color: var(--ink);
+  box-shadow: 0 32px 80px rgba(60, 48, 30, .3);
+  overflow: hidden;
+}
+dialog.stamp-view::backdrop { background: rgba(48, 40, 28, .44); }
+dialog.stamp-view[open] { display: flex; }
+.sv-sheet { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+
+.sv-head { position: relative; padding: 18px 22px 12px; }
+.sv-title {
+  margin: 0; padding-right: 40px;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  font-size: 27px; font-weight: 600; letter-spacing: .06em; line-height: 1.2;
+}
+.sv-meta { margin: 6px 0 0; font-size: 12px; letter-spacing: .04em; color: #8d8474; }
+.sv-close {
+  position: absolute; top: 18px; right: 18px;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid rgba(120, 104, 78, .22); background: #fffdf8;
+  color: #6b6354; font-size: 16px; line-height: 1; cursor: pointer;
+}
+.sv-close:hover { color: var(--accent, #b4553a); border-color: rgba(180, 85, 58, .4); }
+
+.sv-body { overflow-y: auto; padding: 0 22px 12px; overscroll-behavior: contain; }
+
+/* 一趟一段。段头只留日期与星期，站数退到右端 —— 不画横向细分隔线，
+   靠留白分组，这是一页纸不是一张表。 */
+.sv-trip { padding: 12px 0 4px; border-top: 1px solid rgba(120, 104, 78, .14); }
+.sv-trip-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; padding-bottom: 2px; }
+.sv-date {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 17px; letter-spacing: .04em; color: var(--ink);
+}
+.sv-week { font-size: 11.5px; color: #9a9182; }
+.sv-trip-meta { margin-left: auto; font-size: 11.5px; color: #a69c88; }
+
+/* 一条 = 一刻 + 一句话 + 几张缩略图，条与条之间一条发丝线 ——
+   跟朋友圈一样，一屏能连着看三四条；点开才看大图。 */
+.sv-block {
+  margin: 0; padding: 13px 0 14px;
+  border-bottom: 1px solid rgba(120, 104, 78, .09);
+}
+.sv-block:last-of-type { border-bottom: 0; padding-bottom: 2px; }
+
+/* 九宫格：格子固定 1:1，图按中心裁进去。
+   张数只影响两件事 ——
+   · 1 张：不裁，按原比例放大（朋友圈单图就是这样，横图铺满、竖图被高度收窄）；
+   · 2 / 4 张：仍是三列格子的尺寸，右边空出一列。
+     朋友圈里 4 张图右边永远缺一块，那不是没排好，就是它本来的样子。 */
+.sv-plate { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.sv-plate.is-pair .sv-shot:nth-child(odd) { grid-column: 1; }
+.sv-plate.is-one { display: block; }
+.sv-shot {
+  position: relative; display: block; margin: 0; padding: 0;
+  border: 0; border-radius: 3px; overflow: hidden;
+  background: #ece2cd; cursor: zoom-in;
+}
+/* 缩略图多半是浅色截图，不描一道边就跟纸底连成一片，看着像图没加载出来。
+   描边用伪元素压在图上 —— border 会撑大格子，格子就不再是正方的了。 */
+.sv-shot::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(120, 104, 78, .16);
+}
+.sv-plate:not(.is-one) .sv-shot { aspect-ratio: 1 / 1; }
+.sv-plate:not(.is-one) .sv-shot img { width: 100%; height: 100%; object-fit: cover; }
+/* 单图：宽不超两格，高不超 420（手机 340）。不再往上顶 ——
+   这里要的是「一屏能看好几条」，长截图点开灯箱看全图。 */
+.sv-plate.is-one .sv-shot { display: inline-block; max-width: calc(66.666% + 1px); vertical-align: top; }
+.sv-plate.is-one .sv-shot img {
+  width: auto; height: auto;
+  max-width: 100%; max-height: 420px; object-fit: contain;
+}
+.sv-shot img {
+  display: block; transition: filter .3s ease;
+}
+.sv-shot:hover img { filter: brightness(.94); }
+/* 超过九张时只在最后一格压一行字，不再往下接第二页。 */
+.sv-more {
+  position: absolute; right: 0; bottom: 0;
+  padding: 2px 6px; border-top-left-radius: 3px;
+  background: rgba(28, 24, 18, .62); color: #fffdf6;
+  font-size: 10.5px; letter-spacing: .04em;
+}
+
+.sv-cap {
+  display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+  margin: 0 0 6px; font-size: 13px; line-height: 1.5; color: #3f3a33;
+}
+.sv-cap-text b {
+  margin-right: 7px;
+  font-family: Georgia, "Songti SC", serif; font-weight: 400; font-size: 12px;
+  letter-spacing: .02em; color: #a29887;
+}
+.sv-badge {
+  flex: none; padding: 1px 5px; border-radius: 2px;
+  border: 1px solid rgba(120, 104, 78, .26);
+  font-size: 10.5px; letter-spacing: .04em; color: #9a9182;
+}
+.sv-badge.is-late { border-color: rgba(180, 85, 58, .38); color: var(--accent, #b4553a); }
+.sv-badge.is-muted { color: #b7ae9c; border-color: rgba(120, 104, 78, .16); }
+
+/* 自己写的那几段字：在图上、左边一道赭线，跟助手回复同一套语言。 */
+.sv-note {
+  margin: 0 0 8px; padding-left: 12px;
+  border-left: 2px solid rgba(180, 85, 58, .45);
+  font-size: 13.5px; line-height: 1.75; color: #4a453c;
+  white-space: pre-wrap; word-break: break-word;
+}
+
+/* 只打了卡、没留图没留字：「还去了」，一行小字，不进正文。 */
+.sv-also { margin: 14px 0 0; font-size: 11.5px; line-height: 1.9; color: #a69c88; }
+.sv-also span { white-space: nowrap; }
+.sv-also span + span::before { content: "·"; margin: 0 8px; color: #c8bfae; }
+.sv-also b {
+  margin-left: 4px; font-family: Georgia, "Songti SC", serif;
+  font-weight: 400; color: #c0b7a5;
+}
+
+/* 城市封面：从这座城自己的照片里挑一张当门面 */
+.sv-cover { margin-top: 4px; padding: 14px 0 4px; border-top: 1px solid rgba(120, 104, 78, .16); }
+.sv-cover > summary { cursor: pointer; list-style: none; font-size: 12px; color: #8d8474; letter-spacing: .04em; }
+.sv-cover > summary::-webkit-details-marker { display: none; }
+.sv-cover-row { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: thin; }
+.sv-cover-pick {
+  flex: none; width: 66px; height: 44px; padding: 0; cursor: pointer;
+  border: 1px solid rgba(120, 104, 78, .2); border-radius: 3px;
+  background: #efe6d2; overflow: hidden;
+}
+.sv-cover-pick img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sv-cover-pick.is-current { border: 2px solid var(--accent, #b4553a); }
+.sv-cover-art {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  font-size: 11.5px; color: #8a8171; background: #f3ecdc;
+}
+.sv-cover-tip { margin: 6px 0 0; font-size: 11.5px; color: #a69c88; }
+
+@media (max-width: 560px) {
+  /* 窄屏从底下升起来，但顶上留出那堵墙：关掉的时候知道回到哪。 */
+  dialog.stamp-view {
+    width: 100vw; max-width: 100vw; max-height: 86vh;
+    border-radius: 16px 16px 0 0; margin: auto auto 0;
+  }
+  .sv-head { padding: 16px 16px 10px; }
+  .sv-title { font-size: 24px; }
+  .sv-body { padding: 0 16px 10px; }
+  .sv-block { padding: 12px 0 13px; }
+  .sv-plate { gap: 4px; }
+  .sv-plate.is-one .sv-shot img { max-height: 340px; }
+}
+
+/* Remake · 个人页。数据、空状态、入口和盖章操作均沿用原实现。 */
+html body[data-view="profile"] {
+  background-color: #f9fbf8 !important;
+  background-image: none !important;
+}
+html body #profile-area.personal-center { color: #263e36; max-width: 610px; margin: 0 auto; }
+html body #profile-area .personal-heading { gap: 18px; margin-bottom: 28px; }
+html body #profile-area .personal-heading h1 {
+  font-family: "Songti SC", "Noto Serif CJK SC", serif;
+  color: #263e36; font-size: 30px; font-weight: 600;
+}
+html body #profile-area .personal-avatar {
+  width: 62px; height: 62px; background: #e9f1eb; color: #4e7060;
+  border: 1px solid #d2e1d6;
+}
+html body #profile-area .personal-stats {
+  margin-bottom: 36px; padding: 7px 0;
+  border: 0; border-radius: 14px; background: #eff5f0;
+}
+html body #profile-area .personal-stats-cell { padding: 14px 8px; }
+html body #profile-area .personal-stats-cell + .personal-stats-cell::before { top: 14px; bottom: 14px; background: #d9e5dc; }
+html body #profile-area .personal-stats-cell strong { color: #385b4b; font-size: 25px; }
+html body #profile-area .personal-stats-cell small { color: #677a6e; font-size: 12px; }
+html body #profile-area .personal-section-head h2 { font-family: "Songti SC", serif; font-size: 21px; color: #263e36; }
+html body #profile-area .personal-section-note { color: #71857a; }
+html body #profile-area .personal-stamps-toggle,
+html body #profile-area .personal-seal-replay { color: #4f7560; font-size: 12px; text-decoration: none; }
+html body #profile-area .personal-stamps-grid { gap: 16px; }
+html body #profile-area .personal-stamp { --perf-ink: transparent; }
+html body #profile-area .personal-stamp::after { content: none; }
+html body #profile-area .stamp-card {
+  padding: 7px 7px 10px; border: 1px solid #e1e9e2; border-radius: 4px;
+  background: #fff; box-shadow: 0 3px 12px rgba(43, 65, 53, .07);
+  -webkit-mask: none; mask: none;
+}
+html body #profile-area .stamp-scene { border: 0; border-radius: 1px; background: #e8f0e9; }
+html body #profile-area .stamp-caption { text-align: left; padding: 9px 4px 1px; }
+html body #profile-area .stamp-seal { color: #577a65; }
+html body #profile-area .personal-stamps-empty {
+  padding: 24px; border: 1px solid #e0ebe2; border-radius: 14px;
+  background: #f3f7f2; color: #677c6e;
+}
+html body #profile-area .personal-menu { padding: 0; border: 0; background: transparent; }
+html body #profile-area .personal-entry {
+  min-height: 72px; padding: 15px 0; border: 0; border-radius: 0;
+  color: #314c3e; background: transparent;
+}
+html body #profile-area .personal-entry + .personal-entry { border-top: 1px solid #e2ebe4; }
+html body #profile-area .personal-entry-icon {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px;
+  border-radius: 12px; color: #557865; background: #edf4ee;
+}
+html body #profile-area .personal-entry-icon svg { width: 21px; height: 21px; }
+html body #profile-area .personal-entry strong { font: 600 15px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+html body #profile-area .personal-entry small { margin-top: 4px; color: #718279; font-size: 12px; }
+html body #profile-area .personal-entry-meta { color: #718279; }
+html body #profile-area .personal-chevron { font-size: 23px; color: #8aa093; }
+html body #profile-area .personal-storage { color: #718279; font-size: 12px; }
+@media (max-width: 700px) {
+  html body #profile-area .personal-heading h1 { font-size: 27px; }
+  html body #profile-area .personal-avatar { width: 54px; height: 54px; }
+  html body #profile-area .personal-stats { margin-bottom: 30px; }
+  html body #profile-area .personal-stats-cell strong { font-size: 22px; }
+  html body #profile-area .personal-entry-meta { display: inline; font-size: 11px; }
+}
+
+/* Remake · 城市记录详情：保留照片、状态、封面和收藏操作。 */
+html body dialog.stamp-view {
+  background: #fffefa; border-color: #dce8de;
+  box-shadow: 0 24px 70px rgba(31, 58, 40, .22);
+}
+html body dialog.stamp-view::backdrop { background: rgba(31, 50, 38, .38); }
+dialog.stamp-view .sv-title,
+dialog.stamp-view .sv-date {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  letter-spacing: 0; color: var(--ui-ink);
+}
+dialog.stamp-view .sv-title { font-size: 25px; }
+dialog.stamp-view .sv-meta,
+dialog.stamp-view .sv-week,
+dialog.stamp-view .sv-trip-meta,
+dialog.stamp-view .sv-cap-text b,
+dialog.stamp-view .sv-also,
+dialog.stamp-view .sv-cover-tip { color: #687d70; }
+dialog.stamp-view .sv-close { background: #f6faf6; color: #4c6c58; border-color: #d7e5d9; }
+dialog.stamp-view .sv-trip,
+dialog.stamp-view .sv-cover { border-top-color: #e1ebe2; }
+dialog.stamp-view .sv-block { border-bottom-color: #eaf0ea; }
+dialog.stamp-view .sv-shot { background: #eef4ef; }
+dialog.stamp-view .sv-shot::after { box-shadow: inset 0 0 0 1px rgba(53, 91, 62, .12); }
+dialog.stamp-view .sv-cap { color: #304b3b; }
+dialog.stamp-view .sv-note { color: #405a49; border-left-color: #abcdb3; }
+dialog.stamp-view .sv-cover > summary { color: #496b54; }
+dialog.stamp-view .sv-cover-pick { border-color: #d1e1d3; background: #edf5ed; }
+dialog.stamp-view .sv-cover-pick.is-current { border: 2px solid #45785a; }
+dialog.stamp-view .sv-cover-art { color: #5c7b64; background: #edf5ed; }
+dialog.stamp-view .sv-again { color: #577260; }
+dialog.stamp-view .sv-again.is-collected { color: #315f45; opacity: 1; }
+dialog.stamp-view .sv-again.is-collected .sv-tick { background: #416f57; border-color: #416f57; }
+dialog.stamp-view .sv-again.is-collected:hover .sv-tick,
+dialog.stamp-view .sv-again.is-collected:focus-visible .sv-tick { background: #294e39; border-color: #294e39; }
+
+/* Personal page: editorial layout, using only real account data and photos. */
+html body #profile-area .personal-heading {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 32px;
+}
+html body #profile-area .personal-heading h1 {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #193e32;
+}
+html body #profile-area .personal-avatar {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  background: #f4f7f3;
+  border: 3px solid #fffefa;
+  box-shadow: 0 2px 10px rgba(26, 55, 43, .12);
+}
+html body #profile-area .personal-stats {
+  padding: 0;
+  margin-bottom: 42px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html body #profile-area .personal-stats-cell { padding: 6px 6px 8px; }
+html body #profile-area .personal-stats-cell + .personal-stats-cell::before {
+  top: 16px;
+  bottom: 10px;
+  background: #d8dfd9;
+}
+html body #profile-area .personal-stats-cell strong {
+  color: #214f3e;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+}
+html body #profile-area .personal-stats-cell small { color: #48554d; font-size: 13px; }
+html body #profile-area .personal-section-head { align-items: center; gap: 8px; }
+html body #profile-area .personal-section-head h2 {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #193e32;
+}
+html body #profile-area .personal-stamps-toggle,
+html body #profile-area .personal-seal-replay { min-height: 44px; font-size: 13px; color: #244e3d; }
+html body #profile-area .personal-stamps-grid { gap: 14px; padding: 5px 0 14px; }
+html body #profile-area .stamp-card {
+  padding: 7px 7px 11px;
+  border: 0;
+  border-radius: 2px;
+  background: #fffefa;
+  box-shadow: 0 3px 12px rgba(31, 50, 40, .14);
+}
+html body #profile-area .stamp-scene { aspect-ratio: 1 / 1; border: 0; }
+html body #profile-area .stamp-caption { padding: 9px 4px 0; }
+html body #profile-area .stamp-caption strong {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #193e32;
+}
+html body #profile-area .stamp-visit { color: #596b60; font-size: 12px; }
+html body #profile-area .personal-stamps-empty {
+  padding: 18px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ui-muted);
+}
+html body #profile-area .personal-entry {
+  min-height: 72px;
+  padding: 14px 0;
+  gap: 14px;
+  border: 0;
+}
+html body #profile-area .personal-entry + .personal-entry { border-top: 0; }
+html body #profile-area .personal-entry-icon {
+  width: 42px;
+  height: 42px;
+  background: transparent;
+  border-radius: 0;
+  color: #245a43;
+}
+html body #profile-area .personal-entry-icon svg { width: 26px; height: 26px; }
+html body #profile-area .personal-entry strong { font-size: 16px; color: #193e32; }
+html body #profile-area .personal-entry small { font-size: 13px; color: var(--ui-muted); }
+html body #profile-area .personal-entry-meta { color: var(--ui-muted); }
+html body #profile-area .personal-chevron { color: #285844; }
+@media (max-width: 700px) {
+  /* The global inspiration control remains independently tappable at the right. */
+  html body #profile-area .personal-heading { padding-right: 70px; }
+  html body #profile-area .personal-avatar { width: 54px; height: 54px; }
+  html body #profile-area .personal-heading h1 { font-size: 26px; white-space: nowrap; }
+  html body #profile-area .personal-stats { margin-bottom: 34px; }
+  html body #profile-area .personal-stats-cell strong { font-size: 25px; }
+  html body #profile-area .personal-stamps-grid > .personal-stamp { flex-basis: calc((100% - 14px) / 2); }
+}
+
+/* 个人页动效只回应操作：轻按入口，或展开已有内容。 */
+html body #profile-area .personal-avatar {
+  transition: transform 150ms cubic-bezier(.2,.75,.25,1), border-color 150ms ease, color 150ms ease;
+}
+html body #profile-area .personal-avatar:active { transform: scale(.96); }
+html body #profile-area .personal-entry-icon,
+html body #profile-area .personal-chevron {
+  transition: transform 180ms cubic-bezier(.2,.75,.25,1);
+}
+html body #profile-area .personal-entry:active .personal-entry-icon { transform: scale(.94); }
+html body #profile-area .personal-entry:active .personal-chevron { transform: translateX(3px); }
+button.personal-stamp:active { transform: scale(.98); }
+
+@keyframes personal-detail-reveal {
+  from { opacity: .7; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stamps-bare[open] > ul,
+.sv-cover[open] > .sv-cover-row,
+.sv-cover[open] > .sv-cover-tip { animation: personal-detail-reveal 180ms cubic-bezier(.2,.75,.25,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  html body #profile-area .personal-avatar,
+  html body #profile-area .personal-entry-icon,
+  html body #profile-area .personal-chevron,
+  button.personal-stamp,
+  .stamps-bare > summary::before,
+  .sv-cover > summary::before { transition: none; }
+  html body #profile-area .personal-avatar:active,
+  html body #profile-area .personal-entry:active .personal-entry-icon,
+  html body #profile-area .personal-entry:active .personal-chevron,
+  button.personal-stamp:active { transform: none; }
+  .stamps-bare[open] > ul,
+  .sv-cover[open] > .sv-cover-row,
+  .sv-cover[open] > .sv-cover-tip { animation: none; }
+}
+
+/* The city album unfolds as one surface; the underlying stamp wall remains
+   in place. Native dialog open/close and focus restoration are unchanged. */
+@media (prefers-reduced-motion: no-preference) {
+  html body dialog.stamp-view[open] {
+    animation: personal-album-open 240ms cubic-bezier(.18,.8,.22,1);
+    transform-origin: 50% 85%;
+  }
+  html body dialog.stamp-view[open]::backdrop {
+    animation: personal-album-backdrop 200ms ease-out;
+  }
+  html body dialog.stamp-view .sv-again .sv-tick {
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  html body dialog.stamp-view .sv-again .sv-tick::after {
+    transition: opacity 160ms ease;
+  }
+  @keyframes personal-album-open {
+    from { opacity: .88; transform: translateY(12px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes personal-album-backdrop {
+    from { background-color: transparent; }
+    to { background-color: rgba(31,50,38,.38); }
+  }
+}
+
+/* One quiet note, with separate fields for likes, avoidances and private history. */
+html body #relationships-area .rel-note { margin-top: 28px; padding-top: 22px; border-top: 1px solid #dce7de; }
+html body #relationships-area .rel-note-head { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; }
+html body #relationships-area .rel-note-head::-webkit-details-marker { display: none; }
+html body #relationships-area .rel-note-head .rel-note-title { color: var(--ui-ink); font-size: 16px; font-weight: 650; }
+html body #relationships-area .rel-note-head > span:not(.rel-note-title) { color: #66796d; font-size: 12px; }
+html body #relationships-area .rel-note-head:focus-visible { outline: 2px solid #5d8c6c; outline-offset: 4px; }
+html body #relationships-area .rel-form .rel-note-row { display: flex; align-items: flex-start; gap: 16px; margin: 0; padding: 11px 0; border-bottom: 1px solid #e8eee8; }
+html body #relationships-area .rel-note-row > span { flex: 0 0 34px; padding-top: 5px; color: #456455; font-size: 13px; }
+html body #relationships-area .rel-form .rel-note-row textarea { display: block; flex: 1; min-width: 0; min-height: 28px; margin: 0; padding: 4px 0; overflow: hidden; resize: none; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ui-ink); font-size: 14px; line-height: 1.5; }
+html body #relationships-area .rel-form .rel-note-row textarea:focus-visible { outline: 2px solid #5d8c6c; outline-offset: 4px; }
+html body #relationships-area .rel-form .rel-note-story { display: block; margin: 0; padding: 16px 0 10px; border-bottom: 1px solid #e8eee8; }
+html body #relationships-area .rel-note-story > span { display: block; margin-bottom: 8px; color: #456455; font-size: 13px; }
+html body #relationships-area .rel-form .rel-note-story textarea { display: block; width: 100%; min-height: 72px; margin: 0; padding: 4px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ui-ink); font-size: 14px; line-height: 1.5; resize: vertical; }
+html body #relationships-area .rel-form .rel-note-story textarea:focus-visible { outline: 2px solid #5d8c6c; outline-offset: 4px; }
+
+html body #profile-area .personal-data-error { margin: -20px 0 24px; color: #536b5d; font-size: 13px; }
+html body #profile-area .personal-data-error button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--ui-active); text-decoration: underline; text-underline-offset: 3px; font: inherit; cursor: pointer; }
+@media (max-width: 700px) {
+  html body #relationships-area .rel-form input:not([type="radio"]):not([type="file"]),
+  html body #relationships-area .rel-form .rel-note-row textarea,
+  html body #relationships-area .rel-form .rel-note-story textarea { font-size: 16px; }
+}
+
+/* Personal journal. The photo, ruled counts and stamp collection read as one page. */
+html body #profile-area {
+  --journal-rule: #d4ded5;
+  --journal-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", serif;
+}
+html body #profile-area .personal-heading {
+  flex-direction: row; justify-content: flex-start; gap: 14px;
+  padding-inline-end: 68px; margin: 0 0 20px;
+}
+html body #profile-area .personal-heading h1,
+html body #profile-area .personal-section-head h2 {
+  font-family: var(--journal-serif); font-weight: 650; line-height: 1.22;
+}
+html body #profile-area .personal-heading h1 { font-size: clamp(1.75rem,4vw,2.35rem); }
+html body #profile-area .personal-avatar {
+  width: 52px; height: 58px; border: 3px solid #fffef9; border-bottom-width: 7px;
+  border-radius: 3px; transform: rotate(-3deg); background: #eaf0e9;
+  box-shadow: 0 2px 5px #28453520, 0 0 0 1px #677b6329;
+}
+html body #profile-area .personal-avatar:active { transform: rotate(0); }
+html body #profile-area .personal-stats {
+  border-block: 1px solid var(--journal-rule); margin-bottom: clamp(1.65rem,4vw,2.45rem);
+  padding: 12px 0 11px; background: transparent;
+}
+html body #profile-area .personal-stats-cell { padding: 0 5px; }
+html body #profile-area .personal-stats-cell + .personal-stats-cell::before { top: 8px; bottom: 7px; }
+html body #profile-area .personal-stats-cell strong {
+  font: 500 1.9rem/1 Georgia, var(--journal-serif); font-variant-numeric: tabular-nums;
+}
+html body #profile-area .personal-stats-cell small { margin-top: 5px; font-size: .78rem; }
+html body #profile-area .personal-section-head { margin-bottom: 10px; }
+html body #profile-area .personal-section-head h2 { font-size: 1.35rem; }
+html body #profile-area .personal-stamps { margin-bottom: 22px; }
+html body #profile-area .personal-stamps-grid { padding: 4px 2px 10px; }
+html body #profile-area .personal-stamps-empty {
+  display: block; position: relative; box-sizing: border-box; min-width: 0; min-height: 78px;
+  padding: 17px 17px 17px 65px; text-align: start;
+  border-block: 1px solid #dce4da; border-radius: 2px; background: #f0f4ed;
+}
+html body #profile-area .personal-stamps-empty::before {
+  content: ""; position: absolute; inset-inline-start: 19px; top: 21px; width: 25px; height: 32px;
+  border: 1px dashed #9cad98; outline: 1px solid #bdcdb8; outline-offset: 3px;
+  background: repeating-linear-gradient(to bottom,transparent 0 5px,#d0dbcc 5px 6px);
+  transform: rotate(-6deg); pointer-events: none;
+}
+html body #profile-area .personal-stamps-empty strong { margin: 0 0 3px; font-size: .9rem; }
+html body #profile-area .personal-stamps-empty > span { font-size: .79rem; line-height: 1.55; color: #4d6355; }
+html body #profile-area .personal-menu { border-block: 1px solid var(--journal-rule); }
+html body #profile-area .personal-entry {
+  min-height: 58px; display: grid; grid-template-columns: 27px minmax(0,1fr) auto 13px;
+  column-gap: 11px; padding: 11px 5px; border-radius: 0; align-items: center;
+}
+html body #profile-area .personal-entry + .personal-entry { border-top: 1px solid #e1e7df; }
+html body #profile-area .personal-entry-icon { width: 25px; height: 27px; }
+html body #profile-area .personal-entry-icon svg { width: 21px; height: 21px; }
+html body #profile-area .personal-entry strong { font-size: .94rem; }
+html body #profile-area .personal-entry-meta {
+  display: block; max-width: 19ch; white-space: normal; overflow-wrap: anywhere;
+  line-height: 1.45; text-align: end; font-size: .75rem;
+}
+html body #profile-area .personal-storage { margin-top: 18px; }
+@media(max-width:360px) {
+  html body #profile-area .personal-entry { column-gap: 6px; }
+  html body #profile-area .personal-entry-meta { max-width: 12ch; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html body #profile-area .personal-avatar,
+  html body #profile-area .personal-avatar:active { transform: none; }
+}
+
+/* Preserve the native file chooser in the keyboard order; the label is the visible control. */
+html body #relationships-area .rel-upload { position: relative; display: inline-flex; align-items: center; min-height: 44px; }
+html body #relationships-area .rel-upload input[type=file] { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+html body #relationships-area .rel-upload:focus-within { outline: 2px solid #527962; outline-offset: 3px; border-radius: 3px; }
+.sv-cover-tip:empty { display: none; }
+
+html body #relationships-area .rel-detail,
+html body #relationships-area .rel-footprints,
+html body #relationships-area .rel-danger {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 700px;
+  margin-inline: auto;
+}
+html body #relationships-area .rel-detail { margin-block: 10px 0; padding: 18px 6px 0; border: 0; box-shadow: none; background: transparent; }
+html body #relationships-area .rel-detail-head { gap: 12px; padding-bottom: 16px; }
+html body #relationships-area .rel-detail-head h1 { font-size: clamp(22px,6.2vw,32px); margin: 4px 0; }
+html body #relationships-area .rel-detail-head button { min-height: 44px; padding-inline: 13px; }
+html body #relationships-area .rel-facts { grid-template-columns: 1fr; gap: 8px; padding: 16px 0 0; margin: 0; border: 0; }
+html body #relationships-area .rel-facts > div { display: grid; grid-template-columns: 3em 1fr; align-items: baseline; gap: 8px; }
+html body #relationships-area .rel-facts p { margin: 0; }
+html body #relationships-area .rel-footprints { margin-top: 20px; padding: 18px 8px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
+html body #relationships-area .rel-danger { margin-top: 0; padding: 3px 6px 12px; }
+html body #relationships-area .rel-danger button, html body #relationships-area > [data-rel=list] { min-height: 44px; }
+
+/* 海岸只占页眉。头像在纸面上，封面和换头像使用独立触区。 */
+html body #profile-area.personal-center {
+  --profile-paper:#fafbf8;
+  --journal-rule:#334d3b20;
+  padding:0 0 calc(110px + env(safe-area-inset-bottom));
+}
+.personal-sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#profile-area .personal-landscape {
+  position:relative;height:clamp(80px,12svh,140px);isolation:isolate;
+  background:#c7d7d5 url('./assets/remake-home/coast-print.jpg') 50% 46%/cover;
+  border-radius:18px 18px 0 0;overflow:hidden;
+}
+.personal-landscape::before {content:'';position:absolute;inset:0;background:linear-gradient(145deg,#f4efda18,#f2eee74d)}
+.personal-shore {position:absolute;left:0;bottom:-1px;width:100%;height:18px;fill:var(--profile-paper)}
+html body #profile-area .personal-settings {
+  position:absolute;right:14px;top:12px;margin:0;padding:0;display:grid;place-items:center;
+  color:#26473f;background:#fffdf4f5;border:0;border-radius:50%;width:44px;height:44px;
+  box-shadow:0 2px 10px #332d2017;
+}
+.personal-settings svg {width:20px;height:20px}
+html body #profile-area .personal-heading{margin:0;padding:8px 0 6px;gap:13px}
+html body #profile-area .personal-heading h1{font-size:clamp(24px,6vw,31px)}
+html body #profile-area .personal-avatar{
+ width:54px;height:54px;border:0;border-radius:50%;box-shadow:none;transform:none;
+}
+html body #profile-area .personal-stats{border-top:0;margin:0 0 13px;padding:8px 0 13px;border-radius:0}
+html body #profile-area .personal-stats-cell{
+ min-width:0;min-height:52px;background:none;border:0;border-radius:6px;line-height:1.3;color:inherit;
+}
+html body #profile-area .personal-stats-cell strong{display:block;font-size:1.55rem}
+html body #profile-area .personal-section-head{margin:0 0 5px;min-height:40px;gap:6px}
+html body #profile-area .personal-section-head h2{font-size:clamp(17px,4.8vw,20px)}
+html body #profile-area .personal-stamps-tools{gap:6px}
+html body #profile-area .personal-stamps-toggle,html body #profile-area .personal-seal-replay{
+ min-height:40px;display:inline-flex;align-items:center;padding:0 3px;gap:3px;
+}
+#profile-area .personal-stamps-tools [hidden]{display:none!important}
+#profile-area .personal-stamps-toggle svg{width:15px;height:15px}
+html body #profile-area .personal-stamps{margin-bottom:10px}
+html body #profile-area .personal-stamps-grid{gap:10px}
+html body #profile-area .personal-stamps-empty{background:#f3efe3;border:0;border-radius:9px}
+#profile-area .personal-friends{
+ display:flex;gap:clamp(5px,2vw,14px);overflow-x:auto;padding:4px 0 15px;
+ scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;
+}
+#profile-area .personal-friends button{
+ flex:0 0 max(50px,calc((100% - 4 * clamp(5px,2vw,14px))/5));max-width:82px;
+ display:grid;justify-items:center;gap:6px;grid-template-columns:minmax(0,1fr);scroll-snap-align:start;
+ background:none;color:#354a40;border:0;padding:0 1px;border-radius:8px;line-height:1.5;
+}
+#profile-area .personal-friends small{font-size:13px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#profile-area .personal-friends .rel-avatar{width:clamp(44px,13vw,54px);height:auto;aspect-ratio:1;border-radius:50%}
+#profile-area .personal-friends .rel-avatar svg{width:88%;height:88%}
+#profile-area .personal-friends img{width:100%;height:100%;object-fit:cover}
+#profile-area .personal-friends [data-personal-add] .rel-avatar{border:1px dashed #7b9687;background:transparent;color:#436959}
+#profile-area .personal-friends [data-personal-add] svg{width:22px;height:22px}
+html body #profile-area .personal-entry{grid-template-columns:42px minmax(0,1fr) 16px;min-height:70px;padding:12px 1px;gap:12px}
+html body #profile-area .personal-entry small{display:block;color:#65736d;line-height:1.5;margin-top:4px}
+html body #profile-area .personal-entry-icon{width:41px;height:41px;border-radius:50%;background:#f5e8db;color:#a65b37}
+html body #profile-area [data-personal-memory] .personal-entry-icon{background:#e4edf1;color:#456981}
+html body #profile-area .personal-entry .personal-entry-icon svg{color:inherit}
+html body #relationships-area .rel-detail-head .rel-photo-shortcut{
+  position:relative;display:block;flex:none;border:0;background:none;padding:0;margin:0;
+}
+.rel-photo-shortcut>span:last-child{
+  position:absolute;right:-4px;bottom:-4px;width:27px;height:27px;border-radius:50%;background:#28564a;color:white;
+  display:grid;place-items:center;border:2px solid #fffdf7;
+}
+.rel-photo-shortcut>span:last-child svg{width:15px;height:15px}
+@media(max-width:700px){
+ #profile-area .personal-section-note{display:none}
+ /* 静止外层承接铺满的封面，入场横移不会改变视口宽度或底栏位置。 */
+ html body[data-view=profile]>.shell.shell{width:100%;margin:0;padding:0;overflow-x:clip}
+ html body[data-view=profile]>.shell.shell>main.layout.layout{
+   width:100%;margin:0;padding:0 16px;box-sizing:border-box;
+ }
+ html body #profile-area .personal-landscape{
+   height:calc(clamp(80px,11svh,112px) + env(safe-area-inset-top));
+   margin-inline:calc((100% - 100vw)/2);border-radius:0;
+ }
+ html body #profile-area .personal-settings{top:calc(10px + env(safe-area-inset-top));right:22px}
+}
+@media(max-width:360px){
+ html body #profile-area .personal-section-head{flex-wrap:wrap}
+ html body #profile-area .personal-stamps-tools{gap:2px}
+}
+
+html body #profile-area .personal-avatar:not(.has-photo){background:#37594f;color:#fff8e6}
+html body #profile-area .personal-avatar:not(.has-photo) svg{width:40px;height:40px}
+@media(max-width:380px){
+ html body #profile-area .personal-stats{padding-inline-end:40px}
+}
+
+/* 首屏容纳三座城市，印章落在题签旁，详细访问次数保留在全部印记。 */
+html body #profile-area .personal-stamps-grid>.personal-stamp{flex:0 0 calc((100% - 20px)/3);min-width:0}
+html body #profile-area .stamp-card{padding:6px 6px 8px}
+html body #profile-area .stamp-scene{aspect-ratio:1.22}
+html body #profile-area .stamp-caption{padding:7px 1px 0}
+html body #profile-area .stamp-caption strong{
+ font:650 16px/1.3 var(--journal-serif);padding-right:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+html body #profile-area .stamp-visit{font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #profile-area .stamp-seal{
+ width:28px;height:28px;right:5px;top:auto;bottom:24px;color:#b67552;
+}
+@media(max-width:700px){
+ html body #profile-area .personal-stamps-tools{margin-inline-end:48px;gap:4px}
+ html body #profile-area .personal-stamps-toggle,html body #profile-area .personal-seal-replay{font-size:12px}
+}
+@media(max-width:360px){
+ html body #profile-area .stamp-caption strong{font-size:14px;padding-right:21px}
+ html body #profile-area .stamp-seal{width:23px;height:23px;right:4px}
+ html body #profile-area .stamp-visit{font-size:10px}
+}
+
+/* 已结束的行程可按同行人筛选，其他标签不占位置。 */
+#history-companions:not([hidden]){display:flex;align-items:center;gap:12px;margin:8px 0 14px;min-height:44px;color:#426358;font-size:14px}
+#history-companions label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#history-companions svg{width:17px;height:17px}
+#history-companions .history-choice{position:relative;min-width:0;max-width:66%;display:flex}
+#history-companion{appearance:none;background:#edf2ee;border:0;border-radius:14px;color:#274d42;font:inherit;font-weight:550;padding:8px 34px 8px 14px;min-height:44px;min-width:0;max-width:100%;text-overflow:ellipsis}
+#history-companions .history-choice svg{transform:rotate(90deg);position:absolute;right:10px;top:calc(50% - 8px);pointer-events:none}
+#history-matches{margin-left:auto;white-space:nowrap;font-size:13px}
+#relationships-area .rel-footprints-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+html body #relationships-area button[data-past-with]{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:0;background:transparent;padding:4px;color:#326253;font-size:14px}
+#relationships-area [data-past-with] svg{width:16px;height:16px}
+
+@media(max-width:960px){
+ body[data-view="trips"][data-tool-side="right"] #history-companions{margin-inline-end:54px}
+ body[data-view="trips"][data-tool-side="left"] #history-companions{margin-inline-start:54px}
+}
+@media(max-width:390px){
+ #history-companions:not([hidden]){gap:8px}
+ #history-companions label svg{display:none}
+ #history-companion{padding-inline:10px 28px}
+}

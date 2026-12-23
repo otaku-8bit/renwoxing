@@ -1,0 +1,2026 @@
+/* ============================================================
+   灵感 · 素材库
+   ------------------------------------------------------------
+   这一块跟下面的「想去的地方」是两件事：
+   - 素材 = 从别人攻略里扒下来的地方，可能是一整条路线；
+   - 想去的地方 = 我自己说「我要去」，有理由，会被排进日程。
+   所以视觉上也分两段：素材是图（一张卡一图），想去的地方是字（一行一条）。
+
+   配色统一到赭红 (#b4553a) + 暖纸，和助手、旅途、「想去的地方」同一套。
+   原先这里借用全局 --accent（鼠尾草绿），只在灵感页是绿的：
+   翻到这里像换了个产品，而不是换了一页。
+
+   配图三级：高德 POI 实景图 → 按类别的程序化插画 → 只有字。
+   插画是自己画的 SVG，没有请求、没有版权，缩到 160 宽也不糊。
+   ============================================================ */
+
+.insp-shelf,
+.insp-read,
+.insp-quick,
+.insp-deck,
+.insp-dialog,
+.insp-pack,
+#inspiration-area {
+  --insp-red: #b4553a;
+  --insp-red-deep: #9d482f;
+  --insp-sheet: #fffdf7;
+  --insp-line: rgba(126, 108, 76, .18);
+  --insp-line-soft: rgba(126, 108, 76, .1);
+  /* 一张纸卡的圆角。原来写 3px（近乎直角），一排两张摆在一起像表格的两格，
+     图又顶到边，边角那块直角特别显眼。纸该是软的，圆角跟着手撕过的边。
+     抽卡台那一张比网格里的大，单独给一个更大的（见 .insp-deck-card）。 */
+  --insp-radius: 14px;
+  --insp-radius-lg: 20px;
+}
+
+/* ---------- 素材区 ---------- */
+.insp-shelf { margin-bottom: 44px; }
+
+.insp-shelf-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 16px; margin-bottom: 18px;
+}
+.insp-shelf-head h2 { margin: 0; font-size: 15px; letter-spacing: .06em; color: var(--hp-title, var(--ink)); }
+.insp-summary { margin: 0; font-size: 10.5px; letter-spacing: .08em; color: var(--hp-faint); font-variant-numeric: tabular-nums; }
+.insp-shelf-head .insp-summary { margin-right: auto; padding-left: 12px; }
+
+/* 右边这一组（过一遍 / 摊开 + 挑一天）整块贴右。
+   以前四颗都直接是 flex 项，靠 space-between 均分空档 —— 「挑一天」没有自己的定位，
+   落在哪儿取决于它右边还站着几颗。线上灵感时「过一遍 / 摊开」被藏起来，
+   它就往右跳了 161px。包成一组之后，就算里头少两颗，整组的右边界也不动。 */
+.insp-head-acts {
+  display: flex; align-items: center; gap: 16px;
+  flex: none; margin-left: auto;
+}
+
+/* ---------- 本地 / 线上：从哪儿看 ----------
+   跟「过一遍 / 摊开」不是一类：那两枚问的是「怎么看同一批东西」，这两颗问的是
+   「看哪一批」。四枚都做成下划线小字会读成一串无关的选项，所以这里用实心胶囊，
+   选中那颗是纸色 —— 像从一排标签里抽出一张。
+   为什么要线上：前期一处都没攒的时候，这页空着等于什么都没发生。 */
+.insp-sources {
+  display: inline-flex; align-items: center; gap: 2px; flex: none;
+  padding: 2px; border-radius: 999px;
+  background: rgba(126, 108, 76, .07);
+}
+.insp-source {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  padding: 3px 10px; min-height: 0;
+  background: none; border: 0; border-radius: 999px;
+  color: var(--hp-faint); font-size: 11.5px; letter-spacing: .06em;
+  cursor: pointer; white-space: nowrap;
+  transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.insp-source em { font-style: normal; font-size: 10px; opacity: .72; font-variant-numeric: tabular-nums; }
+.insp-source em:empty { display: none; }
+.insp-source:hover { color: var(--insp-red); }
+.insp-source[aria-pressed="true"] {
+  color: var(--insp-red); background: var(--insp-sheet);
+  box-shadow: 0 1px 3px rgba(90, 72, 48, .14);
+}
+
+/* ---------- 放进哪天 ----------
+   这一页原来只到「存下来」为止：想把它排进某一天，得跳到「安排行程」再找一遍。
+   这枚小票把日期先定下来，卡组往右就变成「放进这天」。
+   没定的时候是虚线（还没写），定了是实线加赭红（已经写上了）——
+   它跟「过一遍 / 摊开」不是一类东西：那两枚是「怎么看」，这枚是「往哪儿放」。 */
+.insp-day {
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+  align-self: center; min-height: 0; padding: 3px 10px;
+  background: rgba(126, 108, 76, .04);
+  border: 1px dashed var(--insp-line); border-radius: 999px;
+  color: var(--hp-faint); font-size: 11px; letter-spacing: .04em;
+  cursor: pointer; white-space: nowrap;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.insp-day svg { width: 11px; height: 11px; }
+.insp-day:hover { color: var(--insp-red); border-color: rgba(180, 85, 58, .4); }
+.insp-day.is-set {
+  color: var(--insp-red); border-style: solid; border-color: rgba(180, 85, 58, .42);
+  background: rgba(180, 85, 58, .07);
+}
+/* 一条都没有时连这枚一起收起来：没有东西可放，先挑日子是空的。 */
+.insp-shelf.is-empty .insp-day { display: none; }
+/* 本地空着、这一轮却挑着线上那几处：这枚按钮说的是那一批，不是这一页的素材，
+   跟着藏起来的话，切到本地就再也点不到「挑一天」了。 */
+.insp-shelf.is-empty.has-batch .insp-day { display: inline-flex; }
+
+/* 挑日子的弹层：按行程分段，一段里那一天一枚。 */
+.insp-day-list { display: flex; flex-direction: column; gap: 16px; }
+.insp-day-list[hidden] { display: none; }
+.insp-day-list [data-insp-calendar-plan] { min-height: 44px; padding: 10px 12px; text-align: left; border: 1px solid #d9e1da; border-radius: 10px; color: var(--ui-ink); background: #fffefa; }
+/* 没有行程时这一屏只剩一张表，列表是空的 —— 空的 flex 容器也会占掉 gap 的下边距。 */
+.insp-day-list:empty { display: none; }
+.insp-day-trip h3 {
+  margin: 0 0 8px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em;
+  color: var(--hp-sub);
+}
+.insp-day-trip h3 small { margin-left: 7px; font-size: 10px; font-weight: 400; color: var(--hp-faint); }
+.insp-day-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.insp-day-chips button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-height: 0; padding: 7px 12px;
+  background: var(--insp-sheet); border: 1px solid var(--insp-line); border-radius: 10px;
+  color: var(--hp-sub); font-size: 12px; cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.insp-day-chips button b { font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.insp-day-chips button small { font-size: 10px; color: var(--hp-faint); letter-spacing: .02em; }
+.insp-day-chips button:hover { border-color: rgba(180, 85, 58, .45); color: var(--insp-red); }
+.insp-day-chips button[aria-pressed="true"] {
+  border-color: var(--insp-red); color: var(--insp-red); background: rgba(180, 85, 58, .07);
+}
+.insp-day-empty { margin: 0 0 4px; font-size: 12px; line-height: 1.95; color: var(--hp-faint); }
+/* 别的城那几趟为什么没列在这儿 / 同城一趟都没有时该怎么办。
+   这一行是「上海城区、青岛市」那种一头雾水的解药：把「不在同一座城」说出来，
+   人才知道刚才那两趟不是被吞了，而是本来就不该往里放。 */
+.insp-day-away {
+  margin: 12px 0 0; padding-top: 11px;
+  border-top: 1px dashed var(--insp-line);
+  font-size: 11.5px; line-height: 1.85; color: var(--hp-faint);
+}
+/* 日历自己也要一条虚线分隔（见 .insp-day-other）；两行叠在一起会变成两条线。 */
+.insp-day-dialog:has(#insp-day-cal:not([hidden])) .insp-day-away {
+  margin: 0 0 8px; padding-top: 0; border-top: 0;
+}
+/* 已经有行程、这一批却要去别的日子：一行小字，点开才是日历。
+   一张月历常驻会把「这一批放哪」这件正事盖过去。 */
+.insp-day-other { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--insp-line); }
+.insp-day-other button {
+  background: none; border: 0; border-bottom: 1px solid transparent; padding: 0 0 2px; min-height: 0;
+  color: var(--hp-faint); font-size: 11.5px; letter-spacing: .04em; cursor: pointer;
+  transition: color .18s ease, border-color .18s ease;
+}
+.insp-day-other button:hover { color: var(--insp-red); border-bottom-color: rgba(180, 85, 58, .35); }
+/* 日历摊开时，上面那几天是收起来的 —— 那条虚线分隔也就没东西可隔了。
+   它这时只剩一行字，压在日历头上，底下要留一点气口。 */
+.insp-day-dialog:has(#insp-day-list[hidden]) .insp-day-other { margin: 0 0 2px; padding-top: 0; border-top: 0; }
+/* 选日子用的就是「安排一次出发」那张日历 —— 带「灵活出行」，
+   不连续的几天也挑得出来。这一屏只要一张表，别的一概收掉：
+   日历自带的说明书和「已选 2 天」摘要都藏掉（左下角那句分法已经说了），
+   「灵活出行」从带框的批注卡收回成一行勾选，格子也收一档。
+   那张弹窗（580×755）里它是主角；这里它只是「放哪几天」的一个控件。 */
+.insp-day-cal { margin: 8px 0 0; }
+/* 纸也跟着表收：宽 400、高 560，装下「一行名字 + 一行勾选 + 月历 + 一行分法 + 一枚按钮」。
+   选择器写成 `dialog.insp-dialog.insp-day-dialog`：纸的通用尺寸定在后面
+   （`dialog.insp-dialog`，元素 + 类），单靠一个类是压不过去的。 */
+/* 640 是多一行天气之前的数：那时纸里只有「名字 + 勾选 + 月历 + 分法 + 按钮」。
+   现在正文多了两三行（天气、假期、走法），620 上就差十来像素把按钮切一半。
+   抬到 700 —— 桌面 1000 高的屏幕上 90vh 是 900，够用；320 那种屏 90vh 只有 648，
+   按 648 算，内容没这么长时纸自己会缩回去。 */
+dialog.insp-dialog.insp-day-dialog { width: min(400px, calc(100% - 32px)); max-height: min(90vh, 700px); }
+/* 卡住上限时要让「去定这几天」还能滚到眼前。
+   写死一个 body 高度解决不了：多一行天气、日历多一行状态，正文就长出来了，
+   而纸自己的 max-height 是硬的 —— 结果纸把正文底部切掉，body 却因为
+   「我没超」而不给滚动条，按钮就那么半截露在外面。
+   改成竖排 flex，让正文吃掉剩下的高度、自己滚。
+   选择器必须带 [open]：不带的话，关掉的 dialog 也会是 display:flex。 */
+dialog.insp-dialog.insp-day-dialog[open] { display: flex; flex-direction: column; }
+.insp-day-dialog .insp-dialog-body { flex: 1 1 auto; min-height: 0; max-height: none; }
+.insp-day-cal .date-calendar-help,
+.insp-day-cal .date-calendar-summary { display: none; }
+.insp-day-cal .date-calendar-mode[hidden] { display: none !important; }
+/* 「灵活出行」在「安排一次出发」里是一枚带框的批注卡（那屏它是主角）；
+   到了这张小纸里它只是月历上方的一句话。框、底色、以及标签里那行
+   小字说明全都收掉 —— 这一屏的正事是选日子，不是解释两种模式。 */
+.insp-day-cal .date-calendar-mode {
+  align-items: center; gap: 10px;
+  padding: 0; margin: 0 0 6px;
+  border: 0; background: transparent;
+}
+.insp-day-cal .date-calendar-mode:has(input:checked) { border: 0; background: transparent; }
+.insp-day-cal .date-calendar-mode label {
+  min-height: 0; gap: 6px;
+  font-size: 11.5px; font-weight: 400; letter-spacing: .03em; color: var(--hp-faint);
+}
+.insp-day-cal .date-calendar-mode input { width: 14px !important; height: 14px !important; min-height: 14px !important; }
+.insp-day-cal .date-calendar-mode button { padding: 2px 0; font-size: 11.5px; min-height: 0; }
+html body .insp-day-cal .date-calendar-mode { align-items: center; padding: 0; border: 0; background: transparent; }
+html body .insp-day-cal .date-calendar-mode label > span { flex-direction: row; }
+html body .insp-day-cal .date-calendar-mode label > span::after { content: none; }
+.insp-day-cal .date-calendar-nav { margin-bottom: 4px; }
+.insp-day-cal .date-calendar-nav h3 { font-size: 14.5px; }
+.insp-day-cal .date-calendar-nav button { width: 30px; min-height: 30px; border-radius: 9px; }
+.insp-day-cal .date-calendar-week { font-size: 10.5px; margin-bottom: 2px; }
+.insp-day-cal .date-calendar-grid button { height: 34px; min-height: 34px; margin: 0; font-size: 12.5px; }
+/* 分成几天、每天几处：按下之前就该看得见。它是一句推断，不是报错，所以压得比正文轻。 */
+.insp-day-split {
+  margin: 9px 0 0; font-size: 11.5px; line-height: 1.75; letter-spacing: .02em;
+  color: var(--hp-faint); font-variant-numeric: tabular-nums;
+}
+.insp-day-split[data-bad="true"] { color: var(--insp-red); }
+/* 右下角那一枚「AI 行程分析」。
+   它取代了以前常驻在纸最上面的三行（这一轮几处 / 大约几个钟头 / 天气和走法）——
+   那三行一摊开，日历就被挤到下半截，而这一屏的正事是挑日子。
+   现在只是一行右对齐的字，跟「要去别处？」一样是不打断正文的那种入口。 */
+.insp-day-analyze { display: flex; justify-content: flex-end; margin: 12px 0 0; }
+.insp-day-analyze[hidden] { display: none; }
+.insp-day-analyze button {
+  display: inline-flex; align-items: baseline; gap: 5px;
+  min-height: 0; padding: 3px 0 4px;
+  background: none; border: 0; border-bottom: 1px solid transparent;
+  color: var(--insp-red); font-size: 11.5px; letter-spacing: .04em; cursor: pointer;
+  transition: color .18s ease, border-color .18s ease;
+}
+.insp-day-analyze button:hover { border-bottom-color: rgba(180, 85, 58, .35); }
+/* 箭头：收起时朝右（还有一屏可看），摊开时朝下（按了就收）。 */
+.insp-day-analyze button i {
+  width: 5px; height: 5px; margin-bottom: 1px;
+  border-right: 1.2px solid currentColor; border-bottom: 1.2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .2s ease;
+}
+.insp-day-analyze button[aria-expanded="true"] i { transform: rotate(45deg) translate(-1px, -1px); }
+/* 摊开的那块：上面一条细线，跟「这一批占多大地方」那段正文分开。
+   不给框、不给底色 —— 它还是纸上的几行字，不是一张浮在外面的卡。 */
+.insp-day-analysis {
+  margin: 10px 0 0; padding: 10px 0 0;
+  border-top: 1px solid rgba(126, 108, 76, .14);
+}
+.insp-day-analysis[hidden] { display: none; }
+/* 第一行是数：查来的天气、算出来的时长和距离。浅一档、带等宽数字，
+   好让人一眼核得出「就是这几天的预报」。 */
+.insp-day-analysis-facts {
+  margin: 0; font-size: 11px; line-height: 1.7; letter-spacing: .02em;
+  color: var(--hp-faint); font-variant-numeric: tabular-nums;
+}
+/* 第二层是一列短句：一条一行，行首两三个字加粗。
+   为什么不是一段话：天气、排期、吃饭、走法挤在同一段里，人得整段读完才知道
+   哪句在管哪件事；摊成几行、行首加粗，扫一眼就落到自己要问的那一条。
+   标签定宽、句子从同一条竖线起 —— 几个标签字数不一样（「打车」两个、
+   「放得下」三个），不定宽这几行就是参差的，反而更乱。 */
+.insp-day-points {
+  margin: 7px 0 0; padding: 0; list-style: none;
+  font-size: 12.5px; line-height: 1.7; letter-spacing: .01em;
+  color: var(--insp-ink, var(--hp-ink));
+}
+.insp-day-points[hidden] { display: none; }
+.insp-day-points li {
+  display: grid; grid-template-columns: 3.9em 1fr; gap: 6px;
+  padding: 2.5px 0;
+}
+/* 模型忘了起名字时那条没有标签：让句子仍然从第二列起，别顶到行首去。 */
+.insp-day-points li > span { grid-column: 2; }
+.insp-day-points b {
+  font-weight: 700; letter-spacing: .02em;
+  color: var(--insp-red);
+}
+.insp-day-analysis-text {
+  margin: 6px 0 0; font-size: 12.5px; line-height: 1.85; letter-spacing: .01em;
+  color: var(--insp-ink, var(--hp-ink));
+}
+.insp-day-analysis-text[hidden] { display: none; }
+/* 正在查、或者没查成：字压淡，别让人把它当成分析结果。 */
+.insp-day-analysis-text[data-busy="true"] { color: var(--hp-faint); }
+/* 一条待出发的行程都没有时，就地定这几天：日期在日历里选，省市区到那边再挑。
+   这里只剩一枚按下就走的按钮 —— 它不是表单，是这一屏上的一个动作。 */
+.insp-day-new { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.insp-day-new button {
+  min-height: 0; padding: 5px 12px;
+  background: rgba(180, 85, 58, .07); border: 1px solid rgba(180, 85, 58, .4);
+  border-radius: 999px; color: var(--insp-red);
+  font-size: 11.5px; letter-spacing: .04em; cursor: pointer;
+  transition: background-color .18s ease;
+}
+.insp-day-new button:hover { background: rgba(180, 85, 58, .14); }
+/* 日历这一支的「去定这几天」是这一屏要走的那一步 —— 跟「放进这一天」同一档实心，
+   不然一颗浅底的小胶囊挂在纸尾，看不出按下去会发生什么。 */
+.insp-day-cal [data-insp-new-day]:not([disabled]) {
+  background: var(--insp-red); border-color: var(--insp-red); color: #fdf7ea;
+}
+.insp-day-cal [data-insp-new-day]:not([disabled]):hover { background: var(--insp-red-deep); }
+/* 落地那枚：没选日子时不该看着像能按的 */
+.insp-day-new button[disabled] {
+  background: transparent; border-color: var(--insp-line); color: var(--hp-faint); opacity: .6; cursor: default;
+}
+/* 选了日子之后，落地就是这一屏唯一要做的事 —— 给它实心，跟卡组那枚「感兴趣」同档。
+   「去定这几天」不动：那是另一条路，不该抢成主按钮。 */
+.insp-day-new button[data-insp-day-land]:not([disabled]) {
+  background: var(--insp-red); border-color: var(--insp-red); color: #fdf7ea;
+}
+.insp-day-new button[data-insp-day-land]:not([disabled]):hover { background: var(--insp-red-deep); }
+
+/* 已经放进这一天的卡：按钮留着位置但不给再按一次，免得同一处排两遍。 */
+.insp-actions button[disabled],
+.insp-pack-acts button[disabled] { color: var(--hp-faint); opacity: .72; cursor: default; }
+
+/* 两视图切换：两枚小字，靠字色与下划线表示当前是哪个，不做胶囊按钮。
+   选中那枚用赭红——它是「现在在哪一屏」，不是又一个按钮。 */
+/* 一条都没有时把切换收起来：没有东西可翻的时候，两枚切换只会让人以为点错了。 */
+.insp-shelf.is-empty .insp-views { display: none; }
+/* 线上那一屏没有「摊开」：牌是刚问来的，库里的墙跟它没关系。
+   留着两枚按下去没反应的按钮，比少两枚更让人犯疑。 */
+.insp-shelf.is-online .insp-views { display: none; }
+.insp-views { display: flex; gap: 14px; }
+.insp-views button {
+  background: none; border: 0; padding: 0 0 2px; min-height: 0;
+  color: var(--hp-faint); font-size: 11px; letter-spacing: .08em;
+  cursor: pointer; border-bottom: 1px solid transparent;
+  transition: color .2s ease, border-color .2s ease;
+}
+.insp-views button[aria-pressed="true"] { color: var(--insp-red); border-bottom-color: var(--insp-red); }
+.insp-views button:hover { color: var(--insp-red); }
+
+/* ---------- 按城市挑 ----------
+   攒到几十处之后，一屏两张要翻很久才碰得到别的城市。这一排是「先挑一座城」，
+   挑完下面只剩那座城的卡 —— 城市取卡片自己的 city（高德那边给的地级市），
+   归一交给 cityKey，所以「杭州市」「浙江省杭州市」都落在同一枚上。
+   样式上故意跟「过一遍 / 摊开」分开：那两枚是「怎么看」，这排是「看哪一块」，
+   两个都用下划线小字会读成一串。 */
+.insp-cities {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 0 0 18px;
+}
+.insp-cities button {
+  min-height: 0; padding: 3px 11px;
+  background: none; border: 1px solid var(--insp-line); border-radius: 999px;
+  color: var(--hp-sub); font-size: 11px; letter-spacing: .04em;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.insp-cities button:hover { color: var(--insp-red); border-color: rgba(180, 85, 58, .4); }
+.insp-cities button[aria-pressed="true"] {
+  color: #fffdf7; background: var(--insp-red); border-color: var(--insp-red);
+}
+/* 数量用更淡的字写在同一枚里：它说明「点下去能看见几处」，
+   但不是一个单独的信息，不该占第二个位置。 */
+.insp-cities button i {
+  font-style: normal; font-size: 10px; opacity: .62; margin-left: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 网格墙 ----------
+   一张卡 = 一张贴进册子的相片：奶白纸底、细边、极轻的落影。
+   原先卡是「图 + 底下一行字」直接摊在页面上，一屏四张看着像相册缩略图列表，
+   认不出哪里是卡、哪里是纸。有纸底之后，hover 抬起来才像「抽出一张」。 */
+.insp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 18px;
+}
+/* 挑了一座城、那座城的散卡一张都没有（都存成路线包了）。
+   这句要跨满两列，否则会缩在左边半格里，像一张没图没字的残卡。 */
+.insp-grid-none {
+  grid-column: 1 / -1;
+  margin: 0; padding: 22px 2px;
+  font-size: 12px; line-height: 1.9; color: var(--hp-faint);
+}
+.insp-card {
+  display: flex; flex-direction: column; min-width: 0;
+  background: var(--insp-sheet);
+  border: 1px solid var(--insp-line);
+  border-radius: var(--insp-radius);
+  overflow: hidden;
+  transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+.insp-grid .insp-card:hover,
+.insp-grid .insp-card:focus-within {
+  border-color: rgba(126, 108, 76, .34);
+  box-shadow: 0 10px 22px rgba(66, 55, 38, .09);
+  transform: translateY(-2px);
+}
+.insp-figure {
+  position: relative; overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #f1ece2;
+}
+.insp-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 网格墙上的动作平时收起来（opacity 0 但仍占位，避免 hover 时整块跳动）；
+   键盘 Tab 进来或鼠标落上去才显出来。
+   只在真有指针的设备上收 —— 手机没有 hover，收起来就是永远看不见，
+   「带它去排」「删掉」两枚按钮等于不存在，卡底还白留一条空。 */
+@media (hover: hover) and (pointer: fine) {
+  .insp-grid .insp-actions { opacity: 0; }
+  .insp-grid .insp-card:hover .insp-actions,
+  .insp-grid .insp-card:focus-within .insp-actions { opacity: 1; }
+}
+.insp-grid .insp-actions { transition: opacity .18s ease; }
+
+.insp-body { display: flex; flex-direction: column; flex: 1; padding: 13px 16px 15px; }
+/* 类别小签：数据早就算好了（lib/notes.js 的 artKind），原先只在没图时画插画，
+   从没露过面。它比「广州 · 海珠区」有用 —— 那行说在哪，这行说这是什么东西。 */
+.insp-kind {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 6px; font-size: 9.5px; letter-spacing: .16em;
+  color: var(--insp-red); opacity: .92;
+}
+.insp-kind::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+/* 线上那一屏它是按钮：点开「看哪一类」。看着还是那行小字 ——
+   做成有底色有圆角的按钮，这张纸就不像一张纸了。箭头只是提示「能点」。 */
+button.insp-kind {
+  padding: 0; min-height: 0; background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: 9.5px; letter-spacing: .16em; color: var(--insp-red);
+  /* 这行字只有 9.5px，手指点不准。把热区往外撑一圈，版式一点不动。 */
+  position: relative;
+  /* 不加这一条按钮会被拉成整行宽 —— 那一行就整条都不能拖卡了。 */
+  align-self: flex-start;
+}
+button.insp-kind::after { content: ''; position: absolute; inset: -9px -12px; }
+button.insp-kind svg { width: 11px; height: 11px; margin-left: -3px; opacity: .5; transition: opacity .18s ease, transform .18s ease; }
+button.insp-kind:hover svg { opacity: .95; transform: translateY(1px); }
+/* 点开的小菜单：就地展开，不铺一屏弹窗 —— 这是换一个小条件，不是进另一个页面。
+   六项、每项 30 高，一屏内看得全；位置由 JS 按按钮算（卡片是 overflow:hidden，
+   绝对定位会被裁掉，所以用 fixed）。 */
+.insp-cat-pop {
+  position: fixed; z-index: 70;
+  display: flex; flex-direction: column; gap: 1px;
+  min-width: 132px; padding: 5px;
+  background: var(--insp-sheet, #fffdf7);
+  border: 1px solid rgba(126, 108, 76, .26);
+  border-radius: 10px;
+  box-shadow: 0 14px 30px rgba(66, 55, 38, .16);
+}
+.insp-cat-pop button {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 30px; padding: 6px 9px;
+  font: inherit; font-size: 12.5px; letter-spacing: .07em; text-align: left;
+  color: var(--hp-sub); background: none; border: 0; border-radius: 6px; cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+.insp-cat-pop button:hover { background: rgba(126, 108, 76, .08); }
+.insp-cat-pop button[aria-pressed="true"] { color: var(--insp-red); }
+.insp-cat-pop button small { font-size: 10px; letter-spacing: .04em; color: var(--insp-red); opacity: .8; }
+.insp-name {
+  margin: 0; font-size: 18px; font-weight: 600; line-height: 1.45;
+  font-family: var(--hp-song, 'Songti SC', serif); color: var(--ink);
+}
+.insp-where { margin: 4px 0 0; font-size: 11px; letter-spacing: .04em; color: var(--hp-faint); }
+/* 那句形容从原文摘的：左边一道赭线，跟「想去的地方」里自己写的那句同一套语言 */
+.insp-blurb {
+  margin: 10px 0 0; padding-left: 10px;
+  border-left: 2px solid rgba(180, 85, 58, .3);
+  font-size: 12.5px; line-height: 1.85; color: var(--hp-sub);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* 话题标签只占一行。原来允许换行，四枚标签挤成两行（「小众景点我知道 / 杭州吃喝玩乐 /
+   杭州周末」换到下一行一个「杭州」），每张卡高度都不一样，一排两张摆着像没对齐。
+   这些标签是那篇笔记的话题，不是这处地方的信息 —— 留个出处感就够，不必全展开。 */
+.insp-tags { display: flex; flex-wrap: nowrap; gap: 6px; margin: 11px 0 0; overflow: hidden; }
+.insp-tags span {
+  flex: none; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+  font-size: 10px; letter-spacing: .04em; color: var(--hp-faint);
+  background: rgba(126, 108, 76, .07);
+}
+
+/* ---------- 刊头收成一排 ----------
+   别的页刊头是「小字一行 + 大字一行」，97px 高，这一页付不起：它下面紧接
+   一整张卡加两枚答案，多出的那行小字正好把「感兴趣」推到底栏底下。
+   所以只这一页把小字挪到大字左边、压在基线上 —— 刊头的排法还在（小字撑开字距、
+   大字有重量），高度只剩一半。别处的刊头不动。 */
+body[data-view="inspiration"] .history-heading {
+  padding: 16px 0 13px;
+  margin-bottom: 14px;
+  align-items: baseline;
+}
+body[data-view="inspiration"] .history-heading .hh-left {
+  display: flex; align-items: baseline; gap: 14px; min-width: 0;
+}
+body[data-view="inspiration"] .history-kicker { margin: 0; flex: none; }
+#inspiration-area .history-heading h1 { margin-bottom: 0; }
+
+/* 快捷入口、表单与动效见 quick-entry.css。 */
+.insp-read-error { margin: 8px 0 0; padding-left: 12px; font-size: 11.5px; color: var(--insp-red); }
+.insp-read-error:empty { display: none; }
+
+/* 「来自剪贴板」那一行。只在手机上、且剪贴板里真有链接时才出现 ——
+   它替人省掉「长按输入框 → 粘贴」，所以除了说明来源，还直接给一个「读它」。
+   压一档颜色：这是提示，不该跟下面那个「读一读」抢。 */
+.insp-read-clip {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px 0 0; padding-left: 12px;
+  font-size: 11.5px; color: #8a7f6a;
+}
+.insp-read-clip[hidden] { display: none; }
+.insp-clip-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insp-read-clip button {
+  flex: none; padding: 4px 10px; font: inherit; font-size: 11.5px;
+  border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(126, 108, 76, .28); background: none; color: var(--ink);
+}
+
+/* 「改用付费通道再读一次」—— 只在免费通道读不到时出现。
+   做成虚线纸片而不是实心按钮：它是个退路，不该跟「读一读」抢眼球。
+   整行宽度、左对齐，跟上面那句报错同一根左线（12px）。 */
+.insp-read-paid {
+  display: block; box-sizing: border-box; width: calc(100% - 24px); margin: 8px 12px 0;
+  padding: 9px 12px; font: inherit; font-size: 12px; text-align: left;
+  color: var(--ink); background: none; cursor: pointer;
+  border: 1px dashed rgba(180, 85, 58, .42); border-radius: 12px;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.insp-read-paid[hidden] { display: none; }
+.insp-read-paid:hover { border-color: rgba(180, 85, 58, .7); background: rgba(180, 85, 58, .05); }
+.insp-read-paid:focus-visible { outline: none; border-color: #b4553a; box-shadow: 0 0 0 3px rgba(180, 85, 58, .1); }
+.insp-read-paid:disabled { color: #9a8f7c; border-color: rgba(126, 108, 76, .22); cursor: progress; }
+
+/* 泡里长出的三行候选：高德给的名字与地址。
+   名字占左、地址占右，都只留一行 —— 这张纸是浮在卡组上的，行高一涨就要盖住底下三张牌。 */
+.insp-cands { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.insp-cands[hidden] { display: none; }
+/* 候选上的字是拿来分辨地点的，比别处的注脚重一档：#736a5a 在纸底上约 4.4:1，
+   --hp-faint 只有 3.2 —— 11.5px 的字撑不住那个亮度。 */
+.insp-cands-hint { margin: 0; padding: 0 12px; font-size: 11.5px; line-height: 1.7; color: #736a5a; }
+.insp-cand {
+  display: flex; align-items: baseline; gap: 8px;
+  box-sizing: border-box; width: 100%; padding: 9px 12px;
+  font: inherit; text-align: left; color: var(--ink);
+  background: #fffefb; border: 1px solid rgba(126, 108, 76, .18); border-radius: 14px;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.insp-cand:hover { border-color: rgba(180, 85, 58, .45); background: #fff; }
+.insp-cand:focus-visible { outline: none; border-color: rgba(180, 85, 58, .55); box-shadow: 0 0 0 3px rgba(180, 85, 58, .08); }
+.insp-cand b {
+  flex: none; max-width: 46%;
+  font-size: 13px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.insp-cand span {
+  flex: 1; min-width: 0;
+  font-size: 11.5px; color: #736a5a;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 一处都没找到时那一行：它不是一条结果，是「就这么存」。所以是虚的。 */
+.insp-cand.is-plain { background: transparent; border-style: dashed; border-color: rgba(126, 108, 76, .3); }
+
+.insp-read-go:disabled { opacity: .55; cursor: default; }
+
+
+/* 泡浮在卡上，页尾得给它让出这块高度（88 的泡 + 15.6 的舌尖 + 26 的间距），
+   否则最后一条「想去的地方」会被盖住。 */
+body[data-view="inspiration"] #inspiration-area { padding-bottom: 112px; }
+
+/* ---------- 过一遍（卡组） ----------
+   一排牌叠着，最上面那张可以按住拖走。后面两张只做「还有牌」的暗示：
+   一张纸的可见性全靠厚度，只放一张在空地上，看不出「这一堆」这件事。 */
+.insp-deck { padding: 6px 0 12px; }
+.insp-deck-stage {
+  position: relative;
+  width: 100%; max-width: 400px; margin: 0 auto;
+  padding-bottom: 10px;
+  perspective: 1200px;
+}
+.insp-deck-ghost {
+  position: absolute; left: 50%; top: 6px; box-sizing: border-box;
+  width: 100%; height: calc(100% - 12px);
+  /* 跟牌背同一层 45° 斜纹：万一最上面那张被拖开了，露出来的还是牌，不是一块白板 */
+  background-color: var(--insp-sheet);
+  background-image: repeating-linear-gradient(45deg, rgba(120, 104, 78, .05) 0 1px, transparent 1px 10px);
+  border: 1px solid var(--insp-line);
+  /* 跟最上面那张同一种圆角：两张纸错开 9px 时，圆角差一点就能看出是两张不同的纸 */
+  border-radius: var(--insp-radius-lg);
+  pointer-events: none;
+}
+/* 往两侧错开，不往上下：上面是「素材」那一行、下面是计数行，
+   往上抬会盖住字，往下沉会顶到「第 1 / 5」。左右各有 100px 空地，
+   错开 9px 露出一条纸边，正好够看出「下面还有一叠」。 */
+.insp-deck-ghost.is-near {
+  transform: translateX(calc(-50% - 9px)) translateY(6px) scale(.985) rotate(-1.1deg);
+  opacity: .95;
+}
+.insp-deck-ghost.is-far {
+  transform: translateX(calc(-50% + 10px)) translateY(11px) scale(.97) rotate(1.3deg);
+  opacity: .62;
+}
+.insp-deck-card {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: var(--insp-sheet);
+  border: 1px solid rgba(126, 108, 76, .26);
+  border-radius: var(--insp-radius-lg);
+  box-shadow: 0 18px 40px rgba(66, 55, 38, .13);
+  overflow: hidden;
+  cursor: grab;
+  /* 竖着滚页面、横着拖卡：不写这一条，手机上往下一划就被当成拖卡 */
+  touch-action: pan-y;
+  user-select: none; -webkit-user-select: none;
+  will-change: transform;
+}
+.insp-deck-card.is-dragging { cursor: grabbing; }
+/* 松手没过线就弹回去。用一条带回弹的曲线 —— 直接归位像卡住了。 */
+.insp-deck-card.is-back { transition: transform .22s cubic-bezier(.22, 1.2, .36, 1); }
+.insp-deck-figure {
+  position: relative; overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #f1ece2;
+}
+/* 拖到一半浮出来的两枚印：想往右就在右边盖「想去」，往左盖「算了」。
+   颜色跟着动作走 —— 印章先落，手才知道自己刚才在犹豫什么。 */
+.insp-deck-stamp {
+  position: absolute; top: 16px;
+  padding: 6px 13px;
+  font-family: var(--hp-song, 'Songti SC', serif);
+  font-size: 15px; letter-spacing: .2em; text-indent: .2em;
+  border: 2px solid currentColor; border-radius: 3px;
+  background: rgba(255, 253, 247, .74);
+  opacity: 0; pointer-events: none;
+}
+.insp-deck-stamp.is-yes { left: 16px; color: var(--insp-red); transform: rotate(-9deg); }
+.insp-deck-stamp.is-no { right: 16px; color: #8b8373; transform: rotate(9deg); }
+.insp-deck-body { display: flex; flex-direction: column; padding: 14px 19px 17px; }
+.insp-deck-body .insp-name { font-size: 22px; line-height: 1.4; margin-top: 2px; }
+.insp-deck-body .insp-blurb { margin-top: 10px; font-size: 12.5px; -webkit-line-clamp: 2; }
+.insp-deck-src {
+  align-self: flex-start; margin-top: 13px; padding-bottom: 1px;
+  font-size: 11px; letter-spacing: .06em; color: var(--hp-faint); text-decoration: none;
+  border-bottom: 1px solid rgba(126, 108, 76, .3);
+}
+.insp-deck-src:hover { color: var(--insp-red); border-bottom-color: var(--insp-red); }
+
+.insp-deck-count {
+  display: flex; justify-content: space-between; gap: 12px;
+  width: 100%; max-width: 400px; margin: 13px auto 0;
+  font-size: 10.5px; letter-spacing: .08em; color: var(--hp-faint);
+  font-variant-numeric: tabular-nums;
+}
+.insp-deck-acts {
+  display: flex; justify-content: center; gap: 14px;
+  width: 100%; max-width: 400px; margin: 12px auto 0;
+}
+/* 城市那一格：名字 + 计数 + 一个小三角，读起来像「杭州 · 第 3 / 4」一整行，
+   点开才看出是可换的 —— 它不该长得像按钮，这一屏的主角是那张卡。
+   负的左右内边距把那一点点边距补回来，让字还是和计数行对齐。 */
+.insp-deck-city {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 0; padding: 2px 4px; min-height: 0;
+  font: inherit; letter-spacing: inherit; color: var(--hp-faint);
+  background: none; border: 0; border-radius: 3px; cursor: pointer;
+  transition: color .18s ease, background .18s ease;
+}
+.insp-deck-city b { font-weight: 400; color: var(--hp-sub); }
+.insp-deck-city:hover { color: var(--insp-red); background: rgba(180, 85, 58, .07); }
+.insp-deck-city:hover b { color: var(--insp-red); }
+.insp-deck-city:focus-visible { outline: 1px solid var(--insp-red); outline-offset: 1px; }
+/* 线上那一屏左格多一个类型词：「杭州 名胜古迹 第 3 / 12」。
+   它是这一批的身份 —— 不写出来，人不知道「换一批」换的是什么。 */
+/* 左格三个词（城 + 类型 + 第几张）必须待在一条线上：手机上一换行，
+   「杭州」「本地菜」「第 1 / 21」会各自竖成一列。 */
+.insp-deck-city { white-space: nowrap; min-width: 0; overflow: hidden; }
+/* 一批是两个类型词拼的时候（「5A景区 · 古镇」），320 宽上左格会顶满，
+   右格的「换一批」被挤成一个字一行。让类型词先让位：省成省略号，
+   城市、计数、「换一批」都不动 —— 那些是这一批的身份和动作，类型词只是标签。 */
+.insp-deck-theme { color: var(--hp-faint); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.insp-deck-city > span:not(.insp-deck-theme),
+.insp-deck-city > b,
+.insp-deck-city > svg { flex: none; }
+.insp-deck-count > span { flex: none; white-space: nowrap; }
+/* 「换一批」藏在计数行右格，跟「已留下 2 处」同一行：
+   它是一次表态之外的另一个动作，不该跟「感兴趣 / 不感兴趣」抢那排按钮。 */
+.insp-deck-more {
+  padding: 0; min-height: 0; background: none; border: 0;
+  font: inherit; letter-spacing: inherit; color: var(--insp-red);
+  border-bottom: 1px solid rgba(180, 85, 58, .35); cursor: pointer;
+  white-space: nowrap; flex: none;
+}
+.insp-deck-more:hover { color: var(--insp-red-deep); border-bottom-color: var(--insp-red-deep); }
+/* 挑够了那一句。它是一条状态，不是提问、也不是按钮：
+   卡片照常能划、两枚按钮照常在，想去排就去点页头那枚「挑一天」。
+   以前这里会停下来问「接着看，还是换一批」——那是替他做决定，又让他回答一遍。 */
+.insp-deck-enough {
+  font: inherit; letter-spacing: inherit;
+  color: var(--insp-red); opacity: .85;
+  white-space: nowrap; flex: none;
+}
+.insp-deck-caret { width: 11px; height: 11px; flex: none; opacity: .7; }
+/* 城市左边那枚针：10px，只描边不填色，跟三角一个重量级。
+   它不能比城市名更显眼 —— 这一屏要你先看卡，不是先看这座城市叫什么。 */
+.insp-deck-pin { width: 10px; height: 10px; flex: none; margin-right: -2px; opacity: .85; }
+/* 两枚圆角长条，不是两个圆：图标加文字，「不感兴趣」四个字得写得下。
+   左边描边、右边实心 —— 这一屏的落点是「感兴趣」，它该更重。 */
+.insp-deck-acts button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-sizing: border-box; min-height: 44px; padding: 0 22px;
+  font-size: 12.5px; letter-spacing: .1em; border-radius: 999px;
+  background: none; cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, transform .16s ease;
+}
+.insp-deck-acts svg { width: 16px; height: 16px; }
+.insp-deck-acts button:active { transform: scale(.975); }
+/* 要带上一级选择器：通用那条写的是 .insp-deck-acts button，
+   单写 .insp-deck-yes 会被它按掉的 background:none 盖住 —— 实心按钮会变成描边。 */
+.insp-deck-acts .insp-deck-no { color: var(--hp-sub); border: 1px solid rgba(126, 108, 76, .34); }
+.insp-deck-acts .insp-deck-no:hover { border-color: rgba(126, 108, 76, .58); background: rgba(126, 108, 76, .05); }
+.insp-deck-acts .insp-deck-yes { color: #fdf7ea; background: var(--insp-red); border: 1px solid var(--insp-red); }
+.insp-deck-acts .insp-deck-yes:hover { background: var(--insp-red-deep); border-color: var(--insp-red-deep); }
+
+/* ---------- 一屏装下 ----------
+   笔记本 1366×640 是这一页最挤的一档：卡图按 16:9 撑满、上面还有刊头和素材行，
+   两枚答案会落到固定底栏底下 172px —— 得往下滑才点得到，等于这一屏没做完。
+   窗口不够高时先压卡图（它是封面，矮一点还认得出），压到底仍不够，
+   再收一档间距、把简介收成一行。都不裁字、不藏按钮。
+   高度由 fitDeck() 量出来写在内联样式上，这里只放「收一档」的样子。 */
+.insp-deck-figure { flex: none; }
+.insp-deck.is-tight .insp-deck-count { margin-top: 8px; }
+.insp-deck.is-tight .insp-deck-acts { margin-top: 8px; }
+.insp-deck.is-tight .insp-deck-body { padding: 11px 19px 13px; }
+.insp-deck.is-tight .insp-deck-body .insp-blurb { margin-top: 7px; -webkit-line-clamp: 1; }
+.insp-deck.is-tight .insp-deck-src { margin-top: 9px; }
+
+/* 过完了。这一屏没有牌可翻，但也不该只剩一行「没有了」——
+   把这一轮的结果说清楚，再给两条路：重新洗一遍、摊开看看。 */
+.insp-deck-done {
+  box-sizing: border-box; width: 100%; max-width: 400px; margin: 0 auto;
+  padding: 32px 30px 28px;
+  background: var(--insp-sheet);
+  border: 1px solid var(--insp-line);
+  border-radius: var(--insp-radius-lg);
+}
+.insp-deck-done-kicker {
+  margin: 0; font-size: 9.5px; letter-spacing: .3em; text-indent: .3em;
+  color: var(--insp-red); opacity: .8;
+}
+.insp-deck-done-count {
+  margin: 13px 0 0;
+  font-family: var(--hp-song, 'Songti SC', serif);
+  font-size: 20px; font-weight: 600; letter-spacing: .02em; color: var(--ink);
+}
+.insp-deck-done-count b {
+  padding: 0 2px; font-weight: 600; color: var(--insp-red);
+  font-variant-numeric: tabular-nums;
+}
+.insp-deck-done-copy { margin: 10px 0 0; font-size: 12.5px; line-height: 1.95; color: var(--hp-faint); }
+.insp-deck-done-acts { display: flex; gap: 18px; margin: 20px 0 0; }
+.insp-deck-done-acts button {
+  background: none; border: 0; padding: 0 0 2px; min-height: 0;
+  font-size: 11.5px; letter-spacing: .06em; color: var(--hp-sub);
+  cursor: pointer; border-bottom: 1px solid rgba(126, 108, 76, .3);
+}
+.insp-deck-done-acts button:hover { color: var(--insp-red); border-bottom-color: var(--insp-red); }
+
+/* 停在半路：牌不走，只在底下浮出一条窄纸问一句。
+   不做整屏替换 —— 刚才还在看那张图，突然满屏是字，人会觉得「我刚挑的被收走了」。
+   这条比卡片窄一档（卡片 400，它 344），且阴影更小、圆角更小：
+   同宽会跟卡片连成一整块，看不出是「另起一句」；窄一档才像浮在下面的一条。 */
+.insp-deck-stage.is-stop .insp-deck-card { cursor: default; }
+.insp-deck-nudge {
+  box-sizing: border-box; width: 100%; max-width: 344px; margin: 12px auto 0;
+  padding: 12px 16px 13px;
+  background: var(--insp-sheet);
+  border: 1px solid rgba(126, 108, 76, .22);
+  border-radius: 14px;
+  box-shadow: 0 16px 34px rgba(66, 55, 38, .12);
+  animation: insp-nudge-in .22s ease-out both;
+}
+@keyframes insp-nudge-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+/* 第一行只报这一类的身份和两个数：类型词立住「说的是哪一类」，
+   「已留下 3 处 · 还剩 11 处没看」说明「多」是多在哪儿。 */
+.insp-deck-nudge-line {
+  display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+  margin: 0;
+  font-size: 10.5px; letter-spacing: .06em; color: var(--hp-faint);
+  font-variant-numeric: tabular-nums;
+}
+.insp-deck-nudge-line b {
+  font-weight: 400; letter-spacing: .02em; color: var(--hp-sub);
+}
+.insp-deck-nudge-copy {
+  margin: 7px 0 0;
+  font-size: 12.5px; line-height: 1.7; color: var(--hp-sub);
+}
+.insp-deck-nudge-acts { display: flex; gap: 10px; margin: 10px 0 0; }
+/* 两枚胶囊：「看「博物馆」」实心红 —— 它接的是下一步；
+   「接着看」只描边 —— 留在这一类是退路，不该跟前一枚一样重。 */
+.insp-deck-nudge-acts button {
+  flex: 1; min-height: 36px; padding: 0 12px;
+  box-sizing: border-box;
+  font: inherit; font-size: 12px; letter-spacing: .04em; text-align: center;
+  color: var(--hp-sub); background: none;
+  border: 1px solid rgba(126, 108, 76, .34); border-radius: 999px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, transform .16s ease;
+}
+.insp-deck-nudge-acts button:active { transform: scale(.975); }
+.insp-deck-nudge-acts button:first-child {
+  color: #fdf7ea; background: var(--insp-red); border-color: var(--insp-red);
+}
+.insp-deck-nudge-acts button:first-child:hover {
+  background: var(--insp-red-deep); border-color: var(--insp-red-deep);
+}
+.insp-deck-nudge-acts button:last-child:hover {
+  border-color: rgba(126, 108, 76, .58); background: rgba(126, 108, 76, .05);
+}
+/* 矮屏那档：这一条比两枚答案高，卡图已经压到 112 了还差十来像素，
+   只能从这里的行距里抠 —— 字一个不少，只是坐得紧一点。
+   实测 1366×640 上 108 → 94，底边离栏线还留 16。 */
+.insp-deck.is-tight .insp-deck-nudge { margin-top: 6px; padding: 8px 14px 9px; }
+.insp-deck.is-tight .insp-deck-nudge-line { font-size: 10px; }
+.insp-deck.is-tight .insp-deck-nudge-copy { margin-top: 3px; font-size: 12px; line-height: 1.45; }
+.insp-deck.is-tight .insp-deck-nudge-acts { margin-top: 6px; }
+.insp-deck.is-tight .insp-deck-nudge-acts button { min-height: 34px; }
+
+/* 抽过的卡不该还跟着惯性动 */
+@media (prefers-reduced-motion: reduce) {
+  .insp-deck-card,
+  .insp-deck-card.is-back { transition: none; }
+  /* 停下来的那一条也不该浮上来 —— 淡入就够了，位置直接到位。 */
+  .insp-deck-nudge { animation: none; }
+
+}
+
+/* 动作压到底：两张卡并排时正文长短不一，动作条跟着各自的字跑会一高一低。
+   推到底之后，同一行的「带它去排」在同一条线上。 */
+.insp-actions { display: flex; gap: 16px; margin: auto 0 0; padding-top: 13px; }
+.insp-actions button, .insp-actions a {
+  background: none; border: 0; padding: 0; min-height: 0;
+  font-size: 11.5px; letter-spacing: .06em; color: var(--hp-sub);
+  text-decoration: none; cursor: pointer;
+  border-bottom: 1px solid rgba(126, 108, 76, .3);
+}
+.insp-actions button:hover, .insp-actions a:hover { color: var(--insp-red); border-bottom-color: var(--insp-red); }
+
+/* ---------- 路线包 ----------
+   整条存下来的东西是一串「第几站」，所以它不是卡堆，是一条竖着走的线：
+   左边一条细轨、每站一枚赭点。跟「行程」页的站序同一种看法。 */
+.insp-packs { display: flex; flex-direction: column; gap: 16px; margin-top: 30px; }
+.insp-pack {
+  position: relative;
+  padding: 16px 18px 8px;
+  background: var(--insp-sheet);
+  border: 1px solid var(--insp-line);
+  border-radius: var(--insp-radius);
+}
+.insp-pack-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.insp-pack-kind {
+  margin: 0 0 5px; font-size: 9.5px; letter-spacing: .16em; color: var(--insp-red);
+}
+.insp-pack-head h3 {
+  margin: 0; font-size: 18px; font-weight: 600; line-height: 1.4;
+  font-family: var(--hp-song, 'Songti SC', serif); color: var(--ink);
+}
+.insp-pack-meta { margin: 5px 0 0; font-size: 10.5px; letter-spacing: .06em; color: var(--hp-faint); font-variant-numeric: tabular-nums; }
+.insp-pack-acts { display: flex; gap: 14px; margin: 0; align-items: baseline; flex: none; }
+/* 这里既有按钮也有一个链接（原文），两者得长成一样 ——
+   不然「原文」会顶着浏览器默认的蓝字下划线，夹在两个灰字中间格外突兀。 */
+.insp-pack-acts button, .insp-pack-acts a {
+  background: none; border: 0; padding: 0; min-height: 0;
+  font-size: 11px; letter-spacing: .06em; color: var(--hp-sub);
+  text-decoration: none; cursor: pointer; border-bottom: 1px solid rgba(126, 108, 76, .3);
+}
+.insp-pack-acts button:hover, .insp-pack-acts a:hover { color: var(--insp-red); border-bottom-color: var(--insp-red); }
+.insp-pack-list { list-style: none; margin: 14px 0 0; padding: 0 0 0 20px; position: relative; }
+/* 那条竖轨：从第一枚点到最后一枚点，不外溢到标题上去 */
+.insp-pack-list::before {
+  content: ''; position: absolute; left: 4.5px; top: 18px; bottom: 18px;
+  width: 1px; background: rgba(126, 108, 76, .2);
+}
+.insp-pack-list li {
+  position: relative;
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 8px 0;
+}
+.insp-pack-list li::before {
+  content: ''; position: absolute; left: -19px; top: 14px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--insp-red); opacity: .5;
+}
+.insp-pack-list li:first-child::before { opacity: 1; }
+.insp-pack-no { font-size: 10px; letter-spacing: .1em; color: var(--hp-faint); font-variant-numeric: tabular-nums; }
+.insp-pack-name { font-size: 14px; color: var(--ink); }
+.insp-pack-where { margin-left: auto; font-size: 10.5px; color: var(--hp-faint); }
+
+/* ---------- 空态 ----------
+   空屏不能只有几行灰字：那是「页面坏了」的样子。
+   这里放一张等着的空页 —— 虚线内框、一截胶带、四个能读的来源、一枚实心按钮。
+   里面不写任何地名，不伪造内容；它说的是「这儿会贴满」，不是「这儿有什么」。
+
+   一律左对齐：上面是「素材」、下面是「想去的地方」，整页每个字都从同一条
+   左边线起步。原先图标居中、正文左对齐、按钮飘在卡外，三套对齐挤在一屏里。 */
+/* 空态：一块虚线留白的纸，两句字。
+   原来这儿是一整张「卡片」—— 54 的图标、标题、三行说明、四枚平台小签、
+   外加一枚实心「贴第一条」。可那枚按钮干的事和右下角那一枚圆一模一样，
+   而圆一直在、还不用占位置。所以这里只留「这块现在是空的」这件事，
+   动作全交给那一枚圆。 */
+.insp-empty { padding: 4px 0 8px; }
+.insp-empty-sheet {
+  position: relative;
+  display: flex; flex-direction: column; align-items: flex-start;
+  box-sizing: border-box; width: 100%; max-width: 480px;
+  margin: 0 0 4px; padding: 20px 26px 22px;
+  background: var(--insp-sheet);
+  border: 1px solid var(--insp-line);
+  border-radius: var(--insp-radius);
+  text-align: left;
+}
+.insp-empty-sheet::after {
+  content: ''; position: absolute; inset: 8px;
+  border: 1px dashed rgba(126, 108, 76, .24); border-radius: 2px;
+  pointer-events: none;
+}
+/* 空页上那两枚字。原来这儿贴了一小截胶带 —— 一半压在边框上一半悬在外头，
+   底色又跟纸太近，看着像一块贴歪了的色卡，不像胶带。改成一枚小字，
+   跟「路　线」「街　巷」同一套排法：这块现在是空的，不是坏了。 */
+.insp-empty-kicker {
+  margin: 0; font-size: 9.5px; letter-spacing: .3em; text-indent: .3em;
+  color: var(--insp-red); opacity: .8;
+}
+.insp-empty-copy { margin: 10px 0 0; max-width: 30em; font-size: 12.5px; line-height: 1.95; color: var(--hp-faint); }
+
+/* ---------- 粘贴弹层 ---------- */
+dialog.insp-dialog {
+  width: min(520px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(84vh, 720px);
+  padding: 0;
+  border: 1px solid var(--insp-line);
+  border-radius: var(--insp-radius-lg);
+  background: #fbf6e9;
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(52, 44, 30, .3);
+}
+dialog.insp-dialog::backdrop { background: rgba(38, 33, 24, .38); }
+dialog.insp-dialog:focus { outline: none; }
+dialog.insp-dialog > header {
+  position: relative;
+  padding: 18px 22px 15px; border-bottom: 1px solid rgba(126, 108, 76, .16);
+}
+/* 弹层标题也照刊头排：小字在上、宋体在下。
+   原先只有一行无衬线「粘贴一条攻略」，跟页面上的册子语言断开。 */
+.insp-dialog-kicker {
+  margin: 0 0 5px; font-size: 9.5px; letter-spacing: .32em; text-indent: .32em;
+  color: var(--insp-red); opacity: .85;
+}
+dialog.insp-dialog > header h2 {
+  margin: 0; font-family: var(--hp-song, 'Songti SC', serif);
+  font-size: 19px; font-weight: 600; letter-spacing: .06em;
+}
+/* 关闭收到右上角，跟刊头那几枚工具同位 */
+dialog.insp-dialog > header button {
+  position: absolute; right: 20px; top: 16px;
+  background: none; border: 0; padding: 0; min-height: 0;
+  font-size: 11px; letter-spacing: .1em; color: var(--hp-faint); cursor: pointer;
+  transition: color .2s ease;
+}
+dialog.insp-dialog > header button:hover { color: var(--insp-red); }
+.insp-dialog-body { padding: 18px 22px 20px; overflow-y: auto; max-height: calc(84vh - 130px); }
+.insp-hint { margin: 0 0 14px; font-size: 12px; line-height: 1.9; color: var(--hp-faint); }
+.insp-day-dialog #insp-day-lead { font-size: 14px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.insp-read-note { margin: 0 0 4px; font-size: 10.5px; line-height: 1.8; color: var(--hp-faint); opacity: .85; }
+/* 勾选数同时是这次要花的高德检索次数，跟着列表走一行小字 ——
+   塞回上面那句提示里，改勾选时它会跳，看着像提示语变了。 */
+.insp-pick-count { margin-top: 14px; color: var(--insp-red); opacity: .85; }
+/* 链接没读成、退到按正文拆的时候，在结果上方说一句 —— 不然用户以为读的是网页，
+   下次再贴同样读不出的链接还会奇怪为什么结果不一样。 */
+.insp-notice {
+  margin: 0 0 12px; padding: 8px 12px;
+  font-size: 11px; line-height: 1.75; color: #8a6a2f;
+  background: rgba(176, 138, 62, .09);
+  border-left: 2px solid rgba(176, 138, 62, .45);
+}
+.insp-dialog-error { margin: 10px 0 0; min-height: 1.2em; font-size: 11.5px; color: var(--insp-red); }
+.insp-dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.insp-dialog-foot button {
+  flex: none; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-height: 38px;
+  padding: 0 18px; font-size: 12px; letter-spacing: .06em;
+  color: var(--hp-sub); background: none;
+  border: 1px solid rgba(126, 108, 76, .3); border-radius: 2px; cursor: pointer;
+  transition: border-color .2s ease, color .2s ease, background .2s ease;
+}
+.insp-dialog-foot button:hover:not(:disabled) { border-color: rgba(180, 85, 58, .5); color: var(--insp-red); }
+.insp-dialog-foot button.primary {
+  width: auto; min-height: 38px; font-weight: 400;
+  color: #fdf7ea; background: var(--insp-red); border-color: var(--insp-red);
+}
+.insp-dialog-foot button.primary:hover:not(:disabled) { background: var(--insp-red-deep); border-color: var(--insp-red-deep); color: #fdf7ea; }
+.insp-dialog-foot button:disabled { opacity: .5; cursor: default; }
+
+/* 换一座：一行一座城，选中的那行压深一号。
+   不做横滑与卡片 —— 挑城市是导航，不是表态，不能和「感兴趣」共用左右手势。 */
+.insp-city-list { display: flex; flex-direction: column; gap: 2px; }
+.insp-city-list button {
+  display: flex; align-items: baseline; gap: 8px;
+  width: 100%; margin: 0; padding: 11px 10px; min-height: 0;
+  font: inherit; text-align: left; color: var(--hp-sub);
+  background: none; border: 0; border-radius: 4px; cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+.insp-city-list button:hover { background: rgba(126, 108, 76, .08); }
+.insp-city-list button b { font-family: var(--hp-song, 'Songti SC', serif); font-size: 15px; font-weight: 400; color: var(--ink); }
+.insp-city-list button small { font-size: 10px; letter-spacing: .08em; color: var(--insp-red); opacity: .85; }
+.insp-city-list button i { margin-left: auto; font-style: normal; font-size: 10.5px; letter-spacing: .06em; color: var(--hp-faint); font-variant-numeric: tabular-nums; }
+.insp-city-list button[aria-pressed="true"] { background: rgba(180, 85, 58, .1); }
+.insp-city-list button[aria-pressed="true"] b { color: var(--insp-red); }
+.insp-city-note { margin: 10px 0 0; min-height: 1em; font-size: 11px; line-height: 1.8; color: var(--hp-faint); }
+/* 线上能看的城不止「收藏过的」：手打一个名字就去问高德。
+   本地那一屏不给这个口子 —— 没收藏的城点进去是一面空墙。 */
+.insp-city-extra { display: flex; gap: 8px; margin-top: 14px; }
+.insp-city-extra[hidden] { display: none; }
+.insp-city-extra input {
+  flex: 1; min-width: 0; box-sizing: border-box; height: 38px; padding: 0 12px;
+  border: 1px solid var(--insp-line); border-radius: 9px;
+  background: rgba(255, 255, 255, .7); color: var(--ink);
+  font: inherit; font-size: 13px; letter-spacing: .02em;
+}
+.insp-city-extra input:focus { outline: none; border-color: rgba(180, 85, 58, .55); }
+.insp-city-extra button {
+  flex: none; height: 38px; padding: 0 14px; min-height: 0;
+  border: 1px solid rgba(180, 85, 58, .42); border-radius: 9px;
+  background: rgba(180, 85, 58, .08); color: var(--insp-red);
+  font: inherit; font-size: 12px; letter-spacing: .06em; cursor: pointer;
+}
+.insp-city-extra button:hover { background: rgba(180, 85, 58, .14); }
+
+/* 结果屏上方那一条：谁的笔记、叫什么、这条路线叫什么 */
+.insp-note { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid rgba(126, 108, 76, .16); }
+.insp-note-author { margin: 0 0 5px; font-size: 10.5px; letter-spacing: .08em; color: var(--hp-faint); }
+.insp-note-title {
+  margin: 0; font-family: var(--hp-song, 'Songti SC', serif);
+  font-size: 16px; line-height: 1.6; color: var(--ink);
+}
+.insp-note-route { margin: 8px 0 0; font-size: 11.5px; color: var(--insp-red); opacity: .9; }
+
+/* ---------- 拆出来的几处 ----------
+   每一处做成一张小纸片：奶白底、细边、选中时左边一道赭条。
+   原先是四行没有边界的文字，勾选框是系统蓝方块 —— 一屏里最丑的就是它。 */
+.insp-review { display: flex; flex-direction: column; gap: 8px; }
+.insp-review-row {
+  position: relative;
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 12px 10px 10px;
+  background: var(--insp-sheet);
+  border: 1px solid var(--insp-line-soft);
+  border-radius: 2px; cursor: pointer;
+  opacity: .5; transition: opacity .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.insp-review-row:hover { border-color: rgba(126, 108, 76, .3); opacity: .8; }
+.insp-review-row.is-picked {
+  opacity: 1; border-color: rgba(180, 85, 58, .34);
+  box-shadow: inset 2px 0 var(--insp-red);
+}
+/* 勾选框自己画：系统那个蓝方块在这个暖纸里是一块异物。
+   appearance:none 之后自己给边、给勾，颜色跟着赭红走。 */
+.insp-review-row input {
+  appearance: none; -webkit-appearance: none;
+  flex: none; position: relative;
+  width: 15px; height: 15px; margin: 3px 0 0; padding: 0;
+  border: 1px solid rgba(126, 108, 76, .45); border-radius: 1px;
+  background: var(--insp-sheet);
+  cursor: pointer; transition: background .15s ease, border-color .15s ease;
+}
+.insp-review-row input:checked { background: var(--insp-red); border-color: var(--insp-red); }
+.insp-review-row input:checked::after {
+  content: ''; position: absolute; left: 4px; top: 1px;
+  width: 5px; height: 8px;
+  border: solid #fdf7ea; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(42deg);
+}
+.insp-review-row input:focus-visible { outline: 2px solid rgba(180, 85, 58, .35); outline-offset: 2px; }
+.insp-review-figure { position:relative; flex:none; width:54px; height:54px; overflow:hidden; border-radius:6px; background:#fffefa; }
+.insp-review-figure .insp-photo-credit { display:none; }
+.insp-review-figure .insp-postmark { justify-content:center; transform:scale(.9); }
+.insp-review-figure .insp-postmark > svg { display:none; }
+.insp-review-text { min-width: 0; }
+.insp-review-text b {
+  display: block; font-family: var(--hp-song, 'Songti SC', serif);
+  font-size: 14.5px; font-weight: 600; color: var(--ink);
+}
+.insp-review-text em { display: block; margin-top: 3px; font-style: normal; font-size: 10.5px; color: var(--hp-faint); }
+.insp-review-text em.is-miss { color: #9c6b2f; }
+.insp-review-text span {
+  display: block; margin-top: 5px; font-size: 11.5px; line-height: 1.7; color: var(--hp-sub);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.insp-toast {
+  position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 8px);
+  margin: 0; padding: 10px 18px;
+  font-size: 12px; letter-spacing: .04em;
+  color: #f7f1e2; background: rgba(43, 38, 30, .93);
+  border-radius: 2px; opacity: 0; pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+  z-index: 40;
+}
+.insp-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+/* 提醒用的那张浅灰小纸条（「单日行程可能走不完哦」）。
+   深色那张是结果（「进想去的地方了」），这两件事不该长得一样。
+   位置比深色那张高一档：92px 正好落在「不感兴趣 / 感兴趣」那条带上，
+   会把两个按钮各遮去一半。 */
+.insp-toast.is-quiet {
+  bottom: 168px;
+  color: #4a463d; background: rgba(228, 224, 215, .97);
+  border: 1px solid rgba(126, 108, 76, .22);
+  box-shadow: 0 6px 18px rgba(66, 55, 38, .12);
+}
+
+/* ---------- 下面那块「想去的地方」 ----------
+   一条都没有时整块不出现（wishes.js 的 render 给 hidden），所以这里不必再写空态；
+   空着的时候这一页就只有上面那组卡，底下不会拖一条空标题。 */
+.wish-block { padding-top: 30px; border-top: 1px solid rgba(126, 108, 76, .16); }
+/* hidden 要显式压过 .wish-block 的 display，否则那块边框会独自留着 */
+.wish-block[hidden] { display: none; }
+.wish-block-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+.wish-block-head h2 { margin: 0; font-size: 15px; letter-spacing: .06em; color: var(--hp-title, var(--ink)); }
+/* 空的摘要不占位：手机上它一宽就整行 */
+.wish-block .history-summary { margin-left: auto; }
+.wish-block .history-summary:empty { display: none; }
+.insp-summary:empty { display: none; }
+
+/* 「删掉本地灵感挑的 3 处」：跟上面那行小字同一档的安静小字，但它会删东西，
+   所以不给常驻的赭色 —— 平时只是灰字，指上去才亮成赭色。
+   hidden 要显式压过 display: inline-flex，否则空着的时候会留一枚空按钮在那儿。 */
+.wish-purge {
+  display: inline-flex; align-items: center;
+  position: relative;
+  min-height: 0; padding: 0;
+  background: none; border: 0;
+  font: inherit; font-size: 11px; letter-spacing: .06em;
+  color: var(--hp-sub); opacity: .72;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color .2s ease, opacity .2s ease;
+}
+/* 这一行字只有 11px、16px 高。手指点上去落空是常事，看着就像「按钮坏了」。
+   视觉不动，用伪元素把可点范围撑到 44 高（跟底栏那几枚一样的高度）。 */
+.wish-purge::after { content: ''; position: absolute; inset: -14px -8px; }
+.wish-purge[hidden] { display: none; }
+.wish-purge:hover, .wish-purge:focus-visible { color: var(--insp-red); opacity: 1; }
+/* 第一下按完的样子：字换成「再点一下，删掉这 3 处」，颜色提起来，说明它确实收到了。 */
+.wish-purge.is-armed { color: var(--insp-red); opacity: 1; }
+
+/* ---------- 线上灵感：加载 / 问城 / 出错 / 空 ----------
+   这四张都是「卡组位置上的那张纸」：高度跟一张卡差不多，换过去的时候版面不跳。
+   不画骨架卡 —— 骨架的意思是「马上就来」，而这里一次请求回几张其实取决于高德，
+   写「正在问」比画一摞假卡诚实。 */
+.insp-online-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 9px; box-sizing: border-box;
+  min-height: 320px; padding: 40px 28px;
+  background: var(--insp-sheet); border: 1px solid var(--insp-line);
+  border-radius: var(--insp-radius-lg);
+  text-align: center;
+}
+.insp-online-kicker { margin: 0; font-size: 10px; letter-spacing: .24em; color: var(--hp-faint); }
+.insp-online-title {
+  margin: 0; max-width: 26ch;
+  font-family: var(--hp-song, 'Songti SC', serif);
+  font-size: 17px; line-height: 1.7; letter-spacing: .01em; color: var(--ink);
+}
+.insp-online-copy { margin: 0; max-width: 34ch; font-size: 12px; line-height: 1.95; color: var(--hp-sub); }
+.insp-online-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 6px 0 0; }
+.insp-online-acts button, .insp-online-city button {
+  min-height: 34px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid rgba(180, 85, 58, .4); background: rgba(180, 85, 58, .07);
+  color: var(--insp-red); font: inherit; font-size: 12px; letter-spacing: .06em; cursor: pointer;
+}
+.insp-online-acts button:hover, .insp-online-city button:hover { background: rgba(180, 85, 58, .14); }
+.insp-online-city { display: flex; gap: 8px; width: 100%; max-width: 300px; margin: 4px 0 0; }
+.insp-online-city input {
+  flex: 1; min-width: 0; box-sizing: border-box; height: 36px; padding: 0 12px;
+  border: 1px solid var(--insp-line); border-radius: 9px;
+  background: rgba(255, 255, 255, .72); color: var(--ink);
+  font: inherit; font-size: 13px;
+}
+.insp-online-city input:focus { outline: none; border-color: rgba(180, 85, 58, .55); }
+.insp-online-alt { margin: 2px 0 0; font-size: 11px; letter-spacing: .04em; }
+.insp-online-alt button {
+  padding: 0 0 1px; min-height: 0; background: none; border: 0;
+  font: inherit; color: var(--hp-faint); border-bottom: 1px solid rgba(126, 108, 76, .3); cursor: pointer;
+}
+.insp-online-alt button:hover { color: var(--insp-red); border-bottom-color: var(--insp-red); }
+/* 一条来回走的小线：没有百分比可报（一次请求就是一次），只表示「还活着」。 */
+.insp-online-bar {
+  position: relative; overflow: hidden; width: 108px; height: 2px; margin-top: 12px;
+  border-radius: 2px; background: rgba(126, 108, 76, .16);
+}
+.insp-online-bar i {
+  position: absolute; inset: 0 auto 0 0; width: 38%;
+  background: var(--insp-red); border-radius: 2px;
+  animation: insp-online-run 1.5s cubic-bezier(.5, 0, .4, 1) infinite;
+}
+@keyframes insp-online-run {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(280%); }
+}
+
+/* ---------- 手机 ---------- */
+@media (max-width: 620px) {
+  /* 卡组在手机上也是两列：一张卡就是一张照片，单列时一屏只看得见一张，
+     翻起来像在刷详情页。窄到这个程度只把间距收一点，不改列数。 */
+  .insp-grid { gap: 16px 12px; }
+  .insp-shelf-head { margin-bottom: 14px; }
+  .insp-shelf-head h2, .wish-block-head h2 { font-size: 14px; }
+  /* 一行里要塞下「素材 + 日期 + 两枚视图」。390 宽撑不住四个：
+     数量那串在「摊开」里有城的那一排接着、在卡组里有「第 N / 总数」，先让它让位。 */
+  .insp-shelf-head { gap: 10px; }
+  .insp-head-acts { gap: 10px; }
+  .insp-shelf-head .insp-summary { display: none; }
+  /* 390 宽这一行要塞「两颗切换 + 挑一天 + 两枚视图」。切切换缩一号，
+     头部写不下时宁可少一个词也别挤成两行。 */
+  .insp-source { padding: 2px 8px; font-size: 11px; }
+  /* 卡下面那行计数（「杭州 本地菜 第 1 / 21 ⌄」）宽度是够的，类型词不能收 ——
+     以前只有景点，收掉只是少一个词；现在里头夹着「本地菜」「本地小吃」，
+     不写出来，人根本不知道这一批是看的还是吃的。 */
+  .insp-deck-theme { font-size: 10.5px; }
+  .insp-online-state { min-height: 280px; padding: 30px 20px; }
+  .insp-online-title { font-size: 16px; }
+  .insp-day { padding: 2px 8px; font-size: 10.5px; }
+  .insp-views { flex: none; white-space: nowrap; }
+  .insp-pack-head { flex-direction: column; gap: 10px; }
+  .insp-pack-acts { align-self: flex-start; }
+  /* 手机上的卡组：图压扁一点，字小一号，两枚按钮对半分。
+     390 宽里一张卡从图到按钮要占满一屏，多出来的留白全给底栏让路。 */
+  .insp-read { margin-bottom: 18px; padding: 10px; }
+  .insp-deck-stage { max-width: none; }
+  .insp-deck-count, .insp-deck-acts { max-width: none; }
+  /* 手机上卡片是满宽的，这一条要是也满宽就贴成一整块了 —— 收到 320，
+     两侧各露出十来像素，才看得出它是浮在下面的另一条。 */
+  .insp-deck-nudge { max-width: 320px; }
+  /* 那颗圆停在版心右下角，正好压在「第 1 / 12」这行与两枚按钮上：
+     两行右侧各让出 66，圆就落进空里 —— 不然「感兴趣」的右半截点不着，
+     点下去打开的是「贴一条」那个泡。 */
+  .insp-deck-count { padding-right: 66px; }
+  .insp-deck-figure { aspect-ratio: 4 / 3; }
+  .insp-deck-body { padding: 13px 16px 16px; }
+  .insp-deck-body .insp-name { font-size: 20px; }
+  .insp-deck-acts { gap: 10px; padding-right: 66px; }
+  .insp-deck-acts button { flex: 1; padding: 0 10px; letter-spacing: .06em; }
+  /* 右边那颗圆（「贴一条」）停在版心右下，高度正好压到这一条的按钮行。
+     纸满宽没关系，让按钮行让出 66 —— 纸面留白不显眼，按钮被点不到才要命。 */
+  .insp-deck-nudge { padding: 11px 14px 12px; }
+  .insp-deck-nudge-acts { padding-right: 66px; }
+  .insp-deck-done { max-width: none; padding: 26px 22px 24px; }
+  .insp-empty-sheet { max-width: none; padding: 20px 20px 22px; }
+  dialog.insp-dialog { width: calc(100% - 20px); max-height: 88vh; }
+  .insp-dialog-body { padding: 16px 16px 18px; max-height: calc(88vh - 120px); }
+  .wish-block-head { flex-wrap: wrap; gap: 8px 12px; }
+}
+
+/* ---------- 320 那种更窄的屏 ----------
+   这一行要装「两颗切换 + 过一遍/摊开 + 挑一天」，320 里差十来像素。
+   只收间距和内边距，字号不动 —— 10.5px 再小就认不出是按钮了。 */
+@media (max-width: 340px) {
+  .insp-shelf-head { gap: 6px; }
+  .insp-head-acts { gap: 6px; }
+  .insp-source { padding: 2px 6px; }
+  .insp-day { padding: 2px 6px; }
+  .insp-views { gap: 10px; }
+}
+
+/* ---------- 挑日子那张日历，窄屏收一档 ----------
+   手机上纸宽只有 358，格子再按 34 铺，六周下来「去定这几天」就贴到底边了。 */
+@media (max-width: 420px) {
+  .insp-day-dialog .insp-dialog-body { max-height: calc(90vh - 96px); }
+  .insp-day-cal .date-calendar-grid button { height: 32px; min-height: 32px; }
+}
+
+/* ---------- 320×568 这种小屏 ----------
+   一行名字、六周日期、一句分法、一枚按钮，装不进 90vh。
+   先把不承担信息的（抬头那行小字、纸的上下留白）收掉，再收格子。 */
+@media (max-width: 340px) {
+  .insp-day-dialog { max-height: 96vh; }
+  .insp-day-dialog .insp-dialog-body { padding: 12px 12px 12px; max-height: calc(96vh - 84px); }
+  .insp-day-dialog .insp-dialog-kicker { display: none; }
+  /* 这一行可能带着「（本地灵感 2 · 线上灵感 1）」，三行名字是这一屏最长的一块，
+     行距收一点，省下来的正好给按钮。 */
+  .insp-day-dialog .insp-hint { line-height: 1.62; }
+  .insp-day-cal .date-calendar-grid button { height: 26px; min-height: 26px; }
+  .insp-day-cal .date-calendar-nav button { width: 28px; min-height: 28px; }
+  .insp-day-empty { font-size: 11.5px; line-height: 1.8; }
+  .insp-day-split { margin-top: 5px; font-size: 11px; }
+  .insp-day-new { margin-top: 7px; }
+  /* 320 上这一行得给「去定这几天」让位置：行距和留白都收一档，
+     分析摊开时也一样 —— 它比正文更长，挤不下就整块被切掉。 */
+  .insp-day-analyze { margin-top: 9px; }
+  .insp-day-analysis { margin-top: 8px; padding-top: 8px; }
+  .insp-day-analysis-text { font-size: 12px; line-height: 1.8; }
+  /* 分条这块在小屏上要能整块看全：字号降半档、标签列窄一点，
+     一条一句话本来就短，不换行就还在两行以内。 */
+  .insp-day-points { font-size: 12px; line-height: 1.65; }
+  .insp-day-points li { grid-template-columns: 3.7em 1fr; gap: 5px; padding: 2px 0; }
+}
+
+/* 「摊开」改叫「查看全部」之后，窄屏那一行放不下了（本地/线上 + 两枚视图 + 挑一天）。
+   420 以下让它折成两行：上面是从哪儿看，下面右对齐是动作。
+   宁可多占一行，也别把「挑一天」挤到边界外面去。 */
+@media (max-width: 420px) {
+  .insp-shelf-head { flex-wrap: wrap; row-gap: 10px; }
+  .insp-head-acts { width: 100%; justify-content: flex-end; margin-left: 0; }
+}
+
+/* 指到边上时整块纸的边框亮一下。只让光标变的话，人得先把鼠标停在边框上才敢信。 */
+.insp-chat[data-free="true"]:has(.insp-chat-grip:hover) { border-color: rgba(180, 85, 58, .34); }
+
+/* 标题条就是把手：整条都能按下去拖走。关闭那枚是按钮，手指落在它上面不算拖。 */
+.insp-chat-head { cursor: grab; touch-action: none; }
+.insp-chat-head p { user-select: none; }
+.insp-chat.is-moving .insp-chat-head { cursor: grabbing; }
+.insp-chat.is-moving, .insp-chat.is-resizing { user-select: none; }
+
+/* 只在原浮窗内切换目录，沿用标题条、关闭和拖动入口。 */
+#insp-quick .quick-head [data-thread-action="history"] { margin-inline-start:auto; font:var(--ui-label); }
+#insp-quick .quick-head [data-thread-action="new"] .ui-icon { width:19px; height:19px; }
+#insp-quick .quick-head [data-thread-action]:disabled { opacity:.5; }
+#insp-quick .insp-chat.is-history :is(.insp-chat-scroll,.insp-chat-compose,.insp-service),
+#insp-quick .insp-chat-archive[hidden] { display:none; }
+#insp-quick .insp-chat-archive {
+  flex:1 1 auto; min-height:0; max-height:min(54svh,420px);
+  overflow:auto; overscroll-behavior:contain; padding:0 2px 6px;
+}
+#insp-quick [data-free=true] .insp-chat-archive { max-height:none; }
+#insp-quick .insp-chat-archive p { margin:4px 8px 10px; color:var(--ui-muted); font-size:13px; }
+#insp-quick [data-thread-id] { display:flex; align-items:center; border-top:1px solid var(--ui-line); }
+#insp-quick [data-thread-id] button {
+  flex:none; min-height:44px; padding:8px; background:transparent; border:0; box-shadow:none;
+  color:var(--ui-muted); font:var(--ui-label); border-radius:12px;
+}
+#insp-quick [data-thread-id] [data-thread-action="open"] {
+  flex:1; min-width:0; text-align:left; color:var(--ui-ink);
+}
+#insp-quick [data-thread-id] span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#insp-quick [data-thread-id] small { font-size:12px; color:var(--ui-muted); }
+#insp-quick [data-thread-id] button:is(:active,:hover):enabled { background:var(--ui-tint); }
+#insp-quick [data-thread-id] [data-thread-action="confirm"] { color:#a14131; }
+
+/* 四边 + 四角：这块纸当窗口使，光标一贴到边上就变，不用先去找那个小三角。
+   以前只做了右下角一枚 —— 一枚 30×30 的三角还被 22 的圆角裁掉一半，
+   拖别处自然什么也不发生。 */
+.insp-chat-grip {
+  position: absolute;
+  opacity: 0;
+  transition: opacity .18s ease;
+  touch-action: none;
+  z-index: 4;
+}
+.insp-chat[data-open="true"] .insp-chat-grip { opacity: 1; }
+.insp-chat.is-resizing .insp-chat-grip { opacity: 1; }
+
+/* 让出一截给角：两头的角要盖在边上，不然角落那一小块归了边、光标是错的。 */
+.insp-chat-grip[data-insp-chat-grip="n"] { top: -5px; left: 16px; right: 16px; height: 9px; cursor: ns-resize; }
+.insp-chat-grip[data-insp-chat-grip="s"] { bottom: -5px; left: 16px; right: 16px; height: 9px; cursor: ns-resize; }
+.insp-chat-grip[data-insp-chat-grip="w"] { left: -5px; top: 16px; bottom: 16px; width: 9px; cursor: ew-resize; }
+.insp-chat-grip[data-insp-chat-grip="e"] { right: -5px; top: 16px; bottom: 16px; width: 9px; cursor: ew-resize; }
+
+/* 三个角没有按钮要避让，方着就行。 */
+.insp-chat-grip[data-insp-chat-grip="nw"] { left: -5px; top: -5px; width: 19px; height: 19px; cursor: nwse-resize; }
+.insp-chat-grip[data-insp-chat-grip="ne"] { right: -5px; top: -5px; width: 19px; height: 19px; cursor: nesw-resize; }
+.insp-chat-grip[data-insp-chat-grip="sw"] { left: -5px; bottom: -5px; width: 19px; height: 19px; cursor: nesw-resize; }
+/* 右下角得裁成三角：发送那枚圆钮就贴在右下（右边 12、底下 12、直径 40），
+   方块会把它的左下半边吃掉。裁成右下三角之后，圆心到斜边还隔着几像素。 */
+.insp-chat-grip[data-insp-chat-grip="se"] {
+  right: -5px; bottom: -5px; width: 34px; height: 34px;
+  cursor: nwse-resize;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+/* 两条斜纹只给右下角：四个角都画就成了花纹。 */
+.insp-chat-grip[data-insp-chat-grip="se"]::before,
+.insp-chat-grip[data-insp-chat-grip="se"]::after {
+  content: ''; position: absolute;
+  width: 10px; height: 1px;
+  background: rgba(126, 108, 76, .5);
+  transform: rotate(-45deg);
+  transform-origin: right center;
+  pointer-events: none;
+}
+.insp-chat-grip[data-insp-chat-grip="se"]::before { right: 8px; bottom: 8px; width: 11px; }
+.insp-chat-grip[data-insp-chat-grip="se"]::after { right: 14px; bottom: 14px; width: 6px; }
+.insp-chat-grip[data-insp-chat-grip="se"]:hover::before,
+.insp-chat-grip[data-insp-chat-grip="se"]:hover::after { background: rgba(180, 85, 58, .58); }
+.insp-chat-scroll {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column;
+  padding: 2px 16px 10px;
+  scrollbar-width: thin; scrollbar-color: rgba(126, 108, 76, .28) transparent;
+}
+/* 两句话的样子要对得上：我说的是「话」，它回的是「纸」。
+   同一种气泡两边都用，就分不出谁在说了。 */
+/* 消息少的时候贴着输入框站，不要飘在顶上 —— 聊天是从底下往上长的，
+   留言板才从上面往下写。 */
+.insp-chat-scroll > .insp-chat-msg:first-of-type { margin-top: auto; }
+/* 开场还在的时候，头一条消息按常规间距；开场收起之后才让它吃 auto，
+   贴着输入框站。（不加 :not([hidden]) 的话这条会盖掉上面那条 auto ——
+   两条特异性一样，谁在后面谁赢。） */
+.insp-chat-scroll > .insp-chat-hello:not([hidden]) + .insp-chat-msg { margin-top: 12px; }
+.insp-chat-msg { margin: 12px 0; font-size: 13px; line-height: 1.9; color: var(--ink); }
+.insp-chat-msg.is-me {
+  width: fit-content; max-width: 84%; margin-left: auto;
+  padding: 9px 13px;
+  background: rgba(180, 85, 58, .1);
+  border-radius: 13px 13px 4px 13px;
+  white-space: pre-wrap;
+}
+.insp-chat-msg.is-ai {
+  padding: 11px 13px;
+  background: #fffefb;
+  border: 1px solid rgba(126, 108, 76, .2);
+  border-radius: 4px 13px 13px 13px;
+  white-space: pre-wrap;
+}
+.insp-chat-msg.is-ai small {
+  display: block; margin-top: 8px;
+  font-size: 11px; line-height: 1.7; letter-spacing: .02em; color: var(--hp-faint, #8b8271);
+}
+
+/* 「创建行程」小条：插在每套方案自己那段话的末尾（正文后面另起一行）。
+   一枚小条 = 一套方案，按下去进「挑一天」。串了哪几处、几点回、花多少
+   正文刚说完，小条上不再抄 —— 就三个字加一枚 ›。 */
+.insp-plan {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  margin: 1px 4px 1px 1px;
+  padding: 2px 9px 3px;
+  font: inherit; font-size: 11.5px; line-height: 1.75;
+  white-space: normal; vertical-align: baseline;
+  color: var(--insp-red-deep);
+  background: rgba(180, 85, 58, .07);
+  border: 1px solid rgba(180, 85, 58, .3);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+.insp-plan:hover { background: rgba(180, 85, 58, .14); border-color: rgba(180, 85, 58, .5); }
+.insp-plan:active { background: rgba(180, 85, 58, .2); }
+
+/* 「想怎么过」那一问下面那三枚：不是答案，是三个选项。
+   所以它们的形状跟着「创建行程」那枚小条走（同一张纸上同一种动作），
+   但不带那个 › —— 那个箭头的意思是「打开一层」，这三枚是直接答话。 */
+.insp-chat-picks {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 9px 0 1px;
+}
+.insp-pick {
+  padding: 3px 11px 4px;
+  font: inherit; font-size: 11.5px; line-height: 1.75;
+  color: var(--insp-red-deep);
+  background: rgba(180, 85, 58, .07);
+  border: 1px solid rgba(180, 85, 58, .3);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+.insp-pick:hover { background: rgba(180, 85, 58, .14); border-color: rgba(180, 85, 58, .5); }
+.insp-pick:active { background: rgba(180, 85, 58, .2); }
+.insp-plan-go { font-style: normal; color: rgba(180, 85, 58, .55); }
+
+.insp-chat-msg.is-pending { color: var(--hp-sub, #8b8271); }
+.insp-chat-msg.is-error {
+  color: var(--insp-red-deep);
+  border-color: rgba(180, 85, 58, .3);
+  background: rgba(180, 85, 58, .05);
+}
+
+/* 回复里的 **强调**：只做这一种，其余 markdown 一律按纯文本。 */
+.insp-chat-msg.is-ai strong { font-weight: 650; color: var(--ink); }
+
+/* ---------- 这枚圆不只属于灵感页（11-20 定） ----------
+   它挂在外壳上、跟着视口走，所以 DOM 离开「灵感」那一块之后，
+   每一页都会看到它。在计划、行程、灵感、日记目录和个人页露面。
+   编排页自己有「AI 助手」按钮；选点页、回顾页、出行者印记、关系档案
+   都是二级页，右下角多浮一颗球，挡的正好是那些页面仅有的操作。
+   用 visibility 而不是 display：脚本要量它的位置和尺寸，
+   display:none 会把 getBoundingClientRect 量成 0，拖拽和 clamp 就全算错。 */
+body:not([data-view="home"]):not([data-view="trips"]):not([data-view="inspiration"]):not([data-view="profile"]):not([data-view="diary"][data-diary-stage="book"]) .insp-quick {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Remake · 清透纸页：沿用所有原状态和交互，只统一界面材质与排印。 */
+#inspiration-area,
+.insp-shelf, .insp-deck, .insp-quick, .insp-read, .insp-dialog, .insp-pack,
+.insp-chat {
+  --insp-red: #386b53;
+  --insp-red-deep: #244e3b;
+  --insp-sheet: #fffefa;
+  --insp-line: #dce7dd;
+  --insp-line-soft: #e8efea;
+  --hp-title: #203b33;
+  --hp-sub: #53685b;
+  --hp-faint: #6b7e72;
+  --insp-radius: 14px;
+  --insp-radius-lg: 18px;
+}
+html body[data-view="inspiration"] .history-heading {
+  padding: 8px 0 14px;
+  margin-bottom: 18px;
+  border: 0;
+}
+html body #inspiration-area .history-heading h1 {
+  color: var(--ui-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 30px;
+  font-weight: 600;
+}
+#inspiration-area .insp-shelf-head { align-items: center; row-gap: 12px; }
+#inspiration-area .insp-sources { padding: 3px; background: #edf3ee; }
+#inspiration-area .insp-source {
+  min-height: 34px; padding: 5px 13px;
+  color: #60766a; font-size: 13px; letter-spacing: 0;
+}
+#inspiration-area .insp-source[aria-pressed="true"] {
+  color: #244e3b; background: #fff;
+  box-shadow: 0 1px 4px rgba(39, 71, 52, .12);
+}
+#inspiration-area .insp-views { gap: 16px; }
+#inspiration-area .insp-views button {
+  min-height: 36px; padding: 5px 0; color: #697e70; font-size: 12px; letter-spacing: 0;
+}
+#inspiration-area .insp-views button[aria-pressed="true"] { color: #315f49; border-bottom-color: #315f49; }
+#inspiration-area .insp-day {
+  min-height: 34px; padding: 5px 10px; color: #526f5e;
+  border-color: #c7d9cb; background: #f4f8f3; font-size: 12px; letter-spacing: 0;
+}
+#inspiration-area .insp-day.is-set { color: #285a42; border-color: #729781; background: #e9f2ea; }
+#inspiration-area .insp-card,
+#inspiration-area .insp-deck-card {
+  border-color: #dee9e0; background: #fffefa;
+  box-shadow: 0 8px 28px rgba(39, 67, 50, .08);
+}
+#inspiration-area .insp-grid .insp-card:hover,
+#inspiration-area .insp-grid .insp-card:focus-within { border-color: #a8c4af; box-shadow: 0 9px 24px rgba(39, 67, 50, .11); }
+#inspiration-area .insp-deck-ghost { background: #f4f8f3; border-color: #e0eae1; }
+#inspiration-area .insp-figure,
+#inspiration-area .insp-deck-figure { background-color: #eaf1eb; }
+#inspiration-area .insp-name,
+#inspiration-area .insp-deck-body .insp-name {
+  color: var(--ui-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-weight: 600;
+}
+#inspiration-area .insp-kind { font-size: 11.5px; letter-spacing: .03em; color: #47755b; }
+#inspiration-area .insp-blurb { border-left-color: #c5dccb; color: #53685b; }
+#inspiration-area .insp-tags span { color: #667c6b; background: #eef4ee; }
+#inspiration-area .insp-deck-acts .insp-deck-yes,
+#inspiration-area .insp-deck-nudge-acts button:first-child {
+  color: #fff; background: #416f57; border-color: #416f57;
+}
+#inspiration-area .insp-deck-acts .insp-deck-no { color: #476552; border-color: #c9d9cc; }
+#inspiration-area .insp-online-state,
+#inspiration-area .insp-empty-sheet,
+#inspiration-area .insp-deck-done {
+  background: #f5f8f3; border-color: #e0eae1; box-shadow: none;
+}
+#inspiration-area .insp-empty-sheet::after { content: none; }
+#inspiration-area .insp-empty-kicker { color: #4d7259; letter-spacing: .08em; font-size: 12px; }
+#inspiration-area .insp-empty-copy,
+#inspiration-area .insp-online-copy { color: #536a5a; font-size: 13px; line-height: 1.7; }
+#inspiration-area .insp-online-title,
+#inspiration-area .insp-deck-done-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+#inspiration-area .insp-online-acts button,
+#inspiration-area .insp-online-city button { border-color: #bdd2c1; background: #eaf3eb; color: #315e46; font-size: 13px; }
+#inspiration-area .insp-online-city input:focus { border-color: #688f74; }
+#inspiration-area .insp-online-bar { background: #e0eae1; }
+dialog.insp-dialog { background: #fffefa; border-color: #dce7dd; box-shadow: 0 24px 64px rgba(31, 58, 40, .2); }
+dialog.insp-dialog::backdrop { background: rgba(31, 50, 38, .34); }
+dialog.insp-dialog > header { border-bottom-color: #e2ebe3; }
+dialog.insp-dialog > header h2 { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; letter-spacing: 0; color: var(--ui-ink); }
+
+@media (max-width: 620px) {
+  #inspiration-area .insp-shelf-head { flex-wrap: wrap; }
+  #inspiration-area .insp-head-acts { flex-wrap: wrap; row-gap: 8px; }
+  #inspiration-area .insp-source { padding-inline: 10px; }
+  #inspiration-area .insp-deck-acts button { min-height: 44px; }
+  #inspiration-area .insp-online-state { padding: 28px 20px; }
+}
+
+/* Single-date picker: preserve a comfortable vertical touch area, even on
+   short phones; the dialog body scrolls when its contents exceed the screen. */
+dialog.insp-day-dialog .insp-day-cal .date-calendar-grid button { height: 44px; min-height: 44px; }
+dialog.insp-day-dialog .insp-day-cal .date-calendar-nav button { width: 44px; min-height: 44px; }
+dialog.insp-day-dialog [data-insp-new-day] { min-height: 44px; }
+dialog.insp-day-dialog .insp-multi-toggle { display:block; margin:0 0 4px auto; min-height:44px; padding:8px 4px; border:0; background:transparent; color:#315e46; font:inherit; font-size:13px; cursor:pointer; }
+dialog.insp-day-dialog .insp-multi-toggle:focus-visible { outline:2px solid #315e46; outline-offset:2px; }
+
+#inspiration-area .insp-online-state { max-width: 37rem; margin-inline: auto; }
+#inspiration-area .insp-city-postcard,
+#inspiration-area .insp-empty-sheet {
+  position: relative; box-sizing: border-box; margin-inline: auto; isolation: isolate;
+  text-align: start; justify-content: center; align-items: stretch;
+  max-width: 37rem; border: 1px solid #dbe2d6; border-radius: 4px;
+  background: #fcfbf6; box-shadow: 0 3px 9px #3546300b;
+}
+#inspiration-area .insp-city-postcard {
+  display: grid; grid-template-columns: minmax(0,1fr) 82px; gap: 4px 14px;
+  align-content: center; min-height: 0; padding: clamp(20px,5vw,32px);
+}
+#inspiration-area .insp-city-postcard::after {
+  content: ""; grid-column: 2; grid-row: 1; justify-self: end; align-self: center;
+  width: 71px; height: 52px; box-sizing: border-box;
+  border: 3px solid #fffdf4; outline: 1px solid #cbcfbf;
+  background: #e4e6d6 url('/assets/inspiration-postcard.jpg') center/cover no-repeat;
+  transform: rotate(4deg); box-shadow: 0 2px 3px #37463318;
+  pointer-events: none;
+}
+#inspiration-area .insp-city-postcard .insp-online-title,
+#inspiration-area .insp-empty-title {
+  font: 650 clamp(1.2rem,3.3vw,1.55rem)/1.4 "Songti SC","STSong","Noto Serif CJK SC",serif;
+  text-align: start; color: #244737; margin: 0;
+}
+#inspiration-area .insp-city-postcard .insp-online-title { grid-column: 1; grid-row: 1; align-self: center; }
+#inspiration-area .insp-city-postcard .insp-online-city {
+  grid-column: 1/-1; display: flex; width: 100%; gap: 8px; max-width: none;
+  margin: 15px 0 0; padding-top: 18px; border-top: 1px solid #dbe1d1;
+}
+#inspiration-area .insp-online-city input {
+  min-width: 0; flex: 1; height: 44px; border: 1px solid #b8c9bb; border-radius: 6px; background: #fffefa;
+  font-size: 16px; padding: 6px 11px; text-align: start;
+}
+#inspiration-area .insp-city-postcard .insp-online-city button,
+#inspiration-area .insp-empty-import {
+  min-height: 44px; width: auto; flex: none; padding: 7px 16px; border: 0; border-radius: 6px;
+  color: #fffef6; background: #365a43; font-size: .89rem; cursor: pointer;
+}
+#inspiration-area .insp-city-postcard .insp-online-alt { grid-column: 1/-1; text-align: start; margin: 0; }
+#inspiration-area .insp-city-postcard .insp-online-alt button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; border: 0; text-decoration: underline;
+  text-decoration-color: #a3b8a3; text-underline-offset: 4px; color: #41634a;
+}
+#inspiration-area .insp-empty-sheet { min-height: 0; display: flex; flex-wrap: wrap; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding: 23px; }
+#inspiration-area .insp-empty-sheet::after { content: none; }
+
+@media(prefers-reduced-motion:no-preference) {
+  #inspiration-area .insp-city-postcard:focus-within::after { transform: rotate(1deg); }
+  #inspiration-area .insp-city-postcard::after { transition: transform 190ms cubic-bezier(.22,.68,.22,1); }
+}
+/* 攻略可带多处地点。名单滚动，保存和核对数量始终在同一位置。 */
+dialog.insp-review-dialog[open] { display: flex; flex-direction: column; max-height: min(88dvh, 700px); }
+.insp-review-dialog > header, .insp-review-footer { flex: none; }
+.insp-review-dialog .insp-dialog-body { min-height: 0; max-height: none; padding-bottom: 10px; }
+.insp-review-dialog .insp-note { padding-bottom: 9px; margin-bottom: 8px; }
+.insp-review-dialog .insp-review { gap: 0; }
+.insp-review-dialog .insp-review-row {
+  align-items: center; opacity: 1; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; padding: 10px 2px;
+}
+.insp-review-dialog .insp-review-row + .insp-review-row { border-top: 1px solid #e1e7de; }
+.insp-review-dialog .insp-review-row input { margin: 0; }
+.insp-review-dialog .insp-review-text { min-width: 0; overflow-wrap: anywhere; }
+.insp-review-footer { padding: 12px 18px 14px; border-top: 1px solid #e1e7de; }
+.insp-review-footer .insp-pick-count { margin: 0 0 8px; font-size: 12px; color: #516759; opacity: 1; }
+.insp-review-footer .insp-dialog-error:empty { display: none; }
+.insp-review-footer .insp-dialog-foot { margin-top: 0; }
+.insp-review-footer .insp-dialog-foot button,
+dialog.insp-review-dialog > header button,
+dialog.insp-day-dialog > header button,
+dialog.insp-city-dialog > header button { min-width: 44px; min-height: 44px; }
+dialog.insp-review-dialog > header button,
+dialog.insp-day-dialog > header button,
+dialog.insp-city-dialog > header button { top: 50%; right: 10px; transform: translateY(-50%); }
+
+/* 灵感手账。日期随标题，来源和看法各用一行，给浮动工具留出外沿。 */
+html body[data-view="inspiration"] #inspiration-area .history-heading {
+  align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0 12px;
+  padding: 0; margin: 0 0 clamp(7px, 2vh, 17px);
+}
+html body #inspiration-area .history-heading h1 {
+  font: 650 clamp(1.7rem, 8vw, 2.1rem)/1.3 var(--ui-serif); color: #193f35; letter-spacing: .02em;
+}
+#inspiration-area #insp-day {
+  flex: 0 1 auto; min-height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 7px;
+  white-space: normal; background: transparent; color: #315f7a; font: 550 .875rem/1.45 var(--ui-sans);
+}
+#insp-day .ui-icon { width: 15px; height: 15px; }
+#inspiration-area .insp-shelf-head {
+  display: grid; grid-template-columns: auto 1fr; padding: 0; gap: 0 8px; margin: 0; border: 0;
+}
+#inspiration-area .insp-sources {
+  grid-column: 1 / -1; width: 100%; background: transparent; border-radius: 0; padding: 0;
+  border-bottom: 1px solid #d6dcd0; gap: 22px; flex-wrap: wrap;
+}
+#inspiration-area .insp-source, #inspiration-area .insp-views button {
+  padding: 0; min-height: 44px; min-width: 44px; background: transparent; box-shadow: none;
+  border: 0; border-radius: 0; color: #516861; font: 550 .9rem/1.45 var(--ui-sans); letter-spacing: .01em;
+}
+#inspiration-area .insp-source { align-items: center; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+#inspiration-area .insp-source em { font-size: .77rem; }
+#inspiration-area .insp-source[aria-pressed="true"] { color: #183f34; background: transparent; border-bottom-color: #205b49; box-shadow: none; }
+#inspiration-area .insp-head-acts { grid-area: 2/1; margin: 0; justify-content: start; }
+#inspiration-area .insp-views { gap: 16px; }
+#inspiration-area .insp-views button { font-size: .875rem; }
+#inspiration-area .insp-views button[aria-pressed=true] { color: #175640; font-weight: 650; }
+#inspiration-area .insp-summary { grid-area: 2/2; font-size: .8rem; color: #50665f; margin: 0; text-align: end; }
+#inspiration-area .insp-summary:empty, #inspiration-area :is(.is-online,.is-empty) .insp-head-acts { display:none; }
+#inspiration-area :is(.insp-shelf-head, .history-heading) button:focus-visible,
+#insp-deck :focus-visible, #insp-day-lead button:focus-visible { outline: 2px solid #315f7a; outline-offset: 2px; }
+#inspiration-area .insp-shelf { margin-top: 0; }
+#inspiration-area #insp-deck { padding: 10px 0 14px; }
+#insp-deck .insp-deck-stage { padding-bottom: 0; }
+#inspiration-area .insp-deck-ghost {
+  top: 0; height: 100%; width: 100%; border: 0; background: #e5e9dc;
+  transform: translate(-51%, 3px) rotate(-2deg); border-radius: 16px;
+}
+#inspiration-area .insp-deck-ghost.is-far { display:none; }
+#inspiration-area #insp-deck .insp-deck-card {
+  padding: 8px; box-sizing: border-box; border: 0; border-radius: 16px; background: #fffefa;
+  min-height: min(520px, var(--insp-space, 45svh)); box-shadow: 0 1px 2px #5845210a,0 5px 18px #453d2310;
+  touch-action: pan-y pinch-zoom;
+}
+#inspiration-area #insp-deck .insp-deck-card:focus-visible { outline: 2px solid #315f7a; outline-offset: 2px; }
+#inspiration-area #insp-deck .insp-deck-figure {
+  position: relative; flex: 1 0 102px; aspect-ratio: auto; overflow: hidden;
+  border-radius: 10px 10px 4px 4px; background: #f6f4ec;
+}
+#inspiration-area .insp-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+#inspiration-area .insp-photo.is-ready { opacity: 1; }
+.insp-photo-credit {
+  position: absolute; inset: auto 0 0 auto; padding: 16px 9px 7px 25px; font: 500 11px/1.35 var(--ui-sans);
+  color: white; text-shadow: 0 1px 3px #000; pointer-events:none;
+  background: radial-gradient(ellipse at right bottom, #0008, transparent 74%);
+}
+.insp-photo:not(.is-ready) + .insp-photo-credit { visibility:hidden; }
+#inspiration-area #insp-deck .insp-deck-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: 7px 9px;
+  grid-template-areas: "name where" "description kind"; align-items:center;
+  padding: 15px 13px 11px;
+}
+#inspiration-area #insp-deck .insp-name {
+  grid-area: name; margin: 0; font: 650 clamp(1.45rem,7vw,1.75rem)/1.32 var(--ui-serif);
+  color: #183f35; overflow-wrap: anywhere; letter-spacing:.015em;
+}
+#inspiration-area #insp-deck .insp-where {
+  display: flex; gap: 4px; align-items: center; grid-area: where; justify-self: end;
+  margin: 0; font: 500 .8rem/1.5 var(--ui-sans); color: #315f7a; max-width: 10em; overflow-wrap:anywhere; letter-spacing: 0;
+}
+#insp-deck .insp-where svg, #insp-deck .insp-kind svg { width: 14px; height: 14px; flex-shrink: 0; }
+#inspiration-area #insp-deck .insp-blurb {
+  grid-area: description; font: 500 .92rem/1.55 var(--ui-sans); color: #3e5148;
+  margin: 0; padding: 0; border: 0; overflow-wrap:anywhere; -webkit-line-clamp: 3;
+}
+#inspiration-area .insp-kind { display: inline-flex; align-items: center; gap: 4px; margin: 0; color: #705c3c; font-size: .81rem; }
+#inspiration-area .insp-kind::before, #inspiration-area button.insp-kind::after { content: none; }
+#inspiration-area #insp-deck .insp-kind { grid-area: kind; justify-self:end; letter-spacing:0; }
+#inspiration-area button.insp-kind { min-height: 44px; min-width:44px; }
+#inspiration-area .insp-card .insp-kind .ui-icon { width: 14px; height: 14px; }
+#insp-deck .insp-deck-src, #insp-deck .insp-checked {
+  grid-column: 1/-1; font: 500 .78rem/1.5 var(--ui-sans); color: #516861; margin:0; border:0;
+}
+#insp-deck .insp-deck-src { display: inline-flex; align-items:center; min-height:44px; justify-self:start; color:#315f7a; }
+#inspiration-area #insp-deck .insp-deck-card.has-long-name:has(img) .insp-deck-body { grid-template-areas: "where where" "name name" "description kind"; }
+#inspiration-area #insp-deck .has-long-name .insp-name { font-size: 1.32rem; }
+#inspiration-area #insp-deck .has-long-name .insp-where { justify-self: start; max-width: none; }
+
+/* 无图卡保留地名、摘句和城市邮戳。加载失败时同一张纸自然收起，不换成其他地点。 */
+.insp-postmark { pointer-events:none; display:flex; align-items:center; justify-content:end; color:#a26d43; }
+.insp-photo ~ .insp-postmark { display: none; }
+.insp-postmark > svg { width: 58px; margin: 14px -12px 0 0; opacity:.68; transform:rotate(12deg); }
+.insp-postmark > span {
+  display:grid; place-content:center; justify-items:center; width:56px; height:56px; gap:2px;
+  border:1px solid currentColor; border-radius: 50%; outline:1px dashed currentColor; outline-offset:-5px;
+  font: 500 10px/1.3 var(--ui-serif); transform:rotate(10deg);
+}
+.insp-postmark > span .ui-icon { width:22px; height:18px; }
+#inspiration-area #insp-deck .insp-deck-card:not(:has(img)) { min-height: min(335px, var(--insp-space,36svh)); }
+#inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-deck-figure {
+  position:absolute; inset:auto 18px 18px auto; overflow:visible; background:none;
+}
+#inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-deck-body {
+  flex: 1 0 auto; grid-template-columns: auto minmax(0,1fr);
+  grid-template-areas: "where where" "name name" "description description" "kind source";
+  grid-template-rows:auto auto 1fr minmax(52px,auto); align-items:start; gap: 8px; padding:12px;
+}
+#inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-where {
+  max-width: none; justify-self:start; padding-right:44px; margin-bottom: 9px;
+}
+#inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-kind { justify-self:start; align-self:end; min-height:52px; }
+#inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-blurb { -webkit-line-clamp: 4; }
+#inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-deck-src { grid-area:source; margin-right:100px; min-height:52px; align-self:end; }
+#inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-checked { padding-right: 98px; }
+#inspiration-area .insp-figure:not(:has(img)) { aspect-ratio:auto; padding:11px 12px 0; background:transparent; }
+#inspiration-area .insp-figure .insp-postmark { transform:scale(.86); transform-origin: right center; }
+#inspiration-area .insp-grid .insp-card { background:#fffefa; }
+#inspiration-area .insp-grid .insp-name { font-family: var(--ui-serif); color:#193f35; overflow-wrap:anywhere; }
+#inspiration-area .insp-grid .insp-where { color:#315f7a; font-size:.8rem; }
+#inspiration-area .insp-grid .insp-actions :is(button,a) { display:inline-flex; align-items:center; min-height:44px; min-width:44px; }
+
+/* 进度、简短回执和判断按钮共享一条基线。 */
+#inspiration-area #insp-deck .insp-deck-count {
+  align-items:center; margin: 6px auto 0; padding:0; gap: 10px; min-height:44px;
+  font: 500 .815rem/1.4 var(--ui-sans); color: #52675f; letter-spacing:0;
+}
+#insp-deck .insp-deck-count button { min-height:44px; color: #245747; font-size:inherit; letter-spacing:0; }
+#insp-deck .insp-deck-count .insp-deck-city { flex:0 1 auto; padding:0; }
+#insp-deck .insp-receipt {
+  display:inline-flex; min-width:0; align-items:center; justify-content:flex-end; gap:6px; flex:1 1 0;
+  color: #52675f; font: 500 .815rem/1.45 var(--ui-sans);
+}
+#insp-deck .insp-receipt > span { text-overflow: ellipsis; white-space: nowrap; overflow:hidden; }
+#insp-deck .insp-receipt button { min-height:44px; min-width:44px; color:#195946; text-align:end; background:none; border:0; padding:0; }
+#inspiration-area #insp-deck .insp-deck-acts { margin: 5px auto 0; padding: 0; gap:12px; }
+#inspiration-area #insp-deck .insp-deck-acts button {
+  flex: 1 1 0; padding: 0 7px; min-height:clamp(44px,6svh,49px);
+  font: 550 .94rem/1.5 var(--ui-sans); letter-spacing:0; gap:6px; border-radius:999px;
+}
+#inspiration-area #insp-deck .insp-deck-acts .insp-deck-yes { background:#205947; border:1px solid #205947; color:#fff; }
+#inspiration-area #insp-deck .insp-deck-acts .insp-deck-no { background:transparent; color:#33584c; border:1px solid #a0b4a6; }
+#inspiration-area #insp-deck.is-tight .insp-deck-body { padding: 7px 9px; gap: 4px; }
+#inspiration-area #insp-deck.is-tight .insp-blurb { -webkit-line-clamp: 2; }
+body[data-tool-side=left] #inspiration-area .insp-views { margin-left:55px; }
+body[data-tool-side=left] #inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-where { padding: 0 0 0 42px; }
+body[data-tool-side=left] #inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-name { padding-left:44px; }
+body:not([data-tool-side=left]) #inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-name { padding-right:44px; }
+@media(max-height:660px) {
+  html body[data-view="inspiration"] #inspiration-area .history-heading { margin-bottom:6px; }
+  #inspiration-area #insp-deck { padding-top:5px; }
+  #inspiration-area #insp-deck .insp-deck-count { margin-top: 3px; }
+  #inspiration-area #insp-deck .insp-deck-acts { margin-top: 3px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  #inspiration-area #insp-deck .insp-deck-acts button:active { transform:none; }
+  #inspiration-area :is(.insp-card,.insp-deck-acts button,.insp-photo) { transition:none; }
+}
+@media(prefers-reduced-motion: no-preference) { #inspiration-area .insp-photo { transition: opacity .15s ease-out; } }
+
+/* 待加入与已收藏分开操作，保留单个日历。 */
+dialog.insp-day-dialog { background:#fffdf8; border-radius:22px; }
+dialog.insp-day-dialog .insp-selection-row { display:flex; align-items:start; gap:12px; margin:0 0 6px; }
+dialog.insp-day-dialog #insp-day-lead { display:flex; flex:1; flex-wrap:wrap; min-width:0; gap:0 14px; margin:0; }
+dialog.insp-day-dialog #insp-day-lead[hidden] { display:none; }
+#insp-day-lead strong { flex-basis:100%; }
+dialog.insp-day-dialog #insp-day-lead button {
+  display:inline-flex; align-items:center; min-height:44px; max-width:100%; padding:0;
+  border:0; background:none; color:#315f7a; text-align:left; font:600 .875rem/1.45 var(--ui-sans); gap:5px;
+}
+#insp-day-lead button span { overflow-wrap:anywhere; }
+#insp-day-lead button svg { width:14px; height:14px; flex-shrink:0; }
+dialog.insp-day-dialog .insp-multi-toggle { min-width:44px; flex:none; margin-bottom:0; }
+dialog.insp-day-dialog #insp-day-new-split { color:#405d51; font:500 .85rem/1.55 var(--ui-sans); }
+dialog.insp-day-dialog #insp-day-new-split:not(:empty) { border-top:1px solid #d7dfd6; padding-top:12px; margin-top:12px; }
+dialog.insp-day-dialog [data-insp-new-day] { border-radius:999px; min-height:48px; font:600 .96rem/1.4 var(--ui-sans); }
+dialog.insp-day-dialog [data-insp-new-day]:enabled { color:white; background:#205947; }
+dialog.insp-day-dialog [data-insp-calendar-plan] {
+  display:block; text-align:left; padding:10px 4px; min-height:44px; background:transparent;
+  border:0; border-bottom:1px solid #d7dfd6; color:#245747; font:500 .875rem/1.55 var(--ui-sans);
+}
+#inspiration-area #wish-selection, #inspiration-area #wish-list .wish-acts button {
+  min-height:44px; min-width:44px; padding:4px; font: 550 .86rem/1.45 var(--ui-sans);
+  color: #315f7a; border:0; background:transparent;
+}
+#inspiration-area #wish-list .wish-acts { display:flex; align-items:center; gap:20px; }
+#inspiration-area #wish-list .wish-acts [data-wish-drop] { color:#835044; }
+#inspiration-area #wish-list .wish-acts [aria-pressed=true] { color:#205947; }
+
+/* 矮屏给照片与操作让出同一笔纵向空间；底部跟随统一的导航栏实测高度。 */
+html body[data-view=inspiration] .layout.layout { padding-top: max(env(safe-area-inset-top,0px), clamp(5px, calc(6vh - 26px), 29px)); }
+html body[data-view=inspiration] { background: #f9f8f1; }
+@media(min-width:380px) {
+  #inspiration-area { padding-inline:4px; box-sizing:border-box; }
+}
+dialog.insp-day-dialog .insp-day-cal { margin:0; }
+dialog.insp-day-dialog .insp-day-new button { width:100%; }
+dialog.insp-day-dialog #insp-day-note:empty { display:none; }
+dialog.insp-day-dialog .insp-dialog-body { padding-top:6px; max-height:none; overscroll-behavior:contain; }
+dialog.insp-day-dialog [data-insp-analyze] { min-height:44px; }
+dialog.insp-day-dialog .insp-day-analyze { justify-content:center; text-align:center; margin:3px auto 0; }
+dialog.insp-day-dialog .date-calendar-nav button { background:transparent; border-color:transparent; }
+dialog.insp-day-dialog .date-calendar-grid button { font-size:.875rem; }
+dialog.insp-day-dialog .date-calendar-nav h3 { font:600 1.1rem/1.4 var(--ui-serif); }
+@media(max-height:660px) {
+  dialog.insp-day-dialog { max-height:96svh; }
+  dialog.insp-day-dialog .insp-dialog-body { padding-top:0; padding-bottom:6px; }
+  dialog.insp-day-dialog .insp-selection-row { margin-bottom:0; }
+  dialog.insp-day-dialog #insp-day-new-split:not(:empty) { margin-top:6px; padding-top:6px; }
+}
+
+/* 输入只占浅蓝一栏。同行人、快捷词、粘贴和发送在下方单独一行。 */
+html body #insp-quick :is(.insp-chat-compose,.insp-read-field) {
+  padding:0; gap:5px; background:transparent; box-shadow:none; border:0; border-radius:0;
+}
+html body #insp-quick :is(.insp-chat-compose,.insp-read-field) textarea {
+  min-height:48px; background:#EDF3F5; color:#293735; border:1px solid #b1c5cc; border-radius:14px;
+  padding:11px 12px; line-height:24px; font-size:16px; box-sizing:border-box; margin:0;
+}
+html body #insp-quick :is(.insp-chat-compose,.insp-read-field) textarea:focus {
+  background:#EDF3F5; border-color:#4d768a; box-shadow:inset 0 0 0 1px #4d768a;
+}
+html body #insp-quick textarea::placeholder { color:#50666e; opacity:1; }
+html body #insp-quick .quick-tools { padding:0 1px; box-sizing:border-box; flex-wrap:wrap; }
+html body #insp-quick .quick-verb { color:#52655f; }
+html body #insp-quick .insp-chat-hello { min-width:0; }
+html body #insp-quick .insp-chat-egs { flex:1 1 131px; }
+html body #insp-quick :is(.insp-chat-egs button,.insp-chat-who-pick select,[data-insp-paste]) { min-height:44px; }
+html body #insp-quick .insp-chat-egs button { min-width:40px; }
+.insp-service:not([hidden]) {
+  display:flex; gap:2px 12px; align-items:center; flex-wrap:wrap; flex-shrink:0;
+  margin:0 0 5px; color:#80532e; font:500 .86rem/1.5 var(--ui-sans);
+}
+.insp-service > button { min-width:44px; min-height:44px; border:0; background:transparent; padding:0; font:600 .86rem/1.45 var(--ui-sans); color:#205947; }
+#insp-deck .insp-service { justify-content:center; }
+#insp-deck .insp-online-acts button { min-height:44px; }
+#insp-day-removed button {
+  min-height:44px; padding:0; display:inline-flex; align-items:center; gap:4px;
+  color:#315f7a; border:0; background:none; font:500 .84rem/1.4 var(--ui-sans); text-align:left;
+}
+#insp-day-removed .ui-icon { width:15px; height:15px; flex:none; }
+dialog.insp-day-dialog #insp-day-list { gap:4px; }
+dialog.insp-day-dialog #insp-day-list p { margin:9px 0 3px; color:#475b52; font:500 .86rem/1.5 var(--ui-sans); }
+dialog.insp-day-dialog #insp-day-list [data-insp-calendar-plan] { border-radius:0; padding:10px 0; }
+dialog.insp-day-dialog #insp-day-cal:has([data-insp-calendar-plan]) .insp-day-new { display:none; }
+dialog.insp-day-dialog #insp-day-note:not(:empty) { font-size:.86rem; line-height:1.5; color:#804521; }
+#insp-deck .insp-online-state:has(.insp-service) .insp-service > span { flex:1 1 100%; }
+#insp-deck .insp-online-state:has(.insp-service) .insp-online-copy { margin-top:5px; }
+@media(max-width:360px) {
+  #inspiration-area #insp-deck.is-tight .insp-deck-card:not(:has(img)) .insp-deck-body { padding:9px; gap:7px; }
+  #inspiration-area #insp-deck .insp-deck-card:not(:has(img)) .insp-blurb { -webkit-line-clamp: 2; }
+  #inspiration-area #insp-deck.is-tight .insp-deck-card.has-long-name .insp-blurb { -webkit-line-clamp:1; }
+  #inspiration-area #insp-deck.is-tight .insp-deck-card.has-long-name:not(:has(img)) .insp-deck-body { gap:4px; padding:6px 9px; }
+  #inspiration-area #insp-deck.is-tight .insp-deck-card.has-long-name .insp-where { margin-bottom:3px; }
+  #inspiration-area #insp-deck.is-tight .insp-deck-card.has-long-name .insp-name { font-size:1.18rem; }
+  #inspiration-area #insp-deck.is-tight .insp-deck-card.has-long-name .insp-deck-figure { flex-basis:78px; }
+}
+
+/* 主页的自由对话。桌面沿用可拖动的定位，手机先展开一张半屏纸。 */
+#insp-quick #insp-chat {
+  --chat-side:clamp(16px,5.4vw,26px);
+  background:#fffcf6;color:#2b302f;
+  padding:8px var(--chat-side) calc(8px + env(safe-area-inset-bottom,0px));
+  overscroll-behavior:contain;
+}
+#insp-quick #insp-chat .insp-chat-head {padding:0;gap:0;margin:0 -10px 8px 0}
+#insp-quick #insp-chat .insp-chat-head p {
+  font:600 19px/1.4 var(--ui-serif);letter-spacing:.02em;color:#2b302f;gap:8px;white-space:nowrap
+}
+#insp-quick #insp-chat .insp-chat-welcome {
+  flex:0 1 auto;min-height:0;overflow:auto;padding-inline:5px;margin:12px -5px 16px;
+}
+#insp-quick #insp-chat:is(.is-history,:has(.insp-chat-hello[hidden]),:has(.insp-chat-scroll .insp-chat-msg:not(.is-error))) .insp-chat-welcome {display:none}
+#insp-quick #insp-chat .insp-chat-welcome h3 {
+  margin:0 0 14px;display:flex;align-items:center;
+  font:600 clamp(21px,5.85vw,26px)/1.45 var(--ui-serif);letter-spacing:.01em;color:#2b302f;gap:8px
+}
+#insp-quick #insp-chat .insp-chat-egs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -5px}
+#insp-quick #insp-chat .insp-chat-egs button {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:4px 0;gap:11px;min-width:0;min-height:78px;
+  font:400 clamp(12px,3.45vw,15px)/1.45 var(--ui-sans);color:#2b302f;
+}
+#insp-quick #insp-chat .insp-chat-egs button .ui-icon {width:23px;height:23px;color:#255b48}
+#insp-quick #insp-chat .insp-chat-compose {flex:none}
+#insp-quick #insp-chat .quick-tools {margin-top:4px}
+#insp-quick #insp-chat .insp-chat-send {margin-inline-start:auto}
+#insp-quick #insp-chat.is-immersive .insp-chat-head {cursor:auto}
+#insp-quick #insp-chat.is-immersive .insp-chat-grip {display:none}
+#insp-quick #insp-chat.is-immersive :is(.insp-chat-scroll,.insp-chat-archive) {max-height:none}
+#insp-quick #insp-chat.is-immersive:not(.is-compact) .insp-chat-welcome {margin-top:min(13dvh,120px)}
+#insp-quick #insp-chat.is-compact .insp-chat-welcome {margin-block:0 4px}
+#insp-quick #insp-chat.is-compact .insp-chat-welcome h3 {font-size:19px;margin-bottom:5px}
+#insp-quick #insp-chat.is-compact .insp-chat-egs button {min-height:52px;gap:4px}
+#insp-quick #insp-chat.is-compact .insp-chat-compose textarea {max-height:64px}
+#insp-quick #insp-chat.is-short .insp-chat-welcome h3,
+#insp-quick #insp-chat.is-short .insp-chat-egs button .ui-icon {display:none}
+#insp-quick #insp-chat.is-short .insp-chat-egs button {min-height:44px}
+#insp-quick #insp-chat.is-short .insp-chat-head {margin-bottom:0}
+#insp-quick #insp-chat.is-short {padding-block:3px}
+@media(max-width:640px) {
+  #insp-quick #insp-chat:not([data-free=true],.is-immersive) {
+    inset:auto 0 var(--chat-bottom,0px) !important;transform-origin:50% 100%;
+    width:100%;max-width:none;max-height:min(72dvh,var(--chat-visible,100dvh) - 16px);
+    border:0;border-radius:26px 26px 0 0;box-shadow:0 0 0 100vmax #1a2b272b,0 -6px 30px #15292412;
+  }
+  #insp-quick #insp-chat.is-compact:not([data-free=true],.is-immersive) {max-height:calc(var(--chat-visible,100dvh) - 10px)}
+}
+
+.insp-day-dialog .insp-day-brief{display:flex;align-items:center;gap:9px;margin:4px 0;padding:6px 10px;min-height:44px;line-height:1.5;font-size:13px;color:#345866;background:#edf4f6;border-radius:12px}
+.insp-day-dialog .insp-day-brief input{flex:0 0 18px;width:18px;height:18px;margin:0;accent-color:#285a50}
+#insp-quick #insp-chat .insp-chat-compose textarea {
+  color:#243430;border-color:#76898f;padding-inline:14px;font-size:16px;
+}
+#insp-quick #insp-chat .insp-chat-compose textarea::placeholder {color:#50666e!important;opacity:1}
+#insp-quick #insp-chat .insp-chat-compose textarea:focus {border-color:#506b76;box-shadow:none}
+#insp-quick #insp-chat .insp-chat-scroll {position:relative;padding-inline:0}
+#insp-quick #insp-chat .insp-chat-msg {font-size:15px;line-height:1.75;overflow-wrap:anywhere;flex:none}
+#insp-quick #insp-chat .insp-chat-msg.is-me {background:#e6eff6;border-radius:16px 16px 4px 16px}
+#insp-quick #insp-chat .insp-chat-msg.is-ai:not(.is-error) {
+  background:none;border:0;color:#2b302f;padding:0
+}
+#insp-quick #insp-chat .insp-chat-msg.is-ai.is-pending {color:#5e6867}
+#insp-quick #insp-chat.is-immersive .insp-chat-scroll .insp-chat-msg:first-of-type {margin-top:16px}
+#insp-quick #insp-chat .insp-chat-msg button {
+  display:inline-flex;justify-content:center;align-items:center;min-height:44px;font-size:13px;
+  padding:0 11px;border-radius:14px;line-height:1.4;border:none;background:#e9f0eb;color:#255b48
+}
+#insp-quick #insp-chat .insp-chat-msg .insp-plan {
+  margin:6px 0 0;background:#255b48;color:white;padding-inline:14px 10px;border-radius:22px
+}
+#insp-quick #insp-chat .insp-plan-go {display:inline-flex;color:inherit}
+#insp-quick #insp-chat .insp-chat-msg button:active {background:#194737;color:white}
+#insp-quick #insp-chat .insp-chat-egs button:active {background:#e9f0eb}
+#insp-quick #insp-chat .insp-chat-msg.is-error {margin-top:6px}
+#insp-quick #insp-chat:not(.is-history) .insp-chat-compose:has(.insp-chat-hello[hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:9px;align-items:end
+}
+#insp-quick #insp-chat .quick-tools:has(.insp-chat-hello[hidden]) {margin:0 0 2px;padding:0}
+#insp-quick #insp-chat[data-free=true]:not(.is-immersive) {max-height:calc(var(--chat-visible,100dvh) - 16px)}
+
+/* 同一处碰面的两个选择，沿用挑日期的入口与 44px 点击范围。 */
+#insp-quick #insp-chat .insp-choices{display:grid;gap:6px;margin-top:10px;min-width:0;white-space:normal}
+#insp-quick #insp-chat .insp-chat-msg .insp-choice{
+  width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) 16px;text-align:left;
+  gap:10px;margin:0;padding:8px 12px 8px 8px;border-radius:17px;background:#eaf1ed;color:#1d463b;
+}
+#insp-quick #insp-chat .insp-chat-msg .insp-choice+.insp-choice{background:#f3efe6;color:#574c3c}
+#insp-quick #insp-chat .insp-chat-msg .insp-choice:active{box-shadow:inset 0 0 0 2px currentColor}
+.insp-choice-main{display:grid;min-width:0;gap:2px;font-size:12px;line-height:1.5}
+.insp-choice-main b{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.insp-choice-photo{position:relative;width:52px;height:52px;overflow:hidden;border-radius:12px;background:rgba(255,255,255,.7)}
+.insp-choice-photo .insp-photo{position:absolute;inset:0;display:block;object-fit:cover;height:100%;width:100%}
+.insp-choice-photo .insp-photo-credit,.insp-choice-photo .insp-postmark svg{display:none}
+.insp-choice-photo .insp-postmark{position:absolute;inset:0;justify-content:center;align-items:center;transform:none}
+.insp-choice-photo .insp-postmark span{font-size:11px;color:inherit;border:0;transform:none}
+.insp-choice-end{display:flex;align-items:center;justify-content:space-between;color:#576661;font-size:12px;padding-left:4px}
+#insp-quick #insp-chat .insp-chat-msg [data-ask-change]{background:none;color:#255b48;font-weight:600}
+
+#insp-chat .insp-choice-info{font-size:14px;line-height:1.65;color:#455450;white-space:pre-line}
+#insp-chat .insp-choice-info summary{font-size:13px;color:#355b60;cursor:pointer;line-height:40px}

@@ -1,0 +1,599 @@
+/* 旅途中 · 笺注风格（纸 / 墨 / 赭，手绘只做批注）——对齐原型 outputs/旅途中模式原型/index.html */
+/* z-300：高德 logo/版权自带 z-index 160，全屏层必须盖过它 */
+.jm{position:fixed;inset:0;z-index:300;background:var(--canvas,#faf8f3);color:var(--ink,#1f1d1a);
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden}
+.jm *{box-sizing:border-box}
+.jm-inner{display:flex;flex-direction:column;width:100%;max-width:460px;height:100%;margin:0 auto;padding:0 24px 8px}
+
+/* 顶栏：全局只有一个元素 —— 可切换的日期（原型一行式胶囊，无边框透明底） */
+.jm-top{flex:none;padding:16px 0 0;text-align:center;position:relative}
+/* 切回总览：左上角常驻（手机上没有 Esc，必须有看得见的出口） */
+.jm-back{position:absolute;left:0;top:16px;display:flex;align-items:center;gap:3px;background:none;border:0;
+  font-size:12px;letter-spacing:.1em;color:var(--ink3,#9a9385);min-height:36px;padding:4px 2px;cursor:pointer;font-family:inherit}
+.jm-back i{font-style:normal;font-size:16px;line-height:1;transform:translateY(-1px)}
+.jm-back:hover,.jm-back:focus-visible{color:var(--ink,#1f1d1a)}
+.jm-date{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;background:none;border:0;border-radius:999px;
+  cursor:pointer;color:inherit;min-height:36px;transition:background .18s;font-family:inherit}
+.jm-date:hover{background:var(--paper2,#f2eee6)}
+.jm-date .d{font-family:'Songti SC','Noto Serif SC',serif;font-size:14px;letter-spacing:.05em;color:var(--ink,#1f1d1a)}
+.jm-date .n{font-size:10px;letter-spacing:.18em;color:var(--ink3,#9a9385)}
+.jm-date .caret{width:7px;height:7px;border-right:1.3px solid var(--ink3,#9a9385);border-bottom:1.3px solid var(--ink3,#9a9385);
+  transform:rotate(45deg) translate(-1px,-2px);opacity:.85;transition:transform .2s}
+.jm-date.open .caret{transform:rotate(-135deg) translate(-1px,-2px)}
+/* 进度：与日期同一视觉带的发丝线，不额外占行 */
+.jm-railwrap{display:flex;align-items:center;gap:11px;margin:10px 0 0}
+.jm-rail{flex:1;height:2px;background:var(--line,#e3ddd0);position:relative}
+.jm-rail i{position:absolute;left:0;top:0;height:100%;background:var(--accent,#b4553a);transition:width .4s}
+.jm-railwrap b{font-size:9.5px;font-weight:400;letter-spacing:.14em;color:var(--ink3,#9a9385);font-variant-numeric:tabular-nums}
+
+/* 主区 */
+/* 主区：只允许纵向滚（jm-ghost 的装饰位移会撑出横向滚动条，横向一律裁掉） */
+.jm-main{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:14px 0 0}
+/* 卡面高度随视口收放：高屏保持 214px 原比例，矮屏（812 以下）压卡片，保证随记/花费行完整露出 */
+.jm-deck{position:relative;height:clamp(140px,29vh,214px);margin-bottom:18px}
+.jm-card{position:absolute;inset:0;z-index:2;border-radius:16px;overflow:hidden;background:var(--paper2,#f2eee6);
+  box-shadow:0 18px 34px -22px rgba(31,29,26,.45);will-change:transform;cursor:grab;touch-action:pan-y}
+.jm-card:active{cursor:grabbing}
+.jm-shot{position:relative;height:100%;background:var(--paper2,#f2eee6)}
+.jm-shot svg,.jm-shot img{display:block;width:100%;height:100%;object-fit:cover}
+.jm-art{position:absolute;inset:0}
+.jm-tape{position:absolute;top:-7px;left:26px;width:64px;height:17px;background:rgba(214,205,186,.62);border-radius:1px;
+  transform:rotate(-3.5deg);box-shadow:0 2px 5px -3px rgba(31,29,26,.4);z-index:3}
+.jm-ghost{position:absolute;inset:0;z-index:1;border-radius:16px;overflow:hidden;background:var(--paper2,#f2eee6);opacity:.42;
+  transform:translate(19px,16px) scale(.94);pointer-events:none;box-shadow:0 10px 20px -16px rgba(31,29,26,.4)}
+.jm-ghost .jm-art{position:absolute;inset:0}
+/* 打卡照片：右下角小方块计数 */
+.jm-photos{position:absolute;right:12px;bottom:12px;display:flex;gap:5px;z-index:3}
+.jm-photos i{width:22px;height:22px;border-radius:5px;border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.24);background-size:cover;background-position:center;display:block}
+
+.jm-name{font-family:'Songti SC','Noto Serif SC',serif;font-size:33px;font-weight:400;letter-spacing:.02em;margin:0;line-height:1.12}
+.jm-name span{display:inline-block}
+.jm-name .sq{display:block;width:100%;height:8px;margin-top:7px}
+.jm-meta{margin-top:9px;font-size:11.5px;letter-spacing:.06em;color:var(--ink3,#9a9385)}
+.jm-meta em{font-style:normal;color:var(--accent,#b4553a)}
+/* 时间：第二主角 —— 上下发丝线夹住，无框 */
+.jm-time{display:flex;align-items:flex-end;justify-content:space-between;gap:0;margin:14px 0 0;padding:12px 0;cursor:default;
+  border-top:1px solid var(--line,#e3ddd0);border-bottom:1px solid var(--line,#e3ddd0)}
+/* 一行读成一句话：14:00 到店 · 停留 1 小时 10 分 · 15:10 离开。
+   原来是「计划 / 预计」两栏还各带小字，得先想明白这两个词指什么才看得懂。 */
+.jm-time .col{flex:none;min-width:0}
+.jm-time .col.end{text-align:right}
+/* 中间那一格只说一件事：这一站停留多久。
+   早先这里还挂过「怎么去下一站」——两列时刻中间夹一句"步行 4 分钟"，
+   读起来像"到下一站的时间"，所以它挪到卡片最后一行单独成行了。 */
+.jm-time .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:0 10px 6px;min-width:0;font-size:10px;letter-spacing:.1em;color:var(--ink3,#9a9385);text-align:center}
+.jm-time .mid>span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jm-time .k{font-size:9.5px;letter-spacing:.16em;color:var(--ink3,#9a9385);margin-bottom:5px}
+.jm-time .v{font-size:25px;font-weight:300;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:var(--ink,#1f1d1a)}
+.jm-time .v small{font-size:12px;font-weight:400;letter-spacing:.08em;color:var(--ink3,#9a9385);margin-left:6px}
+/* 到店 / 离开本身就是入口：数字下面一条发丝虚线，读作"这个数能改"。
+   不画铅笔、不加箭头 —— 那两种都在说"这里有个按钮"，而它其实是一个可改的数字。 */
+.jm-time .jm-time-v{display:block;padding:0 0 2px;margin:0;border:0;border-bottom:1px dashed var(--line,#e3ddd0);
+  background:none;font-family:inherit;cursor:pointer;transition:color .18s,border-color .18s}
+.jm-time .jm-time-v:hover,.jm-time .jm-time-v:focus-visible{color:var(--accent,#b4553a);border-bottom-color:var(--accent,#b4553a);outline:none}
+.jm-time .col.end .jm-time-v{margin-left:auto}
+/* 按钮为什么不能点，就在这里说一句，而不是留两个灰按钮让人猜 */
+.jm-tip{margin:16px 0 0;font-size:11px;line-height:1.55;letter-spacing:.05em;color:var(--ink3,#9a9385)}
+.jm-ops+.jm-tip{margin-top:8px}
+.jm-ops{display:flex;gap:10px;margin-top:18px}
+.jm-btn{flex:1;height:46px;min-height:46px;border-radius:999px;border:1px solid var(--line,#e3ddd0);background:transparent;
+  font-size:13.5px;letter-spacing:.08em;color:var(--ink,#1f1d1a);cursor:pointer;font-family:inherit;transition:.18s}
+.jm-btn:active{transform:scale(.985)}
+.jm-btn.pri{background:var(--accent,#b4553a);border-color:var(--accent,#b4553a);color:#fff}
+.jm-btn.quiet{flex:none;min-width:86px;color:var(--ink3,#9a9385);background:none}
+/* 收尾那枚：和开头的「开始出行」一头一尾，所以不跟「不去了」同宽同色 ——
+   那不是跳过某一站，是给整趟收尾。描边赭色：让位给「逛完了」，但不隐身。 */
+.jm-btn.end{flex:1;border-color:var(--accent,#b4553a);color:var(--accent,#b4553a)}
+.jm-btn.end:hover{background:rgba(180,85,58,.06)}
+.jm-btn:disabled{opacity:.42;cursor:default}
+/* 随记 / 花费：主操作下面的一行小字按钮，笺注里次级动作不抢戏，只留发丝线和字距 */
+.jm-jot{display:flex;gap:8px;margin-top:10px}
+.jm-jot-btn{flex:1;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line,#e3ddd0);
+  background:none;font-size:11px;letter-spacing:.14em;color:var(--ink3,#9a9385);cursor:pointer;font-family:inherit;
+  transition:.18s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jm-jot-btn:hover:not(:disabled){border-color:var(--accent,#b4553a);color:var(--accent,#b4553a)}
+.jm-jot-btn:disabled{opacity:.42;cursor:default}
+.jm-jot-btn[aria-expanded="true"]{border-color:var(--accent,#b4553a);color:var(--accent,#b4553a)}
+
+/* 去下一站：卡片最后一行，发丝线之上、独占一行。
+   它说的不是这一站，是"这一站走完之后往哪儿去"，所以放在所有属于这一站的东西之后 ——
+   衣服、时刻、按钮、打卡留文与花费都说完，才轮到它。 */
+.jm-next{display:flex;align-items:baseline;gap:8px;width:100%;margin-top:12px;padding:11px 2px 0;
+  background:none;border:0;border-top:1px solid var(--line,#e3ddd0);font-family:inherit;text-align:left;
+  color:var(--ink3,#9a9385);cursor:pointer;min-height:40px;transition:color .18s}
+.jm-next .k{flex:none;font-size:9.5px;letter-spacing:.16em;color:var(--ink3,#9a9385)}
+.jm-next .n{flex:1;min-width:0;font-size:13px;letter-spacing:.02em;color:var(--ink,#1f1d1a);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jm-next .t{flex:none;font-size:10.5px;letter-spacing:.08em;color:var(--ink3,#9a9385);font-variant-numeric:tabular-nums}
+.jm-next .t i{font-style:normal;font-size:12px;line-height:1;color:var(--accent,#b4553a);margin-left:4px;opacity:.8}
+.jm-next:hover .t,.jm-next:focus-visible .t{color:var(--accent,#b4553a)}
+.jm-next:focus-visible{outline:none}
+.jm-next.is-last{margin-top:12px;padding:11px 2px 0;border-top:1px solid var(--line,#e3ddd0);
+  font-size:10px;letter-spacing:.1em;color:var(--ink3,#9a9385)}
+
+/* 弹层里的回到编辑 */
+.jm-exitrow{margin-top:10px;padding-top:4px}
+.jm-exitrow button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 4px;background:none;
+  border:0;border-top:1px solid var(--line,#e3ddd0);font-size:13px;letter-spacing:.1em;color:var(--ink,#1f1d1a);min-height:48px;cursor:pointer}
+.jm-exitrow span{color:var(--accent,#b4553a)}
+
+/* 末页小结 */
+.jm-end{display:flex;flex-direction:column;align-items:center;gap:18px;padding:38px 0 10px}
+.jm-end .big{font-family:'Songti SC','Noto Serif SC',serif;font-size:26px;letter-spacing:.06em}
+.jm-end .stat{display:flex;gap:26px;font-size:11px;letter-spacing:.12em;color:var(--ink3,#9a9385)}
+.jm-end .stat b{display:block;font-size:21px;font-weight:300;color:var(--ink,#1f1d1a);font-variant-numeric:tabular-nums;margin-bottom:3px}
+.jm-end .next{width:100%;margin-top:6px}
+.jm-end .next button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 4px;background:none;border:0;
+  border-top:1px solid var(--line,#e3ddd0);font-size:13px;letter-spacing:.1em;color:var(--ink,#1f1d1a);min-height:52px;cursor:pointer}
+.jm-end .next span{color:var(--accent,#b4553a)}
+/* 这一天一个站都没有：整页只留一句话，钟收起来（没有弧可画），文字居中 */
+.jm.jm-empty .jm-clock{display:none}
+.jm.jm-empty .jm-main{display:flex;align-items:center;justify-content:center}
+.jm.jm-empty .jm-end{padding:0}
+
+/* 底部行程时钟：内容翻页它不动，只有指针在走 */
+.jm-clock{flex:none;position:relative;margin:10px 0 10px}
+.jm-clock > [data-jm-dial]{display:block;width:100%;height:104px;overflow:visible;touch-action:none;cursor:grab}
+.jm-clock > [data-jm-dial]:active{cursor:grabbing}
+.jm-clock [data-jm-node]{transition:r .15s ease}
+.jm-clock .side{position:absolute;bottom:0;max-width:88px;font-size:10.5px;letter-spacing:.05em;color:var(--ink3,#9a9385);
+  background:none;border:0;min-height:36px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0}
+.jm-clock .side:hover{color:var(--ink,#1f1d1a)}
+.jm-clock .side.l{left:0;text-align:left}
+.jm-clock .side.r{right:0;text-align:right}
+.jm-clock .nowtime{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);
+  font-size:11px;letter-spacing:.14em;color:var(--ink3,#9a9385);font-variant-numeric:tabular-nums;
+  display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+/* 现在超出行程（夜里打开、或还没出发）：盘只能读到端点，后面跟一句真实的"现在"。
+   小一号、更淡，是批注不是读数。 */
+.jm-clock .nowtime i[data-jm-clk-gap]{font-style:normal;font-size:8.5px;letter-spacing:.08em;
+  color:var(--ink3,#9a9385);opacity:.55}
+.jm-clock .nowtime i[data-jm-clk-gap][hidden]{display:none}
+/* 拨过之后盘停在那一刻不回来了，右上角这块空隙里留一枚「回到现在」——
+   手写批注的位置，10px 小字，不抢弧。没拨过时整块不出现。 */
+.jm-clock .jm-reset{position:absolute;right:0;top:0;z-index:2;font:inherit;
+  font-size:10px;letter-spacing:.12em;line-height:1;padding:5px 9px;border-radius:999px;
+  color:var(--accent,#b4553a);background:#B4553A12;border:1px solid #B4553A3d;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease}
+.jm-clock .jm-reset:hover{background:#B4553A22;border-color:#B4553A66}
+.jm-clock .jm-reset:active{background:#B4553A30}
+.jm-clock .jm-reset[hidden]{display:none}
+
+/* 擦洗态（拨盘拖动中）：其余区块冻结退后，卡片临时强调，松手完全恢复。
+   只有顶部卡面是用户快速预览的对象——让它站到台前，其余退成背景。 */
+.jm-top,.jm-info,.jm-clock .side,.jm-clock .nowtime,.jm-clock .jm-reset{transition:opacity .24s ease,filter .24s ease}
+.jm.jm-scrub .jm-top,.jm.jm-scrub .jm-info,.jm.jm-scrub .jm-clock .side,.jm.jm-scrub .jm-clock .jm-reset{opacity:.28;pointer-events:none;filter:grayscale(.35)}
+/* 强调挂在 .jm-card 上（父层 .jm-deck 留给入场动画用，两者 transform 互不打架）。
+   进入用 .24s 稳，退出用微回弹的 .34s，落地有一点呼吸感。 */
+.jm-card{transition:transform .34s cubic-bezier(.24,1.18,.42,1),box-shadow .34s ease}
+.jm.jm-scrub .jm-card{transform:scale(1.025);box-shadow:0 20px 46px rgba(31,29,26,.19);transition:transform .24s ease-out,box-shadow .24s ease}
+.jm.jm-scrub .jm-ghost{opacity:.16}
+.jm.jm-scrub .nowtime{color:var(--accent,#b4553a);font-weight:650;opacity:1}
+
+/* 滑杆切变体：新卡从拨动的方向侧滑入（--sw 由 JS 按方向写入） */
+@keyframes jmSwap{from{opacity:.92;transform:translateX(calc(var(--sw,0px) * .5))}to{opacity:1;transform:none}}
+.jm-deck.jm-swap,.jm-end.jm-swap{animation:jmSwap .16s cubic-bezier(.2,.75,.25,1)}
+@keyframes jmStationEnter{from{opacity:.94;transform:translateX(var(--jm-enter-x,0px))}to{opacity:1;transform:none}}
+.jm-info.jm-station-enter{animation:jmStationEnter .20s cubic-bezier(.2,.75,.25,1)}
+/* 指针：平时一律带过渡（按下滑向手指 / 松手吸附站点 / 点圆点滑过去）；
+   只有真正在拨（jm-scrub）时才关掉，跟手必须零延迟。 */
+.jm [data-jm-ptr]{transition:transform .3s cubic-bezier(.2,.9,.28,1)}
+.jm.jm-scrub [data-jm-ptr]{transition:none}
+.jm [data-jm-ptr] circle{transform-box:fill-box;transform-origin:center;transition:transform .22s ease}
+.jm.jm-scrub [data-jm-ptr] circle{transform:scale(1.18)}
+.jm.jm-scrub .jm-arc-bg{opacity:.55}
+.jm-arc-bg,.jm-arc-done{transition:opacity .24s ease}
+
+/* 切天弹层 */
+.jm-mask{position:absolute;inset:0;background:rgba(31,29,26,.32);opacity:0;pointer-events:none;transition:opacity .22s}
+.jm-mask.on{opacity:1;pointer-events:auto}
+.jm-sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper,#fff);border-radius:16px 16px 0 0;
+  padding:8px 24px 22px;transform:translateY(102%);
+  transition:transform .26s cubic-bezier(.16,1,.3,1),visibility 0s .26s;z-index:3;
+  box-shadow:0 -8px 30px rgba(31,29,26,.16);
+  /* 和调整弹层同一个坑：收起后仍盖住底部那条，必须放开点击。 */
+  pointer-events:none;visibility:hidden}
+.jm-sheet.on{transform:none;pointer-events:auto;visibility:visible;transition:transform .26s cubic-bezier(.16,1,.3,1),visibility 0s}
+.jm-grab{width:40px;height:4px;border-radius:2px;background:var(--line,#e3ddd0);margin:4px auto 12px}
+.jm-sheet h4{font-family:'Songti SC','Noto Serif SC',serif;font-size:19px;font-weight:400;margin:0 0 4px}
+.jm-sheet .sub{font-size:11px;letter-spacing:.1em;color:var(--ink3,#9a9385);margin-bottom:12px}
+.jm-days{display:grid;gap:2px;max-height:46vh;overflow:auto}
+.jm-days button{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:10px;width:100%;padding:12px 6px;
+  background:none;border:0;border-bottom:1px solid var(--line-soft,#ede8dd);text-align:left;min-height:52px;color:inherit;cursor:pointer}
+.jm-days button.on{background:var(--highlight-soft,#f6ebe4)}
+.jm-days .no{font-size:11px;letter-spacing:.12em;color:var(--ink3,#9a9385)}
+.jm-days .dd{font-size:14px}
+.jm-days .cc{font-size:11px;letter-spacing:.06em;color:var(--ink3,#9a9385)}
+.jm-days button.on .dd{color:var(--accent,#b4553a)}
+
+/* 调到店 / 调离开：和切天同一个手势（底部升起），但不铺整页列表，
+   只给四枚常用档位 + 一个自己的分钟数。 */
+.jm-adjust-mask{position:absolute;inset:0;background:rgba(31,29,26,.32);opacity:0;pointer-events:none;transition:opacity .22s;z-index:3}
+.jm-adjust-mask.on{opacity:1;pointer-events:auto}
+.jm-adjust{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--paper,#fff);
+  border-radius:16px 16px 0 0;padding:8px 24px 20px;transform:translateY(102%);
+  transition:transform .26s cubic-bezier(.16,1,.3,1),visibility 0s .26s;box-shadow:0 -8px 30px rgba(31,29,26,.16);
+  /* 收起时只是滑到屏幕外，仍盖着底部那一条：必须同时放开点击与可见性，
+     否则关掉弹层后点「回到编辑视图」会被一层看不见的面板接走。 */
+  pointer-events:none;visibility:hidden}
+.jm-adjust.on{transform:none;pointer-events:auto;visibility:visible;transition:transform .26s cubic-bezier(.16,1,.3,1),visibility 0s}
+.jm-adjust h4{font-family:'Songti SC','Noto Serif SC',serif;font-size:19px;font-weight:400;margin:0 0 5px;
+  font-variant-numeric:tabular-nums}
+.jm-adjust .sub{margin:0 0 14px;font-size:11px;line-height:1.6;letter-spacing:.05em;color:var(--ink3,#9a9385)}
+.jm-adjust-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jm-adjust-chips button{min-height:44px;border-radius:10px;border:1px solid var(--line,#e3ddd0);background:none;
+  font-family:inherit;font-size:12.5px;letter-spacing:.06em;color:var(--ink,#1f1d1a);cursor:pointer;transition:.18s}
+.jm-adjust-chips button:hover:not(:disabled){border-color:var(--accent,#b4553a);color:var(--accent,#b4553a)}
+.jm-adjust-custom{display:flex;align-items:center;gap:8px;margin-top:12px}
+.jm-adjust-custom input{width:70px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line,#e3ddd0);
+  background:none;font-family:inherit;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink,#1f1d1a)}
+.jm-adjust-custom input:focus{outline:none;border-color:var(--accent,#b4553a)}
+.jm-adjust-custom>span{font-size:11px;letter-spacing:.1em;color:var(--ink3,#9a9385)}
+.jm-adjust-custom button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--line,#e3ddd0);background:none;
+  font-family:inherit;font-size:12.5px;letter-spacing:.06em;color:var(--ink,#1f1d1a);cursor:pointer;transition:.18s}
+.jm-adjust-custom button:last-child{background:var(--accent,#b4553a);border-color:var(--accent,#b4553a);color:#fff}
+.jm-adjust-foot{display:flex;justify-content:center;margin-top:10px}
+.jm-adjust-foot button{min-height:34px;padding:0 18px;border:0;background:none;font-family:inherit;
+  font-size:11px;letter-spacing:.16em;color:var(--ink3,#9a9385);cursor:pointer}
+.jm-adjust button:disabled{opacity:.42;cursor:default}
+/* 宽屏（B 面主列 460）：弹层仍贴底，但内容对齐到主列那一竖条，
+   否则四枚档位会在 1180 宽的窗口里拉成四条横杠。 */
+@media(min-width:560px){
+ .jm-adjust{padding-left:calc(50% - 206px);padding-right:calc(50% - 206px)}
+}
+
+/* 地点与地点之间那一段路：和「切天」「调时间」同一套手势（底部升起、纸面、发丝线）。
+   它是全屏层里唯一一处讲"怎么过去"的地方，所以不铺表格、不用色块，
+   只有一条手绘虚线和两端的点 —— 跟旅途里其它批注同一支笔。 */
+.jm-leg-mask{position:absolute;inset:0;background:rgba(31,29,26,.32);opacity:0;pointer-events:none;transition:opacity .22s;z-index:3}
+.jm-leg-mask.on{opacity:1;pointer-events:auto}
+.jm-leg{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--paper,#fff);
+  border-radius:16px 16px 0 0;padding:8px 24px 20px;max-height:92vh;overflow:auto;
+  -webkit-overflow-scrolling:touch;transform:translateY(102%);
+  transition:transform .26s cubic-bezier(.16,1,.3,1),visibility 0s .26s;box-shadow:0 -8px 30px rgba(31,29,26,.16);
+  /* 与 .jm-adjust 同一个坑：滑出屏幕仍盖着底部那条，必须放开点击与可见性。 */
+  pointer-events:none;visibility:hidden}
+.jm-leg.on{transform:none;pointer-events:auto;visibility:visible;transition:transform .26s cubic-bezier(.16,1,.3,1),visibility 0s}
+.jm-leg h4{font-family:'Songti SC','Noto Serif SC',serif;font-size:19px;font-weight:400;margin:0 0 5px}
+.jm-leg .sub{margin:0 0 12px;font-size:11px;letter-spacing:.05em;color:var(--ink3,#9a9385);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 四种走法：一排等宽的字。选中那条用淡赭底 —— 它比「调时间」的四枚档位轻一档，
+   因为这里是"看哪一种"，不是"就这么改"。 */
+.jm-leg-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-bottom:8px;
+  border-bottom:1px solid var(--line,#e3ddd0)}
+.jm-leg-modes button{min-height:44px;padding:0 2px;border:0;border-radius:8px;background:none;font-family:inherit;
+  font-size:12px;letter-spacing:.04em;color:var(--ink3,#9a9385);cursor:pointer;transition:.18s;white-space:nowrap}
+.jm-leg-modes button:hover{color:var(--ink,#1f1d1a)}
+.jm-leg-modes button.on{background:#B4553A14;color:var(--accent,#b4553a)}
+.jm-leg-body{min-height:64px;padding-top:2px;transition:opacity .18s}
+.jm-leg-body.is-loading{opacity:.35}
+/* 这张图是弹层的主角，不是配图：高度跟着视口走，手机上大约 1.3:1 的方图，
+   才能看清哪条路拐弯；固定 150px 时长宽比到 3:1，压成了一条。
+   flex 只为让兜底的手绘虚线在大图里仍然居中（它是 static 元素，不再靠 margin 撑）。 */
+.jm-leg-canvas{position:relative;height:clamp(190px,32vh,340px);margin:0 0 10px;border-radius:10px;overflow:hidden;
+  display:flex;align-items:center;background:var(--paper2,#f2eee6);border:1px solid var(--line,#e3ddd0)}
+.jm-leg-canvas.is-schematic { height: 90px; padding-bottom: 22px; }
+.jm-leg-canvas.is-schematic .jm-leg-sketch { height: 54px; }
+.jm-leg-canvas.is-schematic .jm-leg-tag { font-size: 11px; letter-spacing: 0; }
+.jm-leg-live{position:absolute;inset:0}
+.jm-leg-live[hidden]{display:none}
+/* 起终点两个点：跟手绘虚线两端同一套读法 —— 走过的是实心墨，还没到的是空心赭。
+   做成 DOM 标记（不是地图自带的图标），配色才跟整页是一支笔。 */
+.jm-leg-pin{display:block;width:13px;height:13px;border-radius:50%;box-sizing:border-box}
+.jm-leg-pin.a{width:9px;height:9px;background:#1F1D1A}
+.jm-leg-pin.b{width:13px;height:13px;background:#FAF8F4;border:1.8px solid #B4553A;
+  box-shadow:0 0 0 3px rgba(180,85,58,.14)}
+/* 地图拉不下来时退回这条手绘虚线：两端各一点，只说明"从哪儿到哪儿"。
+   高度跟着画框走一档 —— 固定 62px 放进 270px 的框里，上下各空 100px，像图没画完。 */
+.jm-leg-sketch{display:block;width:100%;height:clamp(62px,32%,115px);flex:none;margin:0}
+.jm-leg-sketch[hidden]{display:none}
+/* 为什么这张图只是示意：一句话压在图的下沿，赭色小字，不解释就成了"地图坏了"。 */
+.jm-leg-tag{position:absolute;left:10px;right:10px;bottom:8px;font-size:9.5px;letter-spacing:.06em;
+  color:var(--accent,#b4553a);opacity:.9}
+.jm-leg-tag[hidden]{display:none}
+/* 地图自己的 logo 与版权是合规要求，必须留着；这里只把它们收小一档，
+   免得在 150px 高的图里比路线还显眼。 */
+.jm-leg-canvas .amap-logo,.jm-leg-canvas .amap-copyright{transform:scale(.72);transform-origin:left bottom;
+  opacity:.8}
+/* 图里再压一层极淡的纸色，把地图的冷白往这张卡的暖白上拉一点。
+   pointer-events 关掉，别挡住地图的拖动。 */
+.jm-leg-canvas::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(rgba(250,248,243,.12),rgba(250,248,243,.04));
+  box-shadow:inset 0 0 0 1px rgba(31,29,26,.05)}
+.jm-leg-nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:-2px 0 10px}
+.jm-leg-nums b{font-size:24px;font-weight:300;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.jm-leg-nums span{font-size:11px;letter-spacing:.08em;color:var(--ink3,#9a9385)}
+.jm-leg-nums em{font-style:normal;flex-basis:100%;font-size:10px;letter-spacing:.08em;color:var(--accent,#b4553a)}
+.jm-leg-steps{margin:0;padding:0;list-style:none;counter-reset:s;max-height:22vh;overflow:auto}
+.jm-leg-steps li{position:relative;padding:0 0 7px 20px;font-size:12px;line-height:1.6;letter-spacing:.02em;color:#3d3934}
+.jm-leg-steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;
+  font-size:9.5px;letter-spacing:.04em;color:var(--accent,#b4553a);opacity:.75;font-variant-numeric:tabular-nums}
+.jm-leg-wait{margin:12px 0;font-size:11.5px;line-height:1.7;letter-spacing:.04em;color:var(--ink3,#9a9385)}
+/* 为什么这一段不是预设的那一种走法：一句话，赭色，放在数字下面 —— 不解释就成了"没生效"。 */
+.jm-leg-why{margin:-4px 0 10px;font-size:10px;line-height:1.6;letter-spacing:.06em;color:var(--accent,#b4553a);opacity:.9}
+.jm-leg-note{margin:10px 0 0;font-size:9.5px;letter-spacing:.1em;color:var(--ink3,#9a9385);opacity:.8}
+/* 底部两件事：左边收起来，右边把这一段交出去。后者是赭色的，因为它是这一屏
+   唯一"现在就能用"的动作 —— 上面那排走法只是换着看，只有这一枚会真的开始导航。 */
+.jm-leg-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.jm-leg-foot button{min-height:44px;padding:0 4px;border:0;background:none;font-family:inherit;
+  font-size:11px;letter-spacing:.16em;color:var(--ink3,#9a9385);cursor:pointer}
+.jm-leg-nav{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 2px;
+  font-size:11.5px;letter-spacing:.12em;color:var(--accent,#b4553a);text-decoration:none}
+.jm-leg-nav[hidden]{display:none}
+.jm-leg-nav i{font-style:normal;font-size:13px;line-height:1;opacity:.8}
+.jm-leg-nav:active{opacity:.7}
+@media(min-width:560px){
+ .jm-leg{padding-left:calc(50% - 206px);padding-right:calc(50% - 206px)}
+}
+
+.jm-toast{position:absolute;left:50%;bottom:120px;transform:translate(-50%,8px);padding:9px 16px;border-radius:999px;
+  background:rgba(31,29,26,.86);color:#fff;font-size:12px;letter-spacing:.08em;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:4}
+.jm-toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:420px){
+ .jm-name{font-size:29px}
+ /* 拍照 / 随记 / 花费三个记录入口并排：字距与内边距各收一档，免得「花费 · ¥128.50」被省略号吃掉 */
+ .jm-jot{gap:6px}
+ .jm-jot-btn{padding:0 6px;font-size:10.5px;letter-spacing:.06em}
+ .jm-btn.quiet{min-width:74px}
+}
+@media(prefers-reduced-motion:reduce){
+ .jm *,.jm-card,.jm-sheet,.jm-adjust,.jm-leg,.jm-toast{transition:none!important;animation:none!important}
+}
+/* 矮屏（≤760 高）：再压一档——卡面、时钟、行距同步收缩，保证随记/花费行不与时钟打架 */
+@media(max-height:760px){
+ .jm-top{padding-top:10px}
+ .jm-deck{height:clamp(128px,24vh,214px)}
+ .jm-name{font-size:29px}
+ .jm-meta{margin-top:7px}
+ .jm-time{margin-top:10px;padding:10px 0}
+ .jm-time .v{font-size:22px}
+ .jm-btn{height:42px;min-height:42px}
+ .jm-jot-btn{min-height:30px}
+ .jm-clock{margin:6px 0 8px}
+ .jm-clock > [data-jm-dial]{height:92px}
+}
+
+/* ── 换一处：现场从备选里挑，不重搜 ─────────────────────────────────
+   和「调整时间」同一套形态（贴底、滑入、收起要放开点击），
+   因为它们在同一个场景里出现，长得不一样会更难认。 */
+.jm-swap-mask{position:absolute;inset:0;background:rgba(31,29,26,.32);opacity:0;pointer-events:none;transition:opacity .22s;z-index:3}
+.jm-swap-mask.on{opacity:1;pointer-events:auto}
+.jm-swap[data-jm-swap-panel]{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--paper,#fff);
+  border-radius:16px 16px 0 0;padding:8px 24px 20px;transform:translateY(102%);
+  transition:transform .26s cubic-bezier(.16,1,.3,1),visibility 0s .26s;box-shadow:0 -8px 30px rgba(31,29,26,.16);
+  pointer-events:none;visibility:hidden;max-height:82%;display:flex;flex-direction:column}
+.jm-swap[data-jm-swap-panel].on{transform:none;pointer-events:auto;visibility:visible;transition:transform .26s cubic-bezier(.16,1,.3,1),visibility 0s}
+.jm-swap[data-jm-swap-panel] h4{font-family:'Songti SC','Noto Serif SC',serif;font-size:19px;font-weight:400;margin:0 0 5px;font-variant-numeric:tabular-nums}
+.jm-swap[data-jm-swap-panel] .sub{margin:0 0 12px;font-size:11px;line-height:1.6;letter-spacing:.05em;color:var(--ink3,#9a9385)}
+.jm-swap-list{flex:1;min-height:0;overflow:auto;display:grid;gap:8px;overscroll-behavior:contain}
+.jm-swap-empty{margin:6px 0 12px;font-size:12px;line-height:1.7;color:var(--ink3,#9a9385)}
+.jm-swap-row{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:12px 13px;
+  border:1px solid var(--line,#e3ddd0);border-radius:12px}
+.jm-swap-row.is-warn{border-color:rgba(164,55,36,.32);background:rgba(164,55,36,.04)}
+.jm-swap-row>div{min-width:0}
+.jm-swap-row strong{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.jm-swap-row small{display:block;margin-top:3px;font-size:11px;line-height:1.5;color:var(--ink3,#9a9385)}
+.jm-swap-row ul{margin:6px 0 0;padding-left:15px;font-size:11px;line-height:1.6;color:#8a492b}
+.jm-swap-row>button{flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line,#e3ddd0);
+  background:none;font-family:inherit;font-size:12px;letter-spacing:.04em;color:var(--ink,#1f1d1a);cursor:pointer}
+.jm-swap-row>button:hover{border-color:var(--accent,#b4553a);color:var(--accent,#b4553a)}
+.jm-swap-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.jm-swap-foot button{min-height:36px;padding:0 16px;border:0;background:none;font-family:inherit;
+  font-size:11.5px;letter-spacing:.12em;color:var(--ink3,#9a9385);cursor:pointer}
+.jm-swap-foot button[data-jm-swap-search]{border:1px solid var(--line,#e3ddd0);border-radius:999px;color:var(--ink,#1f1d1a)}
+.jm-missed{margin:10px 0 0;font-size:11px;line-height:1.6;letter-spacing:.04em;color:#a8a294}
+@media(min-width:760px){
+ .jm-swap[data-jm-swap-panel]{padding-left:calc(50% - 206px);padding-right:calc(50% - 206px)}
+}
+
+/* 时刻还没算出来的那一站：「待定」写得像一句话，不像一个时刻。
+   还是能点 —— 点了就能手动定一个，那往往是最快的出路。 */
+.jm-time .v.is-tbd{color:#a8a294;font-size:15px;letter-spacing:.02em}
+
+/* 名字下面那枚「换成备选」：它紧跟着「风景 · 还没出发」这一行，
+   所以要像这行的延伸（同样的小字、同样的浅色），不能做成一个抢眼的按钮 ——
+   站在门口的时候已经够慌了，这里只需要一个能选的名单。 */
+.jm-meta .jm-swap-pick{width:auto;max-width:max-content;margin-left:10px;padding:2px 13px 2px 2px;border:0;border-bottom:1px dashed rgba(180,85,58,.34);border-radius:0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='4'><path d='M0 0l3.5 4 3.5-4z' fill='%23b4553a'/></svg>") no-repeat right 3px center;background-color:transparent;color:var(--accent,#b4553a);font:inherit;font-size:11.5px;letter-spacing:.04em;cursor:pointer;-webkit-appearance:none;appearance:none}
+.jm-meta .jm-swap-pick:hover{border-bottom-style:solid}
+
+/* 旅途改版：清透纸面、真实内容与右侧露出的时间轮。 */
+.jm{--canvas:#fbfcfa;--paper:#fff;--paper2:#f0f4f0;--ink:#173b32;--ink3:#6d837a;--line:#dce6df;--line-soft:#eaf0eb;--accent:#315d4e;--highlight-soft:#edf4ee;background:var(--canvas);color:var(--ink)}
+.jm-inner{padding:0 22px max(8px,env(safe-area-inset-bottom));}
+.jm-top{padding-top:12px}
+.jm-back{top:12px;color:var(--ink);font-size:13px;letter-spacing:0}
+.jm-back i{font-size:24px}
+.jm-date .d{font-family:inherit;font-weight:600;font-size:16px;letter-spacing:0}
+.jm-date .n{font-size:11px;letter-spacing:0;color:var(--ink3)}
+.jm-railwrap{margin-top:7px;gap:9px}
+.jm-rail{height:1px;background:#e6ede7}
+.jm-railwrap b{font-size:10px;letter-spacing:0}
+.jm-main{padding:15px 0 5px;scrollbar-width:thin;scrollbar-color:#c8d8cd transparent}
+.jm-deck{height:clamp(135px,22vh,185px);margin:0 7px 17px 2px}
+.jm-card{border:6px solid #fff;border-radius:3px;background:#f0f4f0;box-shadow:0 5px 14px rgba(36,63,51,.13);touch-action:pan-y}
+.jm-ghost{inset:3px -3px -4px 3px;border-radius:3px;transform:rotate(1.2deg);opacity:.5;background:#e8efe8;box-shadow:none}
+.jm-tape{display:none}
+.jm-name{font-family:inherit;font-size:27px;font-weight:650;letter-spacing:.01em;line-height:1.2}
+.jm-name .sq{display:none}
+.jm-meta{margin-top:7px;font-size:12px;letter-spacing:0;line-height:1.5}
+.jm-meta .jm-swap-pick{font-size:12px;color:var(--accent);border-bottom-color:#a4beb0}
+.jm-time{margin:13px 0 0;padding:10px 0;border-color:#e4ece6}
+.jm-time .k{font-size:11px;letter-spacing:0;margin-bottom:3px}
+.jm-time .v{font-size:22px;font-weight:500;letter-spacing:0}
+.jm-time .mid{font-size:11px;letter-spacing:0;padding-bottom:5px}
+.jm-time .jm-time-v{border-bottom-color:#a9beb1}
+.jm-ops{gap:7px;margin-top:13px}
+.jm-btn{height:42px;min-height:42px;font-size:13px;letter-spacing:0;border-color:#d6e3da}
+.jm-btn.pri{background:#315d4e;border-color:#315d4e}
+.jm-btn.quiet{min-width:73px;color:var(--ui-active);background:#f5f8f4}
+.jm-btn.end{border-color:#315d4e;color:var(--ui-active)}
+.jm-jot{gap:8px;margin-top:10px}
+.jm-jot-btn{min-height:40px;padding:0 12px;border-radius:8px;background:#f1f6f1;color:var(--ui-active);border-color:transparent;font-size:12px;letter-spacing:0}
+.jm-next{margin-top:8px;padding-top:8px;min-height:40px;border-color:#e7eee8}
+.jm-next .k,.jm-next .t{font-size:11px;letter-spacing:0}
+.jm-next .n{font-size:13px}
+.jm-next.is-last{margin-top:8px;padding-top:8px;border-color:#e7eee8;font-size:11px;letter-spacing:0}
+.jm-tip,.jm-missed{font-size:12px;letter-spacing:0;line-height:1.55}
+.jm-clock{height:220px;flex:none;margin:2px -22px 0 0;overflow:hidden}
+.jm-clock > [data-jm-dial]{position:absolute;right:0;top:0;display:block;width:min(100%,364px);height:220px;overflow:visible;touch-action:none;cursor:grab}
+.jm-clock > [data-jm-dial]:focus-visible{outline:2px solid #315d4e;outline-offset:-3px}
+.jm-clock .nowtime{left:2px;top:36px;bottom:auto;transform:none;display:flex;flex-direction:column;gap:2px;font-size:33px;font-weight:600;letter-spacing:-.025em;line-height:1.1;color:#173b32}
+.jm-clock .nowtime i[data-jm-clk-gap]{font-size:10px;letter-spacing:0;opacity:1}
+.jm-clock .jm-reset{left:2px;right:auto;top:91px;min-height:36px;padding:0 14px;border:1px solid #d7e5dc;border-radius:999px;background:#f1f6f1;color:var(--ui-active);font-size:12px;letter-spacing:0}
+.jm-clock .side{z-index:1;bottom:14px;max-width:96px;min-height:40px;padding:0 12px;border:1px solid #d7e5dc;border-radius:999px;background:#fbfcfa;color:var(--ui-active);font-size:12px;letter-spacing:0}
+.jm-clock .side:empty{visibility:hidden}
+.jm-clock .side.l{left:2px}.jm-clock .side.r{left:105px;right:auto}
+.jm-clock [data-jm-node]{transition:none}
+.jm [data-jm-ptr]{transition:transform .2s ease}
+.jm.jm-motion [data-jm-ptr]{transition:none}
+.jm.jm-scrub .jm-card{transform:none;box-shadow:0 5px 14px rgba(36,63,51,.13)}
+.jm.jm-scrub .jm-top,.jm.jm-scrub .jm-info{opacity:.88;filter:none}
+.jm.jm-scrub .nowtime{color:var(--ui-active)}
+.jm-sheet,.jm-adjust,.jm-leg,.jm-swap[data-jm-swap-panel]{background:#fff;border-radius:20px 20px 0 0}
+.jm-sheet h4,.jm-adjust h4,.jm-leg h4,.jm-swap[data-jm-swap-panel] h4,.jm-end .big{font-family:inherit;font-weight:600}
+.jm-leg-modes button.on{background:#edf4ee;color:var(--ui-active)}
+.jm-adjust-custom button:last-child{background:#315d4e;border-color:#315d4e}
+.jm button:focus-visible,.jm select:focus-visible{outline:2px solid #315d4e;outline-offset:2px}
+@media(max-width:360px){
+ .jm-inner{padding-left:16px;padding-right:16px}.jm-clock{margin-right:-16px}
+ .jm-clock .side{max-width:80px}.jm-clock .side.r{left:88px}
+ .jm-btn.quiet{min-width:65px}.jm-name{font-size:25px}
+}
+@media(max-height:760px){
+ .jm-deck{height:clamp(110px,19vh,150px)}
+ .jm-clock,.jm-clock > [data-jm-dial]{height:180px}
+ .jm-clock .nowtime{top:25px;font-size:29px}.jm-clock .jm-reset{top:75px}
+ .jm-clock .side{bottom:4px}
+}
+/* 焦点移动到轮盘时，全屏容器不得被浏览器当作隐藏滚动区推离视口。 */
+.jm{overflow:clip}
+
+/* A station reads from the photo and name down to the next leg. The dial has
+   its own space; long notes, translated names and film details scroll above it. */
+.jm{--canvas:#fbfcf8;--ink:#213f35;--ink3:#526b5e;--line:#d5dfd5;--line-soft:#e2e8df}
+.jm-inner{position:relative;max-width:520px;padding-inline:clamp(16px,5.5vw,30px);padding-bottom:0}
+.jm-top{padding-top:max(10px,env(safe-area-inset-top));}
+.jm-main{padding:clamp(12px,2.6vh,24px) 1px 10px;overflow-y:auto;scrollbar-gutter:auto}
+.jm-info{display:flex;min-width:0;flex-direction:column}
+.jm-stop-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,39%);align-items:center;gap:14px;min-height:clamp(125px,22vh,200px)}
+.jm-stop-title{grid-area:1/1;min-width:0}
+.jm-name{font-family:'Songti SC','STSong','Noto Serif CJK SC',serif;font-size:clamp(28px,8vw,38px);line-height:1.2;letter-spacing:0;overflow-wrap:anywhere;font-weight:600}
+.jm-meta{color:var(--ink3);margin-top:8px;font-size:13px;line-height:1.45;letter-spacing:0}
+.jm-meta:empty{display:none}
+.jm-deck{grid-area:1/2;position:relative;float:none;width:auto;height:clamp(117px,19vh,178px);margin:3px 4px 7px 0}
+.jm-card{transform:rotate(2deg);border:5px solid #fff;border-bottom-width:11px;border-radius:1px;background:#f0f1e9;box-shadow:1px 5px 11px rgba(42,58,40,.13)}
+.jm-shot img{object-fit:cover}
+.jm-ghost{inset:3px;transform:rotate(-3deg);opacity:.48}
+.jm-time{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:clamp(14px,2.7vh,25px) 0 0;padding:13px 0;border-block:1px solid var(--line)}
+.jm-time .col,.jm-time .col.end{min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.jm-time .col.end{align-items:flex-end}
+.jm-time .k{font-size:12px;color:var(--ink3);margin:0;line-height:1.2}
+.jm-time .jm-time-v{min-height:44px;line-height:1.12;display:flex;align-items:center;font:500 clamp(24px,6.2vw,30px)/1.12 ui-serif,Georgia,serif;font-variant-numeric:tabular-nums;margin:0;border:0;padding:0;letter-spacing:0}
+.jm-time .mid{padding:0;gap:7px;min-width:0;color:var(--ink3);font-size:12px;line-height:1.4}
+.jm-time .mid::before{content:'';height:1px;width:72%;background:var(--line)}
+.jm-time .mid>span{white-space:normal;overflow:visible}
+.jm-ops{margin-top:clamp(16px,2.5vh,22px);gap:7px}
+.jm-ops .jm-btn{min-height:44px;border-radius:11px;font-size:14px}
+.jm-ops .jm-btn.quiet{min-width:67px;background:transparent}
+.jm-jot{display:flex;flex-direction:row;align-items:center;margin-top:5px;gap:15px}
+.jm-jot-btn{flex:0 1 auto;display:inline-flex;align-items:center;justify-content:flex-start;gap:7px;min-height:44px;min-width:44px;padding:0 2px;border:0;border-radius:3px;background:transparent;color:var(--accent);font-size:13px;letter-spacing:0;text-align:left}
+.jm-jot-btn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.jm-next,.jm-next.is-last{width:100%;align-items:center;min-height:44px;padding:10px 0;margin:3px 0 0;border-top:1px dashed var(--line);line-height:1.45}
+.jm-next .k,.jm-next .t{font-size:12px;letter-spacing:0}.jm-next .n{font-size:14px;letter-spacing:0}
+.jm-next.is-last{color:var(--ink3);font-size:12px}
+.jm-clock{position:relative;isolation:isolate;flex:none;min-height:0;height:clamp(142px,25vh,215px);width:auto;margin:0 calc(-1 * clamp(16px,5.5vw,30px));border-top:1px solid var(--line);background:#f2f5ef;overflow:hidden}
+.jm-clock > [data-jm-dial]{position:absolute;width:min(100%,364px);height:100%;top:0;right:0;overflow:hidden;clip-path:inset(0 0 0 54%);pointer-events:auto}
+.jm-clock .nowtime{position:absolute;left:clamp(16px,5.5vw,30px);top:max(43px,27%);bottom:auto;right:auto;font:500 clamp(33px,9vw,48px)/1 Georgia,serif;letter-spacing:-.025em;color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none}
+.jm-clock .nowtime i[data-jm-clk-gap]{font:500 11px/1.4 system-ui,sans-serif}
+.jm-clock .jm-reset{top:0;left:clamp(16px,5.5vw,30px);right:auto;bottom:auto;min-height:44px;border:0;background:transparent;padding:0 2px;z-index:1}
+.jm-clock .side{top:auto;min-width:44px;min-height:44px;max-width:90px;bottom:max(8px,env(safe-area-inset-bottom));border:1px solid var(--line);background:transparent;pointer-events:auto}
+.jm-clock .side.l{left:clamp(16px,5.5vw,30px)}
+.jm-clock .side.r{left:calc(clamp(16px,5.5vw,30px) + 50px);right:auto}
+.jm-clock .side.is-stop{width:44px;font-size:0;padding:0;text-align:center}
+.jm-clock .side:empty{visibility:hidden}
+.jm-clock .side.l:empty + .side.r{left:clamp(16px,5.5vw,30px)}
+.jm.jm-empty .jm-main{padding-bottom:0}
+@media(max-width:355px){
+ .jm-stop-head{grid-template-columns:minmax(0,1fr) 35%;gap:10px}
+ .jm-stop-head .jm-deck{height:110px}.jm-time{gap:7px}.jm-ops .jm-btn.quiet{min-width:58px;padding:0 8px}
+}
+@media(max-height:620px){
+ .jm-stop-head{min-height:80px}.jm-stop-head .jm-deck{height:84px}
+ .jm-main{padding-top:8px}.jm-time,.jm-ops{margin-top:9px}.jm-clock{height:142px}
+ .jm-clock .nowtime{top:43px;font-size:29px}
+ .jm-clock .nowtime i[data-jm-clk-gap]{font-size:11px}
+}
+
+/* Brief, local feedback keeps frequent journey actions responsive without
+   moving the layout or changing the existing destination of any control. */
+.jm-ops .jm-btn{transition:transform 130ms cubic-bezier(.2,.8,.2,1),background-color 130ms ease,border-color 130ms ease,color 130ms ease}
+.jm-jot-btn{transition:transform 130ms cubic-bezier(.2,.8,.2,1),color 130ms ease,background-color 130ms ease}
+.jm-jot-btn:active:not(:disabled){transform:translateX(2px);background-color:#edf4ee;color:var(--ui-active)}
+button.jm-next .t i{display:inline-block;transition:transform 130ms cubic-bezier(.2,.8,.2,1)}
+button.jm-next:active .t i{transform:translateX(3px)}
+.jm-time .jm-time-v{transition:transform 130ms cubic-bezier(.2,.8,.2,1),color 130ms ease,border-color 130ms ease}
+.jm-time .jm-time-v:active{transform:translateY(1px)}
+@media(prefers-reduced-motion:reduce){
+ .jm-ops .jm-btn:active,.jm-jot-btn:active:not(:disabled),button.jm-next:active .t i,.jm-time .jm-time-v:active{transform:none}
+}
+
+.jm [role="dialog"][tabindex="-1"]:focus { outline: none; }
+.jm [data-jm-leg-retry] { min-height: 44px; padding: 0 12px; color: var(--ui-active); border: 1px solid var(--line); border-radius: 9px; background: transparent; font: inherit; }
+
+/* 照片纸和角标一起落在遮罩下方。 */
+.jm-main{isolation:isolate}
+.jm-mask{z-index:2}
+.jm-time span.jm-time-v{cursor:default;border-bottom-color:transparent}
+.jm-ops .jm-btn.pri{min-width:0;letter-spacing:0;line-height:1.3}
+.jm-ops .jm-btn.quiet{white-space:nowrap;letter-spacing:0}
+.jm-inner .jm-end{gap:12px;padding-block:clamp(14px,5vh,44px)}
+.jm-end .stat{width:100%;display:flex;justify-content:space-evenly;gap:6px;letter-spacing:0;font-size:12px}
+.jm-end .stat b{font-size:clamp(17px,5vw,22px)}
+.jm-end .next{margin:0}
+.jm-end .next button{min-height:44px;padding:11px 3px;letter-spacing:0}
+.jm-end .jm-other-count{font-size:13px;color:var(--ink3);margin:0}
+.jm-leg .jm-fix-leg{min-height:44px;color:var(--ui-active,#215948);font:inherit;background:none;border:none;text-decoration:underline;text-underline-offset:.25em}
+.jm-confirm-end{box-sizing:border-box;width:min(calc(100vw - 32px),350px);margin:auto;padding:23px 20px 14px;background:var(--paper,#fffef9);color:var(--ink,#1f3d32);border:0;border-radius:21px;box-shadow:0 14px 45px #203c302b}
+.jm-confirm-end::backdrop{background:#25352e57}
+.jm-confirm-end h2{font:600 21px/1.5 ui-serif,serif;letter-spacing:.02em;margin:0}
+.jm-confirm-end p{font-size:14px;line-height:1.6;color:var(--ink3,#52645a);margin:10px 0 18px;overflow-wrap:anywhere}
+.jm-confirm-end form{display:grid;gap:5px}
+.jm-confirm-end button{cursor:pointer;min-height:46px;font:inherit;font-size:15px;color:inherit;background:transparent;border:none;border-radius:13px}
+.jm-confirm-end button.primary{background:var(--ui-active,#235846);color:#fff}
+.jm-confirm-end button:focus-visible{outline:2px solid var(--ui-active,#235846);outline-offset:2px}
+.jm-confirm-end button:active{opacity:.8}
+@media(max-width:355px){
+ .jm-ops .jm-btn.pri{font-size:13px;padding-inline:5px}
+ .jm-ops .jm-btn.quiet{padding-inline:6px;font-size:13px}
+ .jm-time .mid{line-height:1.3}
+}
+
+/* 最后一格沿用两个真实入口，窄屏上各保留 44px。 */
+.wb-stop-dialog .memo-sources{display:contents}
+.wb-stop-dialog .memo-sources.is-last{display:grid;min-height:89px;grid-template-rows:1fr 1fr;border:1px dashed #c1cec5;border-radius:10px;background:#f5f8f4}
+.wb-stop-dialog .memo-sources.is-last .memo-add{width:100%;min-height:44px;aspect-ratio:auto;padding:0;gap:4px;display:flex;flex-direction:row;justify-content:center;background:none;border:0;border-radius:0;color:var(--ink,#244637)}
+.wb-stop-dialog .memo-sources.is-last .memo-add + .memo-add{border-top:1px solid #d7e2db}
+.wb-stop-dialog .memo-sources.is-last svg{width:16px;height:16px;color:currentColor;opacity:1}
+.wb-stop-dialog .memo-add .memo-add-label{font-size:12px;letter-spacing:0}
+.wb-stop-dialog .journal-refund{width:100%;text-align:left}
+.wb-stop-dialog .journal-refund summary{line-height:44px;min-height:44px;color:#315846;cursor:pointer;font-size:14px}
+.wb-stop-dialog .journal-refund label{font-size:13px}
+.wb-stop-dialog .journal-refund input{display:block;box-sizing:border-box;width:100%;min-height:46px;margin-top:5px;background:#f5f8f9;padding:8px 12px;border:1px solid #b9cbd1;border-radius:10px;font-size:16px}
+#date-content .journey-recap .recap-media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block:8px 16px}
+#date-content .journey-recap .recap-media button{display:block;margin:0;padding:0;min-width:0;aspect-ratio:1;border:none;border-radius:9px;overflow:hidden;background:#eef3ee;cursor:zoom-in}
+#date-content .journey-recap .recap-media :is(img,video){display:block;border:0;margin:0;padding:0;width:100%;height:100%;object-fit:cover}
+#date-content .journey-recap .recap-media video{grid-column:1/-1;height:auto}
+#date-content .journey-recap .memory{overflow-wrap:anywhere}
+#date-content .journey-recap .recap-cost{display:flex;align-items:center;gap:8px;width:auto;padding:0 4px 0 0;min-height:44px;text-align:left;background:transparent;border:none;color:#2d5d4c;font-size:14px}
+#date-content .recap-cost svg{width:16px;height:16px}
+#date-content .journey-recap :is(.recap-total,.actual-list){font-variant-numeric:tabular-nums}
+#date-content .journey-recap .actual-list div{font-size:13px;line-height:1.6;color:#53655d}
+#date-content .journey-recap small{display:block;margin-top:4px}
+#date-content .journey-recap .actual-list{padding-inline-start:1.15em}
+#date-content .journey-recap .actual-list li + li{margin-top:10px}
+#date-content .journey-recap .actual-list span{white-space:nowrap}
+#story-dialog [data-story-other-records]{font-size:13px;line-height:1.65;color:#50615a;margin-top:14px}
+#story-dialog [data-story-other-records] strong{color:#24473a;font-weight:600}
+#story-dialog [data-story-other-records] p{margin:5px 0;overflow-wrap:anywhere}

@@ -1,0 +1,351 @@
+/* Map selection: a stable circular viewport with an adjacent working panel. */
+body[data-view="pick"] .shell{width:min(1180px,calc(100% - 48px))}body[data-view="pick"] .layout{padding-top:12px}.pick-heading{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:20px}.pick-heading h1{margin:0!important;font-size:32px}.pick-heading p{font-size:13px;margin:0;color:var(--muted)}
+.pick-toolbar{display:flex;gap:16px;align-items:center;position:relative;z-index:5;background:var(--canvas);padding:10px 0}.pick-toolbar .pick-search{flex:1;margin:0;max-width:720px}.pick-search input{min-height:46px}.pick-filters{margin:8px 0 22px;gap:8px}.pick-filters button{display:flex;align-items:center;gap:7px;min-height:42px;padding:8px 14px}.pick-filters svg{width:18px;height:18px}
+.pick-map-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:40px;align-items:start}.pick-map-section{min-width:0}.pick-map-window{width:min(100%,430px);aspect-ratio:1;margin:0 auto;position:relative;isolation:isolate;border-radius:50%;overflow:hidden;background:#f2ede3;border:1px solid #e4dfd6;clip-path:circle(50%)}#pick-live-map,#pick-demo-map,#pick-demo-map>svg,#pick-demo-markers{position:absolute;inset:0;width:100%;height:100%}#pick-demo-map{cursor:grab;touch-action:none}#pick-demo-map:active{cursor:grabbing}#pick-demo-markers{pointer-events:none}.pick-pin-position{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}.pick-pin{width:36px;height:36px;min-height:36px;padding:7px;border-radius:50%;display:grid;place-items:center;background:#fffefb;border:1px solid #8a8478;color:#3b3833;transition:background .14s,transform .14s}.pick-pin svg{width:20px;height:20px}.pick-pin.is-chosen{background:#3b3833;color:#fbf6ec;border-color:#3b3833}.pick-pin.is-active{background:#e8a87c;color:#3b3833;border-color:#7e9678;transform:scale(1.14)}.pick-origin-pin{position:absolute;padding:3px 7px;transform:translate(-50%,-50%);font-size:10px;font-weight:650;color:#fffefb;background:#7e9678;border-radius:5px;white-space:nowrap;pointer-events:none}.pick-explore-dot{position:absolute;width:14px;height:14px;border:3px solid #7e9678;border-radius:50%;background:#fffefb;transform:translate(-50%,-50%);animation:pick-pulse .28s ease-out}.pick-map-label{position:absolute;bottom:45px;left:0;right:0;text-align:center;color:#8a8478;font-size:11px;pointer-events:none}.pick-map-controls{display:flex;justify-content:center;gap:6px;margin-top:14px;flex-wrap:wrap}.pick-map-controls button{font-size:12px;padding:8px 10px;min-height:40px;background:transparent}.pick-radius-control{display:flex;justify-content:center;align-items:center;gap:8px;margin:14px 0 8px;font-size:12px}.pick-radius-control input{width:64px;min-height:40px;padding:8px;font-variant-numeric:tabular-nums}.pick-radius-control button{font-size:12px;padding:8px;min-height:40px}.pick-caption{font-size:12px;line-height:1.6;color:var(--muted)}.pick-map-section>.pick-caption{text-align:center;margin:6px 0}
+.pick-side{min-width:0;background:#fffefb;border:1px solid var(--line);border-radius:14px;padding:22px;max-height:600px;overflow:auto;scrollbar-width:thin;scrollbar-color:#b7baab #f5f4ed}.pick-side-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.pick-side-heading h2{font-size:20px;margin:0}.pick-side-heading button{font-size:12px;min-height:40px;padding:8px}.pick-side #pick-status{font-size:12px;color:var(--muted);min-height:20px;margin:10px 0 16px}.pick-nearby-strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:14px;padding-bottom:16px}.pick-place-row{flex:0 0 82%;scroll-snap-align:start;min-width:0;border-top:1px solid var(--line);padding-top:16px}.pick-place-open{display:block;padding:0;border:0;text-align:left;width:100%;background:transparent}.pick-type-art{height:155px;background:#efeee4;display:grid;place-items:center;border-radius:10px;color:#6b715c;margin-bottom:16px}.pick-type-art svg{width:52px;height:52px}.pick-place-open strong{display:block;font-size:19px;line-height:1.5}.pick-place-open small{display:block;font-size:12px;color:var(--muted);margin:6px 0 16px}.pick-add{font-size:13px;min-height:42px;color:#5f7659;background:#f5dfcf;border:0}.pick-add:disabled{color:#64695c;background:#edece2;opacity:1}.pick-photo-empty{height:135px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#efeee4;color:#8a8478;border-radius:10px;font-size:12px}.pick-photo-empty svg{width:42px;height:42px}.pick-detail-photos{display:flex;gap:10px;overflow:auto}.pick-detail-photos img{width:100%;height:180px;object-fit:cover;border-radius:10px;flex-shrink:0}.pick-detail-photos>div{width:100%}.pick-detail h3{font-size:24px;margin:18px 0 8px}.pick-detail p{font-size:13px;line-height:1.7}.pick-detail-type{color:var(--muted)}.pick-distance{display:flex;align-items:center;gap:14px;padding:16px 0;border-block:1px solid var(--line);margin:16px 0}.pick-distance strong{font-size:22px;white-space:nowrap}.pick-distance span{font-size:12px;color:var(--muted);line-height:1.5}.pick-detail .primary{width:100%;margin-top:12px}.pick-range-warning{color:#a13b24!important;font-size:12px}.pick-finish{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--line);margin-top:24px;padding:18px 0}.pick-finish p{font-size:13px;color:var(--muted)}.pick-finish .primary{white-space:nowrap}.pick-loading{padding:24px 0;color:var(--muted)}
+@keyframes pick-pulse{from{outline:8px solid #7e967820}to{outline:0 solid transparent}}
+@media(prefers-reduced-motion:reduce){.pick-pin{transition:none}.pick-explore-dot{animation:none}}
+pick-place-open:focus-visible{outline-offset:2px}.pick-add{border-radius:8px}.pick-map-window .amap-logo{left:calc(50% - 42px)!important;bottom:50px!important}.pick-map-window .amap-copyright{left:50%!important;bottom:32px!important;transform:translateX(-50%);white-space:nowrap;font-size:9px!important}
+.pick-map-controls button,.pick-radius-control button{border:1px solid #d4d7c9;border-radius:8px}.pick-radius-control input{border:1px solid #d4d7c9;border-radius:8px}.pick-finish .primary{width:auto;flex:0 0 auto}.pick-finish p{flex:1}@media(max-width:760px){.pick-finish .primary{width:100%}}
+.pick-side-heading>button{border:1px solid var(--line);border-radius:8px;background:var(--paper)}/* The map is a workspace, not a long feed. All major controls share one viewport. */
+body[data-view="pick"] .shell{min-height:0;width:min(1180px,calc(100% - 40px))}
+body[data-view="pick"] .topbar{height:68px;min-height:68px}
+body[data-view="pick"] .layout{height:calc(100dvh - 68px);min-height:590px;padding:8px 0 12px;display:flex;flex-direction:column}
+body[data-view="pick"] .pick-area{max-width:none;width:100%;margin:0;flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.pick-heading{flex:none;margin:0 0 8px}.pick-heading h1{font-size:28px}.pick-heading>p{margin:0}
+#pick-explorer{flex:1;min-height:0;display:flex;flex-direction:column}
+.pick-toolbar{flex:none;padding:6px 0;gap:12px}.pick-toolbar .pick-search{max-width:none}.pick-filters{flex:none;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 12px;padding-bottom:2px}.pick-filters button{flex-shrink:0}
+.pick-map-layout{flex:1;min-height:0;position:relative;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:28px;align-items:stretch}
+.pick-map-section{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.pick-map-window{flex:none;width:min(100%,430px,calc(100dvh - 356px));min-width:190px;margin:0 auto}
+.pick-map-controls{flex:none;margin-top:10px;gap:6px}.pick-map-controls button{min-height:44px}.pick-radius-control{flex:none;margin:8px 0 4px}.pick-radius-control button,.pick-radius-control input{min-height:44px}
+.pick-map-note{flex:none;font-size:12px;line-height:1.5;color:var(--muted);margin-top:4px}.pick-map-note summary{cursor:pointer;padding:4px 8px}.pick-map-note>div{position:absolute;bottom:30px;left:10px;right:10px;z-index:8;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px}.pick-map-note p{margin:4px 0}
+.pick-side{height:100%;max-height:none;min-height:0;overflow:auto;padding:18px}.pick-side-heading{position:sticky;top:-18px;background:var(--paper);padding:6px 0;z-index:2}.pick-side-heading h2{font-size:18px}.pick-side-heading button{min-height:44px}.pick-side #pick-status{margin:8px 0 12px;min-height:0}.pick-side #pick-status:empty{display:none}#pick-panel-expand{display:none}
+.pick-type-art{height:clamp(74px,15dvh,135px)}.pick-detail-photos img{height:140px}.pick-photo-empty{height:100px}.pick-detail h3{font-size:22px;margin-top:12px}.pick-distance{padding:12px 0;margin:12px 0}
+.pick-finish{flex:none;margin:10px 0 0;padding:10px 0 0;gap:12px}.pick-finish p{margin:0}.pick-finish .primary{min-height:44px;font-size:13px;padding:10px 16px;flex:none;width:auto}
+@media(max-width:900px){
+ body[data-view="pick"] .shell{width:calc(100% - 28px)}body[data-view="pick"] .topbar{height:62px;min-height:62px}body[data-view="pick"] .layout{height:calc(100dvh - 62px);min-height:620px;padding-top:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .pick-heading{display:block;margin-bottom:8px}.pick-heading h1{font-size:25px}.pick-heading>p{font-size:12px;margin:4px 0 0}.pick-toolbar{gap:8px}.pick-toolbar .pick-search input{width:100%;min-width:0;font-size:14px;padding:10px}.pick-toolbar button{min-height:44px}.pick-search button{padding:8px 12px}pick-filters{gap:6px;margin:4px 0 8px}.pick-filters button{padding:8px 10px;min-height:44px;font-size:12px}
+ .pick-map-layout{display:flex;flex-direction:column;gap:8px}.pick-map-section{flex:1;min-height:0;justify-content:center}.pick-map-window{width:min(100%,350px,calc(100dvh - 477px));min-width:190px}.pick-map-controls{margin-top:8px}.pick-map-controls button{padding:8px;font-size:11px}.pick-radius-control{gap:7px;font-size:12px;margin:6px 0 0}.pick-radius-control input{width:60px}.pick-map-note{margin-top:0}
+ .pick-side{height:56px;flex:0 0 56px;padding:5px 12px;overflow:hidden;border-radius:12px}.pick-side-heading{top:0;padding:0;min-height:44px}.pick-side-heading h2{font-size:15px}.pick-side[data-overlay=false]>#pick-status,.pick-side[data-overlay=false]>#pick-panel{display:none}#pick-panel-expand:not([hidden]){display:block;font-size:12px}
+ .pick-side[data-overlay=true]{position:absolute;inset:auto 0 0;z-index:12;height:min(100%,480px);max-height:100%;padding:12px;overflow:auto;box-shadow:0 12px 28px #3b383320}.pick-side[data-overlay=true] .pick-side-heading{top:-12px;padding:4px 0}.pick-type-art{height:84px}.pick-place-row{flex-basis:74%}.pick-place-open strong{font-size:17px}.pick-detail-photos img{height:110px}.pick-photo-empty{height:72px}.pick-finish{margin-top:8px;padding-top:8px;align-items:center;flex-direction:row}.pick-finish p{font-size:11px}.pick-finish .primary{font-size:12px;padding:10px 12px;max-width:60%;white-space:normal}
+}
+@media(max-width:360px){.pick-toolbar{flex-wrap:wrap}.pick-toolbar .pick-search{flex-basis:100%}pick-map-window{width:190px}.pick-map-controls{gap:4px}.pick-map-controls button{padding:6px}.pick-radius-control{gap:5px}body[data-view="pick"] .layout{min-height:710px}}
+@media(max-height:600px){body[data-view="pick"] .layout{height:auto;min-height:680px}.pick-map-window{width:210px}.pick-side{max-height:420px}.pick-side[data-overlay=true]{max-height:360px}.pick-map-layout{min-height:350px}}
+/* Compact place cards: map first, content-sized information alongside it. */
+.pick-side{align-self:center;height:auto;max-height:100%;width:100%;padding:12px}
+.pick-side-heading{top:-12px;padding:0 0 4px}.pick-side-heading h2{font-size:15px}.pick-side-heading button{padding:6px 10px}
+.pick-side #pick-status{font-size:11px;line-height:1.5;margin:4px 0 8px}
+.pick-nearby-strip{gap:12px;padding:0 0 8px;scroll-padding-inline:0}
+.pick-place-row{flex:0 0 260px;border:0;padding:8px;background:#faf8f3;border-radius:12px;display:flex;align-items:center;gap:8px}
+.pick-place-open{display:flex;flex:1;min-width:0;align-items:center;gap:8px;min-height:60px}
+.pick-type-art,.pick-side[data-overlay=true] .pick-type-art{flex:0 0 40px;width:40px;height:40px;margin:0;border-radius:8px}
+.pick-type-art svg{width:28px;height:28px}
+.pick-place-open>span:last-child{min-width:0}
+.pick-place-open strong,.pick-side[data-overlay=true] .pick-place-open strong{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.pick-place-open small{font-size:11px;margin:4px 0 0;line-height:1.5}
+.pick-place-open .pick-place-where{display:block;color:#6f7a6a;overflow-wrap:anywhere}
+.pick-place-open .pick-place-meta{display:block;color:var(--muted)}
+.pick-place-away{display:inline-block;margin:5px 0 0;padding:1px 6px;border-radius:6px;font-size:11px;font-style:normal;line-height:1.7;background:#f8ecdd;border:1px solid #e6d3ba;color:#8a6435;overflow-wrap:anywhere}
+.pick-browse-hint{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+.pick-place-row .pick-add{flex:0 0 44px;width:44px;min-height:44px;margin:0;padding:4px;font-size:20px}.pick-place-row .pick-add:disabled{font-size:11px}
+#pick-retry{min-height:36px;font-size:11px;padding:4px 0}
+.pick-detail-summary{display:flex;gap:12px;align-items:center}
+.pick-detail-photos{flex:0 0 72px;width:72px;height:72px;scroll-snap-type:x mandatory;border-radius:10px}
+.pick-detail-photos img{width:72px;height:72px;scroll-snap-align:start}
+.pick-photo-empty,.pick-side[data-overlay=true] .pick-photo-empty{width:72px;height:72px;flex-shrink:0;border-radius:10px}
+.pick-photo-empty svg{width:30px;height:30px}
+.pick-detail-copy{min-width:0}.pick-detail h3{font-size:18px;line-height:1.4;margin:0 0 4px;overflow-wrap:anywhere}
+.pick-detail p{font-size:12px;line-height:1.5;margin:4px 0}
+.pick-detail .place-hours{font-size:11px;color:var(--muted)}
+.pick-detail-action{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.pick-detail .pick-distance{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;margin:0;min-width:0}
+.pick-distance strong{font-size:17px}.pick-distance span{font-size:11px}
+.pick-detail .primary{width:auto;flex:none;margin:0;min-height:44px;padding:10px 16px;font-size:13px}
+.pick-detail-more{margin-top:8px;font-size:12px}.pick-detail-more summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.pick-detail-status:empty{display:none}
+@media(max-width:900px){
+ .pick-side{align-self:center;width:min(100%,380px);height:56px;padding:5px 12px}
+ .pick-side[data-overlay=true]{left:50%;right:auto;bottom:0;transform:translateX(-50%);width:min(100%,380px);height:auto;max-height:min(70%,300px);padding:10px 12px;box-shadow:0 8px 24px #3b383318;border:0}
+ .pick-side[data-overlay=true] .pick-side-heading{top:-10px;padding:0 0 4px}
+ .pick-side[data-pane=chosen][data-overlay=true]{max-height:min(75%,340px)}
+ .pick-side #pick-status{font-size:10px}
+ .pick-detail-photos img{height:72px}
+ .pick-place-row{flex-basis:260px}
+}
+
+/* Keep the circle's geometry independent of whether a place card is open. */
+body[data-view="pick"] .layout{height:auto;min-height:calc(100dvh - 68px)}
+.pick-map-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:center;flex:1}
+.pick-map-section{container-type:normal;min-height:0;flex:none;justify-content:center;align-self:center}
+.pick-map-window{width:min(100%,500px,max(300px,calc(100dvh - 410px)));min-width:0;margin:0 auto}
+.pick-map-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin-top:12px;flex:none;width:100%}
+.pick-map-tools .pick-map-controls,.pick-map-tools .pick-radius-control{margin:0}
+.pick-map-note{margin-top:4px}
+.pick-side,.pick-side[data-overlay=true],.pick-side[data-pane=chosen][data-overlay=true]{position:relative;inset:auto;transform:none;width:100%;height:auto;max-height:360px;align-self:center;overflow:auto;padding:12px;box-shadow:none;border:1px solid var(--line);flex:none}
+.pick-side-heading,.pick-side[data-overlay=true] .pick-side-heading{top:-12px}
+@media(min-width:520px) and (max-width:900px){
+ body[data-view="pick"] .layout{min-height:calc(100dvh - 62px)}
+ .pick-map-layout{grid-template-columns:minmax(0,1fr) 212px;gap:12px}
+ .pick-map-window{width:min(100%,440px);min-width:0}
+ .pick-map-tools{gap:8px;margin-top:10px}
+ .pick-map-controls{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:4px}
+ .pick-map-controls button{padding:6px;font-size:11px}
+ .pick-radius-control{flex-wrap:wrap;gap:5px}
+ .pick-side[data-overlay=false]>#pick-status,.pick-side[data-overlay=false]>#pick-panel{display:block}
+ #pick-panel-expand{display:none!important}
+ .pick-detail-summary{gap:8px}.pick-detail-photos{flex-basis:44px;width:44px;height:44px}.pick-detail-photos img,.pick-photo-empty,.pick-side[data-overlay=true] .pick-photo-empty{width:44px;height:44px}
+ .pick-detail h3{font-size:16px}.pick-detail-action{gap:8px;flex-wrap:wrap}.pick-detail .primary{padding:8px 12px}
+ .pick-place-row{flex-basis:100%}.pick-place-open{flex-wrap:wrap}.pick-place-open strong{font-size:14px}
+}
+@media(max-width:519px){
+ body[data-view="pick"] .layout{min-height:calc(100dvh - 62px)}
+ .pick-map-layout{display:flex;flex-direction:column;gap:12px;flex:none}
+ .pick-map-section{width:100%;flex:none}
+ .pick-map-window{width:min(100%,340px);min-width:0}
+ .pick-map-tools{gap:8px;margin-top:10px}
+ .pick-side,.pick-side[data-overlay=true],.pick-side[data-pane=chosen][data-overlay=true]{align-self:flex-end;width:min(100%,320px);max-height:300px}
+ .pick-side[data-overlay=false]{padding:5px 12px}
+ .pick-side[data-overlay=true] .pick-side-heading{top:-12px}
+ .pick-finish{margin-top:12px}
+}
+@media(prefers-reduced-motion:no-preference){.pick-side[data-overlay=true]{animation:pick-card-enter .22s cubic-bezier(.16,1,.3,1)}}
+@keyframes pick-card-enter{from{opacity:.5;translate:-12px 0}to{opacity:1;translate:0 0}}
+/* Marker selection must not trigger browser scroll anchoring either. */
+body[data-view="pick"]{overflow-anchor:none}
+@media(min-width:901px){
+ .pick-map-window{width:min(100%,500px,max(280px,calc(100dvh - 436px)))}
+}
+@media(min-width:520px) and (max-width:900px){
+ .pick-map-controls{grid-template-columns:auto minmax(0,1fr) 36px 36px}
+ .pick-map-controls button{min-width:0}
+ .pick-map-tools{margin-top:8px}
+ .pick-map-note summary{padding:2px 4px}
+}
+/* 右栏只剩地点详情：这一页不攒行程顺序。 */
+.pick-sidebar{min-width:0;align-self:start;display:flex;flex-direction:column;gap:16px}
+.pick-map-layout{align-items:start}.pick-map-section{align-self:start}
+@media(max-width:519px){.pick-sidebar{width:100%;display:flex}.pick-sidebar .pick-side{align-self:stretch;width:100%}}
+/* Place details are a movable, non-modal window opened from map markers. */
+#pick-window-handle[hidden]{display:none}
+#pick-window-handle{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1;text-align:left;border:0;background:transparent;font-size:14px;font-weight:650;cursor:grab;touch-action:none;user-select:none;color:var(--ink)}
+#pick-window-handle span{font-size:22px;color:var(--muted)}
+.pick-sidebar .pick-side.is-floating[data-overlay=true]{position:fixed;inset:auto;left:var(--float-x,12px);top:var(--float-y,160px);transform:none;translate:none;width:min(312px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 24px);z-index:40;padding:12px;border:0;box-shadow:0 12px 36px #3b383330;animation:none;overflow:auto;overscroll-behavior:contain}
+.pick-side.is-floating .pick-side-heading{position:sticky;top:-12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.pick-side.is-moving #pick-window-handle{cursor:grabbing}
+.pick-side.is-moving{user-select:none}
+/* 手机上不能浮：312px 的浮层盖得住 340px 的小地图，居中算法再准也没地方落脚。
+   这里让详情卡回到正常排版（贴在行程列表下面），地图整块可见。JS 不用改：
+   pickVisibleCenter() 发现浮层和地图不重叠时会自动退回容器正中心。 */
+@media(max-width:640px){
+ .pick-sidebar .pick-side.is-floating[data-overlay=true]{position:relative;inset:auto;left:auto;top:auto;transform:none;translate:none;width:100%;height:auto;max-height:min(58dvh,420px);z-index:auto;border:1px solid var(--line);box-shadow:none;animation:none}
+ .pick-side.is-floating #pick-window-handle{cursor:default}
+ .pick-side.is-floating #pick-window-handle span{display:none}
+}
+
+.pick-sidebar .pick-side[hidden]{display:none!important}
+#pick-window-handle #pick-window-title{font-size:14px;color:var(--ink)}
+.pick-map-controls{flex-wrap:wrap}
+#pick-location-status{max-width:440px;margin:8px auto;text-align:center}
+/* Keyword suggestions stay attached to the search field, above the map. */
+.pick-toolbar .pick-search{position:relative;overflow:visible}
+.pick-suggestions{position:absolute;inset:calc(100% + 8px) 0 auto;z-index:45;background:var(--paper,#fffefb);border-radius:14px;box-shadow:0 12px 32px #3b383329;overflow:hidden}
+.pick-suggestions[hidden]{display:none}
+#pick-suggestion-status{margin:0;padding:12px 16px 8px;color:var(--muted);font-size:14px;line-height:1.5}
+#pick-suggestion-list{max-height:min(360px,42dvh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b7baab #f5f4ed;padding:0 6px 6px}
+.pick-search #pick-suggestion-list button{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:9px;background:transparent;color:var(--ink,#3b3833);text-align:left;white-space:normal}
+.pick-search #pick-suggestion-list button:hover,.pick-search #pick-suggestion-list button[aria-selected=true]{background:#f5dfcf}
+.pick-suggestion-icon{flex:0 0 24px;color:#7e9678;display:grid;place-items:center}.pick-suggestion-icon svg{width:24px;height:24px}
+.pick-suggestion-copy{flex:1;min-width:0}.pick-suggestion-copy strong{display:block;font-size:16px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}.pick-suggestion-copy small{display:block;color:var(--muted);font-size:14px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick-suggestion-distance{flex:none;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}.pick-suggestion-distance small{display:block;font-size:12px;color:var(--muted)}
+@media(max-width:600px){.pick-toolbar .pick-search input{font-size:16px}.pick-search #pick-suggestion-list button{gap:8px;padding:10px 8px}.pick-suggestion-icon{display:none}.pick-suggestion-distance{font-size:12px}}
+/* 窄屏上顶那句「也可以搜名称，或点上面的分类」和底下那行「现在从哪儿出发」说的是同一件事，
+   留底下那行（它会随挑中的地点改字），把顶那句收起来 —— 底栏那块才落在一屏里。 */
+@media(max-width:700px){#pick-browse-hint{display:none}}
+
+/* ── 推荐范围：按一下开滚轮 ─────────────────────────────────────────
+   原来是数字输入框 + 「应用」：手机上要弹键盘、敲数字、再点一次按钮，
+   而那个按钮正好被底栏压着。现在一格一公里，滚到哪就是哪。 */
+.pick-radius-label{color:var(--muted)}
+.pick-radius-control .pick-radius-value{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid #d4d7c9;border-radius:8px;background:var(--paper,#fffefb);color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+.pick-radius-control .pick-radius-value::after{content:'';width:6px;height:6px;border-right:1.5px solid #8a8478;border-bottom:1.5px solid #8a8478;transform:rotate(45deg) translateY(-2px)}
+.pick-wheel[hidden]{display:none}
+.pick-wheel{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:#3b383345}
+.pick-wheel-box{width:min(340px,100%);background:var(--paper,#fffefb);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #3b383330}
+.pick-wheel-title{margin:0 0 6px;font-size:13px;color:var(--muted);text-align:center}
+.pick-wheel-drum{position:relative;height:198px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:77px 0;
+ /* 选中的那一格：背景不随内容滚动，所以直接画在容器上 */
+ background-image:linear-gradient(#eef0e6,#eef0e6);background-repeat:no-repeat;background-position:center center;background-size:100% 44px;
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.pick-wheel-drum::-webkit-scrollbar{display:none}
+.pick-wheel-item{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border:0;background:transparent;color:#8a8478;font-size:15px;font-variant-numeric:tabular-nums;scroll-snap-align:center;transition:color .15s,font-size .15s}
+.pick-wheel-item[aria-selected=true]{color:var(--ink);font-size:19px;font-weight:650}
+.pick-wheel-actions{display:flex;gap:10px;margin-top:10px}
+.pick-wheel-actions button{flex:1;min-height:46px;border-radius:10px}
+.pick-wheel-actions .primary{flex:1.35}
+
+/* ── 手机上：地点详情是地图里的气泡 ──────────────────────────────────
+   原来它贴在容器底边、高度再被截一刀，「从此出发」落在看不见的地方。
+   现在绝对定位在地图区域里，贴着被点的那一处出现（坐标由 picker.js 算）。
+   搜索结果仍是列表，贴在地图下方 —— 那是「一批」，不该盖住地图。 */
+@media(max-width:640px){
+ .pick-map-layout{position:relative}
+ .pick-sidebar .pick-side.is-floating[data-overlay=true][data-pane=nearby]{position:relative;inset:auto;left:auto;top:auto;transform:none;width:100%;max-height:min(56dvh,340px)}
+ .pick-sidebar .pick-side.is-floating[data-overlay=true][data-pane=detail]{position:absolute;inset:auto;left:var(--pop-x,50%);top:var(--pop-y,0);transform:translateX(-50%);width:var(--pop-w,272px);height:auto;max-height:min(50dvh,300px);z-index:14;padding:10px 12px;border:0;border-radius:14px;box-shadow:0 16px 36px #3b38333d;overflow:auto;overscroll-behavior:contain;animation:none}
+ .pick-side.is-floating .pick-side-heading{top:-10px}
+ /* 卡片对着它说的那一处：从边缘伸出一个尖角，指向地图里的点位。 */
+ .pick-side[data-pane=detail][data-overlay=true]::before{content:'';position:absolute;left:50%;width:12px;height:12px;margin-left:-6px;background:var(--paper,#fffefb);border-radius:2px;transform:rotate(45deg)}
+ .pick-side[data-pane=detail][data-overlay=true][data-pop=below]::before{top:-5px}
+ .pick-side[data-pane=detail][data-overlay=true][data-pop=above]::before{bottom:-5px}
+ /* 紧凑态：气泡只留名字、距离和那枚按钮。
+    照片、类型、营业时间、「存着，改天再去」都收进「详情」—— 点开再长出来。
+    不这么收，卡片会比地图还高，压在点位上等于「我指的那儿被我自己挡住了」。 */
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-detail-photos,
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-detail-type,
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-detail-copy .place-hours,
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-wish,
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-detail-more,
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-detail-status{display:none}
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] #pick-window-handle{display:none}
+ .pick-side[data-pane=detail][data-overlay=true] .pick-detail-expand{display:none}
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-detail-expand{display:inline-flex;align-items:center;min-height:32px;margin-top:4px;font-size:12px;color:var(--muted)}
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-side-heading{justify-content:flex-end;min-height:0}
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-side-heading button{min-height:32px;padding:4px 10px;font-size:12px}
+ .pick-side[data-pane=detail][data-overlay=true][data-compact=true] .pick-detail h3{font-size:18px;margin:0}
+}
+
+/* 创建向导：同一套安静纸白与绿墨，不改变步骤、校验和日期选择。 */
+html body[data-view="plan"] #plan-page-heading h1 { color: var(--ui-ink); font-weight: 650; letter-spacing: .01em; }
+html body[data-view="plan"] #plan-page-heading .builder-intro { color: #536a5d; }
+html body[data-view="plan"] #builder-inline-steps { border-color: #e2ebe2; gap: 4px; }
+html body[data-view="plan"] #builder-inline-steps button { color: #65786d; letter-spacing: .01em; }
+html body[data-view="plan"] #builder-inline-steps button[data-done="true"] { color: #3c6953; }
+html body[data-view="plan"] #builder-inline-steps button[data-current="true"] {
+  color: #234f40; box-shadow: inset 0 -2px #47745c; font-weight: 650;
+}
+html body[data-view="plan"] #builder-inline .date-calendar { color: var(--ui-ink); }
+html body[data-view="plan"] #builder-inline .date-calendar-mode input { accent-color: var(--ui-active); }
+html body[data-view="plan"] #builder-inline .date-calendar-nav button { border-color: #dbe8dc; color: var(--ui-active); background: #f6f9f4; }
+html body[data-view="plan"] #builder-inline .date-calendar-week { color: #65786d; }
+html body[data-view="plan"] #builder-inline .date-calendar-grid button { color: #263f35; }
+html body[data-view="plan"] #builder-inline .date-calendar-grid .other-month { color: #829388; }
+html body[data-view="plan"] #builder-inline .date-calendar-grid .is-selected { background: #e8f2e7; }
+html body[data-view="plan"] #builder-inline .date-calendar-grid .is-edge { background: #345f50; color: #fff; }
+html body[data-view="plan"] #builder-inline .date-calendar-grid button:disabled { color: #aab6ad; }
+html body[data-view="plan"] #builder-inline .date-calendar-grid .is-edge:disabled { color: #fff; }
+html body[data-view="plan"] #builder-inline .create-section label,
+html body[data-view="plan"] #builder-inline .create-section legend { color: #344e40; }
+html body[data-view="plan"] #builder-inline input:not([type="checkbox"]),
+html body[data-view="plan"] #builder-inline select { background: #f7faf5; border-color: #d7e5d8; color: var(--ui-ink); }
+html body[data-view="plan"] #builder-inline .builder-fold-foot .text-link { color: var(--ui-active); }
+html body[data-view="plan"] #builder-next { background: #345f50; color: #fff; border-color: #345f50; }
+html body[data-view="plan"] #builder-next:hover:not(:disabled) { background: #284d40; }
+html body[data-view="plan"] #builder-back-step { color: var(--ui-active); border-color: #d7e5d8; }
+html body[data-view="plan"] #builder-inline button:focus-visible,
+html body[data-view="plan"] #builder-inline input:focus-visible,
+html body[data-view="plan"] #builder-inline select:focus-visible,
+html body[data-view="plan"] #builder-next:focus-visible { outline: 2px solid #47745c; outline-offset: 2px; }
+
+/* The existing wizard owns state and validation; these transitions only
+   describe which direction the next already-visible step came from. */
+@media (prefers-reduced-motion: no-preference) {
+  html body[data-view="plan"] #builder-inline .builder-fold[data-current="true"][data-enter="right"] {
+    animation: rw-step-forward 220ms cubic-bezier(.2,.75,.25,1);
+  }
+  html body[data-view="plan"] #builder-inline .builder-fold[data-current="true"][data-enter="left"] {
+    animation: rw-step-back 220ms cubic-bezier(.2,.75,.25,1);
+  }
+  @keyframes rw-step-forward { from { opacity:.86; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes rw-step-back { from { opacity:.86; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+}
+/* 地图选点仍保留圆形地图、原位置的控件及详情面板。 */
+html body[data-view="pick"] .pick-side,
+html body[data-view="pick"] .pick-side-heading { background: #fffefa; border-color: #dce8de; }
+html body[data-view="pick"] .pick-place-row { background: #f0f6ef; }
+html body[data-view="pick"] .pick-type-art,
+html body[data-view="pick"] .pick-photo-empty { background: #e7f0e6; color: #557666; }
+html body[data-view="pick"] .pick-pin.is-active,
+html body[data-view="pick"] .pick-pin.is-chosen { background: #345f50; border-color: #345f50; color: #fff; }
+html body[data-view="pick"] .pick-map-controls button,
+html body[data-view="pick"] .pick-radius-control button,
+html body[data-view="pick"] .pick-radius-control input { color: var(--ui-active); border-color: #d3e3d5; background: #fffefa; }
+html body[data-view="pick"] .pick-place-away,
+html body[data-view="pick"] .pick-range-warning { color: #8a4f2a!important; }
+
+/* 创建与编辑共用的日历模式。标题、勾选和动作同一行，说明单独占满内宽。 */
+html body :is(#builder-inline,#builder-dialog) .date-calendar-mode:not([hidden]) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  column-gap:12px; row-gap:0; padding:6px 15px 12px; margin:0 0 18px;
+  border:1px solid #dce4da; border-radius:14px; background:#f4f7f0;
+}
+html body :is(#builder-inline,#builder-dialog) .date-calendar-mode label {
+  display:inline-flex; align-items:center; justify-self:start; gap:9px;
+  margin:0; padding:0; min-height:44px; font-size:14px; font-weight:600;
+}
+html body :is(#builder-inline,#builder-dialog) .date-calendar-mode label > span::after {content:none;}
+html body :is(#builder-inline,#builder-dialog) .date-calendar-mode input[data-flexible] {
+  margin:0; padding:0; flex:none; width:19px!important; height:19px!important;
+  min-height:19px!important; accent-color:var(--action,#31594b);
+}
+html body :is(#builder-inline,#builder-dialog) .date-calendar-actions {display:flex; align-items:center; gap:4px;}
+html body :is(#builder-inline,#builder-dialog) .date-calendar-mode .date-calendar-actions button {
+  width:auto; min-width:44px; min-height:44px; padding:0 5px; margin:0;
+  font-size:13px; font-weight:550; letter-spacing:0;
+}
+html body :is(#builder-inline,#builder-dialog) .date-calendar-actions [data-clear]:disabled {opacity:.5;cursor:default;}
+.date-calendar-rule {grid-column:1/-1; font-size:13px; font-weight:400; line-height:1.55; color:#526259; margin:0;}
+html body :is(#builder-inline,#builder-dialog) .date-calendar-rule {margin:0; color:#526259; font-size:13px; line-height:1.55;}
+html body :is(#builder-inline,#builder-dialog) .date-calendar-summary:empty {display:none;}
+
+html body[data-view="plan"] #plan-page-heading #builder-step-heading {
+  margin:0; font:600 clamp(29px,6.6vw,40px)/1.28 "Songti SC","STSong","Noto Serif CJK SC",serif;
+  letter-spacing:-.025em; color:var(--ink-strong);
+}
+#builder-step-heading:focus {outline:0;}
+html body[data-view="plan"] #plan-page-heading .history-heading {margin:0 0 21px;}
+html body[data-view="plan"] #builder-inline-steps {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0;
+  position:relative; width:100%; margin:0 0 18px; padding:0; border:none;
+  box-shadow:inset 0 -1px #dce4dc;
+}
+html body[data-view="plan"] #builder-inline-steps::after {
+  content:""; position:absolute; bottom:0; left:0; width:33.333333%; height:2px;
+  background:var(--action); transform:translateX(calc(var(--step-index,0) * 100%)); pointer-events:none;
+}
+html body[data-view="plan"] #builder-inline-steps [data-step] {
+  background:none; min-height:44px; box-shadow:none; border:0;
+  font-size:14px; font-weight:500; line-height:1.4; letter-spacing:.02em; color:var(--muted);
+}
+html body[data-view="plan"] #builder-inline-steps [aria-current="step"] {font-weight:650; color:var(--ink-strong);}
+html body[data-view="plan"] #builder-inline .date-calendar-mode:not([hidden]) {padding:6px 15px 12px;}
+html body[data-view="plan"] #builder-inline .date-calendar-mode label > span::after {content:none;}
+html body[data-view="plan"] #builder-inline .date-calendar-nav {margin:3px 0 6px; align-items:center;}
+html body[data-view="plan"] #builder-inline .date-calendar-nav h3 {
+  font-size:20px; font-family:"Songti SC","STSong",serif; line-height:1.35; letter-spacing:0;
+}
+html body[data-view="plan"] #builder-inline .date-calendar-nav button {
+  width:44px; min-height:44px; height:44px; border:0; border-radius:50%; background:transparent;
+}
+html body[data-view="plan"] #builder-inline .date-calendar-week {color:#56665c; font-size:12px;}
+html body[data-view="plan"] #builder-inline .date-calendar-grid button {
+  font-variant-numeric:tabular-nums; min-height:42px; height:42px; font-size:15px;
+}
+html body[data-view="plan"] #builder-inline .date-calendar-summary:not(:empty) {
+  display:block; margin:10px 0 0; color:var(--ink); font-size:13px; line-height:1.6; font-variant-numeric:tabular-nums;
+}
+html body[data-view="plan"] #builder-inline .builder-fold-foot {align-items:center; gap:4px 12px; margin-top:14px;}
+html body[data-view="plan"] #builder-inline .builder-fold-foot button {min-height:44px;}
+html body[data-view="plan"] #builder-origin-state:empty {display:none;}
+html body[data-view="plan"] #builder-status:empty {display:none;}
+html body[data-view="plan"] #builder-inline+.builder-next {gap:8px; margin-top:18px; padding:0;}
+html body[data-view="plan"] .builder-pager {display:flex; flex-wrap:nowrap; gap:10px; margin:0;}
+html body[data-view="plan"] #builder-next,html body[data-view="plan"] #builder-back-step {
+  order:0; width:auto; min-height:48px; margin:0; padding:10px 16px;
+  border-radius:13px; font-size:15px; line-height:1.4;
+}
+html body[data-view="plan"] #builder-back-step:not([hidden]) {flex:0 0 auto; background:transparent;}
+html body[data-view="plan"] #builder-next {flex:1;}
+@media(prefers-reduced-motion:no-preference) {
+  html body[data-view="plan"] #builder-inline-steps::after {transition:transform 205ms cubic-bezier(.2,.75,.25,1);}
+  html body[data-view="plan"] .builder-pager button:active {transform:translateY(1px);}
+}

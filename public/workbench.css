@@ -1,0 +1,1743 @@
+body.is-workbench .shell{max-width:none;padding:0}body.is-workbench .topbar{height:64px;min-height:64px;padding:10px 28px;margin:0;border-bottom:1px solid #ddd5c6}body.is-workbench .layout{display:block;padding:0}body.is-workbench #result-area{display:none!important}
+#workbench-area{position:relative;height:calc(100dvh - 64px);min-height:520px;overflow:hidden;background:#f5f1e8;color:#3b3833}#workbench-area[hidden]{display:none}#workbench-area button,#workbench-area input,#workbench-area select,#workbench-area textarea{font:inherit}#workbench-area button{cursor:pointer}#workbench-area button:disabled{cursor:default;opacity:.5}#workbench-area button:focus-visible{outline:2px solid #7e9678;outline-offset:3px}#workbench-area svg{width:22px;height:22px;flex:none}#workbench-area input,#workbench-area select,#workbench-area textarea{background:#fffefb;border:1px solid #ddd5c6;border-radius:8px;color:#3b3833;padding:10px;min-height:44px;min-width:0;box-sizing:border-box}#workbench-area textarea{resize:vertical;min-height:84px}#workbench-area .primary{background:#e8a87c;border:0;color:#3b3833;padding:12px 20px;border-radius:10px;min-height:44px;font-weight:650}
+.wb-heading{position:absolute;top:24px;left:32px;right:32px;display:flex;align-items:start;justify-content:space-between;pointer-events:none}.wb-heading>div,.wb-heading>button{pointer-events:auto}.wb-heading h1{font-size:28px;line-height:1.25;margin:0 0 6px}.wb-heading p{font-size:13px;margin:0;color:#8a8478}.wb-heading>button{border:1px solid #ddd5c6;background:#fffefb;padding:10px 16px;border-radius:9px;min-height:44px}
+.wb-map,.wb-live-map,.wb-schematic{position:absolute;inset:0}.wb-schematic{touch-action:none;overflow:hidden}.wb-schematic>svg{width:100%!important;height:100%!important}.wb-schematic g[role=button]{cursor:pointer}.wb-schematic g:focus{outline:none}.wb-schematic g:focus circle{stroke:#7e9678;stroke-width:4}.wb-map-tools{position:absolute;right:25px;top:105px;display:flex;gap:4px}.wb-map-tools button{height:42px;min-width:42px;border:1px solid #ddd5c6;background:#fffefb;border-radius:8px}.wb-map-source{position:absolute;left:32px;top:87px;max-width:65%;margin:0;font-size:12px;color:#8a8478}.wb-map-pin{position:relative;width:32px;height:32px;padding:0;border:0;background:none}.wb-pin-badge{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:var(--pin,#7e9678);color:#fffefb;border:2px solid #fffefb;box-shadow:0 1px 4px rgba(22,20,16,.32)}.wb-pin-badge svg{width:17px;height:17px}.wb-pin-plus{font-size:15px;line-height:1}.wb-pin-no{position:absolute;left:-5px;top:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#272b29;color:#fffefb;font-size:10px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.32)}.wb-pin-name{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);max-width:158px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:999px;background:rgba(255,254,251,.94);border:1px solid rgba(63,58,48,.14);box-shadow:0 1px 3px rgba(22,20,16,.14);color:#2f2a24;font-size:12px;font-weight:650;line-height:1.7}.wb-map-pin.pending .wb-pin-badge{background:#fffdf7;border-color:#c7c3b4;color:#6b6558}.wb-map-pin.origin .wb-pin-badge{background:#272b29}.wb-map-pin.origin .wb-pin-name{background:rgba(39,43,41,.94);border-color:transparent;color:#fffefb}.wb-map-pin.is-left .wb-pin-name{left:auto;right:calc(100% + 4px)}
+.wb-sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(790px,calc(100% - 48px));height:80dvh;min-height:0;max-height:100%;transition:height 240ms cubic-bezier(.16,1,.3,1);background:#fffefb;border-radius:16px 16px 0 0;box-shadow:0 -8px 32px #3b383320;display:flex;flex-direction:column;overflow:hidden}.wb-sheet-header{flex:none;padding:0 24px;border-bottom:1px solid #ddd5c6}.wb-handle{display:flex;align-items:center;justify-content:center;width:100%;height:32px;min-height:32px;border:0;background:none;cursor:ns-resize!important;touch-action:none}.wb-handle .wb-handle-grip{width:40px;height:4px;border-radius:2px;background:#cfc8ba}.wb-sheet-title{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}.wb-sheet-title strong{font-weight:500;font-variant-numeric:tabular-nums}.wb-sheet-title button{background:none;border:0;color:#8a8478;min-height:32px;padding:4px 8px}.wb-tabs{display:flex;gap:8px;overflow-x:auto;margin-top:0;scrollbar-width:thin;scrollbar-color:#bbbbae transparent}.wb-tabs button{flex:none;background:none;border:0;color:#8a8478;padding:10px 16px 12px;min-height:48px;position:relative}.wb-tabs button[aria-selected=true]{color:#7e9678;font-weight:700}.wb-tabs button[aria-selected=true]:after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:3px;background:#7e9678;border-radius:2px}.wb-tabs small{margin-left:7px;font-size:12px;font-weight:400}.wb-content{flex:1;min-height:0;overflow:auto;padding:16px 24px 24px;scrollbar-width:thin;scrollbar-color:#bbbbae transparent;overscroll-behavior:contain}.wb-content h2{font-size:17px;margin:0}.wb-content p{line-height:1.6;font-size:13px;color:#8a8478}.wb-overview-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.wb-overview-heading p{margin:0}.wb-overview-day{display:flex;align-items:center;gap:20px;width:100%;padding:17px 0;border:0;border-bottom:1px solid #e9e8df;background:none;text-align:left}.wb-overview-day>span:first-child{width:64px;flex:none}.wb-overview-day b{font-size:18px;font-variant-numeric:tabular-nums}.wb-overview-day small{display:block;font-size:12px;color:#8a8478;margin-top:4px}.wb-overview-day>div{flex:1;min-width:0}.wb-overview-day strong{font-size:15px;font-weight:550;overflow-wrap:anywhere}.wb-overview-hint{margin:20px 0 0}.wb-day-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#8a8478;margin-bottom:4px}.wb-day-summary input{max-width:100px;margin-left:5px;font-size:13px!important;padding:5px!important;min-height:34px!important}.wb-day-summary>button{display:flex;align-items:center;gap:6px;max-width:50%;border:0;background:none;min-height:40px;color:#8a8478}
+.wb-item{display:flex;align-items:center;gap:10px;background:#f4f0e8;border-radius:10px;min-height:66px;padding:6px 10px;position:relative}.wb-item.is-dragging{opacity:.45}.wb-item.is-drop-target{outline:2px solid #7e9678}.wb-sort{width:30px;min-height:44px;border:0;background:none;color:#99998c;touch-action:none;cursor:grab!important}.wb-sort svg{width:12px!important}.wb-item-number{font-size:13px;color:#7e9678;font-variant-numeric:tabular-nums}.wb-item-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:4px}.wb-item-main>svg{color:#777b69}.wb-item-main span{min-width:0}.wb-item-main strong{display:block;font-size:15px;overflow-wrap:anywhere}.wb-item-main small{display:block;font-size:12px;color:#8a8478;margin-top:4px}.wb-item-more{border:0;background:none;min-width:38px;height:44px}.wb-leg{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:48px;padding:5px 20px;text-align:left;color:#8a8478;font-size:12px!important;width:100%;box-sizing:border-box}
+.wb-leg-line{width:1px;align-self:stretch;background:#cecec2;margin-left:23px}
+.wb-leg-main{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;min-height:38px;cursor:pointer}
+.wb-leg-main>span:first-child{min-width:0;overflow-wrap:anywhere}
+.wb-leg-more{flex:none;display:flex;align-items:center;gap:3px;min-height:34px;padding:0 2px 0 6px;border:0;background:none;color:#a8a294;font:inherit;font-size:11px;cursor:pointer}
+.wb-leg-more i{font-style:normal}
+.wb-leg-caret{display:inline-block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;transition:transform .16s ease}
+.wb-leg-caret.is-open{transform:rotate(180deg)}
+.wb-leg-more:hover{color:#6b6558}
+.wb-leg-detail{flex:0 0 100%;margin:0;padding:2px 0 8px 34px;font-size:10px;line-height:1.7;color:#8a8478;overflow-wrap:anywhere}
+.wb-leg-detail[hidden]{display:none}.wb-add{display:block;width:100%;min-height:46px;margin-top:10px;background:none;border:1px dashed #bcbcaf;border-radius:10px;color:#7e9678}.wb-add:hover{background:#f4f0e8}.wb-pending{margin-top:25px;padding-top:20px;border-top:1px solid #ddd5c6}.wb-pending>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.wb-pending h2{font-size:15px}.wb-pending h2 small{font-size:12px;font-weight:400;color:#8a8478;margin-left:5px}.wb-pending>div>span{font-size:12px;color:#8a8478}.wb-pending article{display:flex;align-items:center;justify-content:space-between;padding:7px 0;gap:10px}.wb-pending article>span{display:flex;align-items:center;gap:10px}.wb-pending article strong{font-size:14px;font-weight:500}.wb-pending article svg{color:#80836e}.wb-pending article button{border:1px solid #ddd5c6;background:none;width:38px;height:38px;border-radius:8px;color:#7e9678}.wb-notes{margin-top:24px;display:grid;gap:10px}.wb-notes label{font-size:14px;font-weight:600}.wb-notes>button{justify-self:end;background:none;border:0;color:#7e9678;min-height:38px}.wb-issues{font-size:12px;color:#8a492b;line-height:1.6;margin-top:14px}.wb-footer{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 28px 8px 24px;border-top:1px solid #ddd5c6}.wb-status{font-size:12px;color:#8a8478;overflow-wrap:anywhere}.wb-status.error,.wb-dialog-error{color:#a43724}
+.wb-dialog{width:min(520px,calc(100vw - 28px));max-height:88dvh;padding:24px;border:0;border-radius:14px;background:#fffefb;color:#3b3833;box-shadow:0 16px 60px #3b383340;box-sizing:border-box}.wb-dialog::backdrop{background:#3b383360}.wb-dialog[open]{animation:wb-open .2s cubic-bezier(.16,1,.3,1)}.wb-dialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:16px}.wb-dialog h2{font-size:21px;margin:0}.wb-dialog header button{border:0;background:none;min-height:40px;color:#8a8478}.wb-dialog form{display:grid;gap:15px}.wb-dialog label{display:grid;gap:7px;font-size:13px;color:#8a8478}.wb-target{display:flex!important;align-items:center;gap:12px!important;margin-bottom:20px}.wb-target select{flex:1}.wb-types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.wb-types button{display:grid;justify-items:center;gap:13px;padding:18px 8px;background:#f4f0e8;border:0;border-radius:10px;color:#7e9678;min-height:90px}.wb-types span{font-size:14px;color:#3b3833}.wb-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.wb-item-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}.wb-item-actions button,.wb-dialog [data-manual],.wb-dialog [data-inherit]{background:none;border:0;min-height:44px;color:#7e9678}.wb-help{font-size:12px;color:#8a8478;line-height:1.6}.wb-dialog #wb-search{grid-template-columns:1fr auto}.wb-dialog #wb-search .wb-scope{grid-column:1/-1}.wb-dialog #wb-search button{border:0;border-radius:8px;background:#e8a87c;padding:10px 16px}.wb-search-results{font-size:13px;color:#8a8478;line-height:1.6;margin:16px 0}.wb-search-results>button{display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid #ddd5c6;background:none;padding:14px 0;width:100%;text-align:left}.wb-search-results>button>span:nth-child(2){flex:1}.wb-search-results strong,.wb-search-results small{display:block}.wb-search-results strong{color:#3b3833}.wb-search-results small{font-size:12px}.wb-people-list label{display:flex!important;align-items:center;gap:12px;padding:10px 0}.wb-people-list small{display:block}.wb-people-list input{min-height:20px!important}.wb-dialog-error{font-size:13px;line-height:1.5;margin-bottom:0}
+@keyframes wb-open{from{opacity:.4;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.wb-dialog[open]{animation:none}}
+@media(max-width:640px){body.is-workbench .topbar{height:56px;min-height:56px;padding:8px 16px}#workbench-area{height:calc(100dvh - 56px);min-height:460px}.wb-heading{left:18px;right:18px;top:18px}.wb-heading h1{font-size:23px}.wb-heading>button{font-size:12px!important;padding:7px 10px}.wb-map-source{left:18px;top:79px;max-width:70%;font-size:10px}.wb-map-tools{top:112px;right:16px}.wb-sheet{width:calc(100% - 20px);bottom:0;height:80dvh;border-radius:14px 14px 0 0}.wb-sheet-header{padding:0 14px}.wb-sheet-title{font-size:11px}.wb-tabs{gap:0}.wb-tabs button{padding:10px 12px;font-size:13px!important}.wb-tabs small{display:block;margin:2px 0 0;font-size:10px}.wb-content{padding:12px 14px 20px}.wb-footer{padding:10px 22px 10px 14px}.wb-footer .primary{font-size:13px!important;padding:10px 14px}.wb-status{font-size:10px}.wb-overview-heading{align-items:start;gap:10px}.wb-overview-heading h2{font-size:16px}.wb-overview-heading p{font-size:11px}.wb-overview-day{gap:12px}.wb-overview-day>span:first-child{width:48px}.wb-overview-day b{font-size:16px}.wb-overview-day strong{font-size:13px}.wb-day-summary{align-items:start}.wb-item{padding:5px;gap:5px}.wb-item-main{gap:8px}.wb-item-main strong{font-size:13px}.wb-item-main small{font-size:11px}.wb-item-more{min-width:30px}.wb-sort{width:24px}.wb-item-main>svg{width:18px!important}.wb-dialog{padding:20px}.wb-field-grid{gap:10px}}
+/* The editor owns the viewport rather than inheriting the document-page gutters. */
+body.is-workbench[data-view="edit"] .shell{width:100%;max-width:none;margin:0}
+body.is-workbench[data-view="edit"] .layout{padding:0;min-height:0}
+#workbench-area .wb-footer .primary{width:auto;flex:none;white-space:nowrap;display:inline-flex;justify-content:center}
+#workbench-area .wb-status{flex:1;min-width:0}
+
+#workbench-area [data-undo]{border:0;background:none;color:#8a8478;min-height:40px;padding:4px 8px;font-size:12px;flex:none}
+
+/* 屏幕这一格由外壳自己撑满，底边就压在视口底边上。
+   ------------------------------------------------------------
+   以前 #workbench-area 的高度写死成 `calc(100dvh - 56px)`（桌面 64），
+   默认顶栏正好那么高。但这一页有路径条，手机上顶栏是「48 呼吸 + 一行」= 88~96，
+   于是整块往下溢出 40px：底部那两条（地点 / 住宿 / 交通、撤销 / 确认行程）
+   被裁在屏外，页面本身又多出 40px 可滚 —— 手一滑它们就跟着走，看着完全不像固定。
+   现在让顶栏占它该占的，主区吃掉剩下的高度，两条永远是最后两行。 */
+body.is-workbench[data-view="edit"]{height:100dvh;overflow:hidden}
+body.is-workbench[data-view="edit"] .shell{display:flex;flex-direction:column;height:100dvh;max-width:none;margin:0;overflow:hidden}
+body.is-workbench[data-view="edit"] .topbar{flex:none}
+body.is-workbench[data-view="edit"] .layout{flex:1 1 auto;min-height:0;padding:0;overflow:hidden}
+/* `.layout` 的 display 被全站那条 `body[data-view]:not([data-view="pick"]) .layout{display:block!important}`
+   钉死成 block，所以这里不跟它抢 display：主区靠 height:100% 吃掉 layout 的高度就够了。 */
+body.is-workbench[data-view="edit"] #workbench-area{height:100%;min-height:0}
+
+/* Fixed bottom sheet: two resting heights, with scrolling confined to content. */
+.wb-sheet.is-resizing{transition:none;user-select:none}
+.wb-peek{display:none}
+.wb-sheet.is-collapsed .wb-footer,.wb-sheet.is-collapsed .wb-content{display:none}
+.wb-sheet.is-collapsed .wb-peek{display:block;margin:0;padding:12px 24px;color:#8a8478;font-size:13px;overflow:auto}
+.wb-sheet .wb-footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.wb-sheet.is-collapsed .wb-peek{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.wb-handle:hover .wb-handle-grip,.wb-handle:focus-visible .wb-handle-grip{background:#7e9678}
+@media(prefers-reduced-motion:reduce){.wb-sheet{transition:none}}
+/* The panel keeps its existing two heights. A short distance-aware settle
+   follows the hand; touching the handle during travel takes control at once. */
+@media(prefers-reduced-motion:no-preference){
+ .wb-sheet:not(.is-resizing){transition:height var(--wb-settle-duration,240ms) cubic-bezier(.18,.82,.25,1)}
+ .wb-handle .wb-handle-grip{transition:transform 150ms cubic-bezier(.2,.75,.25,1),background-color 150ms ease}
+ .wb-sheet.is-resizing .wb-handle .wb-handle-grip{transform:scaleX(1.12);background-color:#82988b}
+}
+
+/* 当天照片：现在长在准备清单的「当天备注」那一条里（按天存，一天 8 个），
+   跟旅途里按站的打卡互不相通 —— 那套在 journey-mode 里。 */
+.wb-media-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wb-media-actions>button{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;min-height:44px;background:none;border:1px solid #ddd5c6;border-radius:8px;color:#7e9678}
+.wb-media-actions>span{font-size:12px;color:#8a8478;font-variant-numeric:tabular-nums}
+.wb-content .wb-media-help{font-size:12px;margin:8px 0 12px}
+.wb-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
+.wb-media-grid figure{margin:0;min-width:0}
+.wb-media-grid figure>button{display:block;width:100%;border:0;padding:0;background:#f5f1e8;border-radius:8px;overflow:hidden}
+.wb-media-grid img,.wb-media-grid video{display:block;width:100%;height:120px;object-fit:cover;background:#f5f1e8;border-radius:8px}
+.wb-media-grid video{object-fit:contain}
+.wb-media-grid figcaption{display:flex;align-items:center;gap:8px;font-size:12px;color:#8a8478}
+.wb-media-grid figcaption>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-media-grid figcaption>button{border:0;background:none;min-height:44px;color:#7e9678;padding:8px}
+.wb-content .wb-media-status{margin:8px 0 0;font-size:12px}
+.wb-content .wb-media-status:empty{display:none}
+.wb-content .wb-media-status.error{color:#a43724}
+/* 点一下照片就地放大：弹窗里再开一层弹窗太重，摊开就够看清。 */
+.wb-media-grid figure.is-zoomed{grid-column:1/-1}
+.wb-media-grid figure.is-zoomed img,.wb-media-grid figure.is-zoomed video{height:min(48dvh,320px);object-fit:contain}
+/* Station records live above the map, using the existing persisted journal. */
+.wb-record{border:0;background:none;color:#7e9678;font-size:12px;min-height:44px;padding:6px 8px;flex:none}
+.wb-stop-dialog{width:min(660px,calc(100vw - 24px));overflow:auto}
+.wb-stop-dialog .place-detail{padding:0;min-height:0;background:none;border:0;box-shadow:none;color:#3b3833}
+.wb-stop-dialog .detail-summary h2{font-size:24px;margin:6px 0 20px}
+.wb-stop-dialog .detail-summary>p,.wb-stop-dialog .detail-facts span,.wb-stop-dialog .detail-address,.wb-stop-dialog .place-hours{font-size:13px;color:#8a8478}
+.wb-stop-dialog .detail-facts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wb-stop-dialog .detail-facts strong{display:block;font-size:18px;margin-top:6px;color:#3b3833}
+.wb-stop-dialog .stop-journal{--checkin-text:#3b3833;--checkin-muted:#8a8478;--checkin-line:#ddd5c6;--checkin-surface:#f4f0e8;--checkin-accent:#7e9678;color:#3b3833;border-top:1px solid #ddd5c6;margin-top:20px;padding-top:18px}
+.wb-stop-dialog .journal-toggle{display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer}
+.wb-stop-dialog .checkin-heading strong{color:#3b3833}.wb-stop-dialog .checkin-heading small{color:#8a8478}
+.wb-stop-dialog .journal-body{padding-top:16px}.wb-stop-dialog .checkin-facts{padding:16px;gap:18px}
+.wb-stop-dialog .actual-cost-field{position:relative;margin:0}.wb-stop-dialog .actual-cost-field input{width:100%;box-sizing:border-box;background:#fffefb;color:#3b3833;border:1px solid #b9bcae}
+.wb-stop-dialog .actual-cost-field>span{position:absolute;color:#8a8478}
+.wb-stop-dialog .stop-journal textarea{background:#fffefb;color:#3b3833;border:1px solid #b9bcae}
+.wb-stop-dialog .journal-upload{display:flex;align-items:center;background:#efede2;color:#3b3833;border:1px solid #b9bcae}
+.wb-stop-dialog .journal-save{background:#e8a87c;color:#3b3833;border:0;border-radius:10px;min-height:44px;padding:10px 20px}
+.wb-stop-dialog .journal-status{color:#7e9678}.wb-stop-dialog button{cursor:pointer}
+#wb-run-controls .run-banner{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#e6e9db;color:#3b3833;padding:14px;border-radius:12px;margin-bottom:18px}
+#wb-run-controls .run-banner>div{flex:1;min-width:150px}#wb-run-controls .run-banner strong,#wb-run-controls .run-banner span{display:block;font-size:13px}
+#wb-run-controls button,.wb-stop-dialog .date-buttons button{border:1px solid #c6c9b9;border-radius:8px;background:#fffefb;color:#3b3833;min-height:44px;padding:8px 12px}
+.wb-stop-dialog .inline-run{background:#e6e9db;padding:14px;border-radius:12px;margin:16px 0;color:#3b3833}.wb-stop-dialog .date-buttons{display:flex;flex-wrap:wrap;gap:8px}
+/* 打卡弹窗里的「多待 / 提前」，同笺注：小字、发丝线，不与主操作抢 */
+.wb-stop-dialog .run-shift summary{min-height:36px;font-size:12px;letter-spacing:.1em;color:#8a8478}
+.wb-stop-dialog .run-shift-body{padding:10px 0 2px}
+.wb-stop-dialog .run-shift-state{margin:0 0 10px;font-size:11.5px;letter-spacing:.06em;color:#8a8478}
+.wb-stop-dialog .run-shift-custom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.wb-stop-dialog .run-shift-field{display:flex;gap:8px;flex:1;min-width:180px}
+.wb-stop-dialog .run-shift-field input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #c6c9b9;
+  border-radius:8px;background:#fffefb;color:#3b3833;font-family:inherit;font-size:13px}
+.wb-stop-dialog .run-shift-field input:focus{outline:none;border-color:#b4553a}
+.wb-stop-dialog .run-shift-custom small{flex:1 1 100%;font-size:11px;color:#8a8478}
+@media(max-width:600px){.wb-stop-dialog .checkin-facts{grid-template-columns:1fr}.wb-item-main>svg{display:none}.wb-record{padding:6px;font-size:11px}}
+body[data-view="edit"] #stop-detail-dialog .place-detail{display:block}
+.wb-map-tools{max-width:calc(100% - 32px);flex-wrap:wrap;justify-content:flex-end}
+/* 这一排有五个按钮以后，flex 会把它们压扁、字挤到隔壁上。按内容宽度排，排不下整行换。 */
+.wb-map-tools button{flex:none;white-space:nowrap}
+.wb-location-status{position:absolute;right:25px;top:153px;max-width:min(440px,calc(100% - 50px));padding:8px 12px;margin:0;background:#fffefb;border-radius:8px;z-index:2}
+@media(max-width:640px){.wb-map-tools button{font-size:12px!important;padding:8px;min-height:44px}.wb-location-status{top:164px;right:16px;max-width:calc(100% - 32px)}}
+/* A small map detail window; opening it does not pan or zoom the map. */
+.wb-poi-detail{position:absolute;z-index:8;right:24px;top:166px;width:min(320px,calc(100% - 32px));max-height:calc(100% - 190px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:16px;background:#fffefb;border-radius:14px;box-shadow:0 10px 32px #3b38332b;color:#3b3833;scrollbar-width:thin}
+.wb-poi-detail header{display:flex;align-items:center;justify-content:space-between;gap:12px}.wb-poi-detail header h2{font-size:14px;margin:0;color:#8a8478;font-weight:500}.wb-poi-detail button{min-height:44px;border:1px solid #ddd5c6;border-radius:8px;background:#fffefb;padding:8px 12px}.wb-poi-detail header button{border:0;color:#7e9678;padding:8px}
+.wb-poi-body h3{font-size:20px;line-height:1.4;margin:8px 0 10px;overflow-wrap:anywhere}.wb-poi-body p{font-size:14px;line-height:1.6;margin:8px 0;overflow-wrap:anywhere}.wb-poi-body>p:first-of-type,.wb-poi-status{color:#8a8478}.wb-poi-status:empty{display:none}.wb-poi-body img{width:100%;height:116px;object-fit:cover;border-radius:8px;margin:4px 0}.wb-poi-body .primary{width:100%;margin-top:6px}
+@media(max-width:640px){.wb-poi-detail{right:12px;top:170px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 190px);padding:12px}}
+
+/* Date extension stays inline so unfinished item fields remain in place. */
+.wb-date-target{margin-bottom:20px}.wb-date-target .wb-target{margin-bottom:4px;min-width:0}.wb-date-target select{min-width:0}.wb-extend-dates summary{display:flex;align-items:center;min-height:44px;width:fit-content;color:#7e9678;font-size:13px;cursor:pointer}.wb-extend-fields{display:flex;align-items:end;gap:10px;padding-top:6px}.wb-extend-fields label{flex:1;min-width:0}.wb-extend-fields input{width:100%;min-width:0;box-sizing:border-box}.wb-extend-fields button{border:1px solid #ddd5c6;border-radius:9px;padding:8px 12px;min-height:44px;flex-shrink:0;background:#f4f0e8;color:#7e9678}.wb-extend-dates .wb-help,.wb-date-limit{margin:8px 0 0}.wb-extend-dates summary:focus-visible{outline:2px solid #7e9678;outline-offset:3px;border-radius:4px}
+@media(max-width:380px){.wb-extend-fields{flex-wrap:wrap}.wb-extend-fields label{flex-basis:100%}.wb-extend-fields button{width:100%}}
+
+/* 交通偏好：不单独占行，收进「当天出发」行内、同行人按钮旁边（说明挪到 title 提示）。 */
+.wb-transport-preference{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.wb-transport-preference label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:550;color:#686d62;cursor:pointer}
+.wb-transport-preference svg{width:16px;height:16px;color:#7e9678;flex-shrink:0}
+.wb-transport-preference select{width:88px;flex-shrink:0;font-size:13px}
+#workbench-area .wb-transport-preference select{min-height:36px;background:#faf8f3;border:1px solid #ddd5c6;border-radius:10px;padding:6px 10px;color:#3b3833}
+.wb-transport-preference select:focus-visible{outline:2px solid #7e9678;outline-offset:3px}
+/* 三个元素同排：当天出发贴左，交通偏好贴着同行人（最右），窄屏放不下时自动换行。 */
+.wb-day-summary{flex-wrap:wrap;row-gap:6px;margin-bottom:12px}
+.wb-day-summary .wb-transport-preference{margin-left:auto}
+.wb-route-notice{font-size:14px;line-height:1.65;padding:12px 14px;background:#f7eadf;border-left:3px solid #7e9678;border-radius:4px;color:#713d2a}
+
+
+.wb-route-details{padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid #deded3}
+.wb-route-details h3{font-size:16px;margin:0 0 6px;color:#3b3833}
+.wb-route-details p{font-size:12px;color:#686d62;line-height:1.6;margin:4px 0}
+.wb-route-details ol{padding-left:20px;margin:12px 0 0;font-size:14px;line-height:1.7;color:#454c3f}
+.wb-route-details li+li{margin-top:8px}
+
+/* 层级修正：地图上的状态条（定位权限未开启等）属于地图那一层，不能盖在底部行程面板之上。
+   .wb-sheet 原来没有 z-index，而 .wb-location-status 是 2，于是提示压着行程面板。
+   行程面板 = 4；地图的状态条与工具归回地图层（1）。地点详情是用户主动打开的小窗，仍在面板之上（8）。 */
+.wb-sheet{z-index:4}
+.wb-location-status{z-index:1}
+
+/* 跨省搜索时，同名地点靠省市区才能分辨；这条提示说明结果分布在多个城市。 */
+.wb-search-note{margin:0 0 4px;padding:8px 10px;border-radius:8px;background:#f4f0e8;color:#6b6558;font-size:12px;line-height:1.5}
+
+/* 「在哪个范围找」的三级级联：省 / 市 / 区一行三列，高度与「安排至」那一行相当，
+   不额外撑长弹窗。默认沿用行程的活动区域；区县留空即"只按城市查找"。 */
+.wb-scope{grid-column:1/-1;display:grid;gap:6px;margin-top:4px}
+.wb-scope-label{font-size:12px;color:#6b6558}
+.wb-scope-selects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wb-scope-selects select{width:100%;min-width:0}
+.wb-scope-hint{margin:0;font-size:12px;line-height:1.5;color:#6b6558}
+@media(max-width:640px){.wb-scope-selects{grid-template-columns:repeat(2,minmax(0,1fr))}.wb-scope-selects select[data-scope="district"]{grid-column:1/-1}}
+
+/* 添加安排的三个入口：钉在「撤销 / 保存」那行上方的一条，不随内容滚动。
+   （面板是 flex 竖排：内容 flex:1 + 本行 flex:none + footer flex:none。） */
+.wb-addbar{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 24px 0;background:#fffefb;border-top:1px solid #eee7da}
+.wb-addbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;border:1px solid #ddd5c6;border-radius:12px;background:#fbf9f4;color:#3b3833;font-size:13px}
+.wb-addbar button svg{width:18px;height:18px;color:#7e9678}
+.wb-addbar button:active{background:#f4f0e8}
+.wb-sheet.is-collapsed .wb-addbar{display:none}
+@media(max-width:640px){.wb-addbar{padding-left:14px;padding-right:14px;gap:6px}.wb-addbar button{min-height:52px}}
+
+/* 事项行里的「在地图上查看」：图标按钮，和「打卡」并排；点它把地图移到这个地点并打开详情卡。 */
+.wb-map-jump{border:0;background:none;color:#7e9678;flex:none;min-width:38px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.wb-map-jump svg{width:18px;height:18px}
+.wb-map-jump:disabled{opacity:.45}
+@media(max-width:640px){.wb-map-jump{min-width:32px}}
+
+/* 地图服务把「logo + 版权（含审图号）」固定在容器左下角，而且自带 z-index 160 —— 窄屏时它们会压在
+   底部行程面板的文字上。这两个标识是合规要求、必须始终可见，所以**不隐藏**：被面板遮住时由
+   `placeCredit()` 算出高度写进 `--wb-credit`，把它们顶到面板上沿；够宽时保持地图服务的默认位置。 */
+.wb-map .amap-logo{bottom:var(--wb-credit,1.5px)}
+.wb-map .amap-copyright{bottom:var(--wb-credit,1.8px)}
+/* 顶上去之后左下角这一行要让给版权，地图说明挪到右上角同行（≤640px 本来就放得下，不用动）。 */
+@media(min-width:641px){.wb-map.is-credit-raised .wb-map-source{left:auto;right:24px;top:auto;bottom:calc(var(--wb-credit,0px) + 24px)}}
+/* 第一段通勤的开关：开 = 用出发点算这一段与返程；关 = 不看出发点，当天直接从第 1 个地点开始。
+   关掉时整条通勤行会消失，所以这个开关本身就是那一段的"存在与否"。 */
+.wb-origin-toggle{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:10px 12px;border:1px solid #e9e2d4;border-radius:12px;background:#fbf9f4}
+.wb-origin-toggle>span{min-width:0}
+.wb-origin-pick{flex:1;min-width:0;display:block;padding:0;border:0;background:none;text-align:left;color:inherit;min-height:0!important}
+.wb-origin-pick strong{display:block;font-size:13px;font-weight:500;color:#3b3833}
+.wb-origin-pick small{display:block;margin-top:2px;font-size:11px;line-height:1.5;color:#8a8478;overflow-wrap:anywhere}
+.wb-origin-go{flex:none;font-size:12px;color:#7e9678}
+/* 「更改出发地」弹窗：省/市/区县一行三列 + 第四级搜索 */
+.wb-orig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wb-orig-grid label{display:block;font-size:12px;color:#8a8478}
+.wb-orig-grid select{margin-top:4px;font-size:13px!important}
+.wb-orig-search{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:4px}
+.wb-orig-search button{border:0;border-radius:8px;background:#e8a87c;padding:10px 16px;font-size:13px!important}
+.wb-orig-results{margin-top:8px;font-size:12px;color:#8a8478;line-height:1.6}
+.wb-orig-results p{margin:0}
+.wb-orig-result{display:block;width:100%;text-align:left;padding:9px 10px;border:1px solid #e9e2d4;border-radius:10px;background:#fffefb;margin-bottom:6px}
+.wb-orig-result.is-active{border-color:#7e9678;background:#f2f5ef}
+.wb-orig-result strong{display:block;font-size:13px;font-weight:500;color:#3b3833}
+.wb-orig-result small{display:block;margin-top:2px;font-size:11px;color:#8a8478;overflow-wrap:anywhere}
+@media(max-width:640px){.wb-orig-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wb-orig-grid label:last-child{grid-column:1/-1}}
+.wb-origin-toggle strong{display:block;font-size:13px;font-weight:500;color:#3b3833}
+.wb-origin-toggle small{display:block;margin-top:2px;font-size:11px;line-height:1.5;color:#8a8478;overflow-wrap:anywhere}
+.wb-switch{flex:none;width:40px;height:24px;min-height:24px;padding:0;border:1px solid #cfc8ba;border-radius:12px;background:#eae4d8;position:relative;transition:background 160ms ease,border-color 160ms ease}
+.wb-switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fffefb;border:1px solid #d8d0c0;transition:transform 160ms ease}
+.wb-switch[aria-checked="true"]{background:#7e9678;border-color:#6b8466}
+.wb-switch[aria-checked="true"]::after{transform:translateX(16px)}
+@media(max-width:640px){.wb-origin-toggle{gap:8px;padding:10px}}
+
+/* 地图详情卡里的「加入待安排」是主操作，独占一行。 */
+.wb-poi-detail [data-poi-add],.wb-poi-detail [data-poi-edit]{display:block;width:100%;margin-top:8px}
+
+/* 日期标签行：标签可以横向滚，右侧的「＋ 加一天」固定不动，永远看得到。 */
+.wb-tabrow{display:flex;align-items:center;gap:6px}
+.wb-tabrow .wb-tabs{flex:1;min-width:0}
+.wb-tab-add{flex:none;display:none;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;padding:0;border:1px dashed #c9c2b2;border-radius:10px;background:#fbf9f4;color:#7e9678}
+.wb-tab-add:not([hidden]){display:inline-flex}
+.wb-tab-add svg{width:16px;height:16px}
+.wb-tab-add:hover:not(:disabled){border-color:#7e9678;background:#f2f5ef}
+.wb-tab-add:disabled{opacity:.45}
+/* 日期标签右上角的删除角标：平时淡淡一枚 ×，悬停/聚焦才坐实；只删指定的那一天。 */
+.wb-tab-del{position:absolute;top:2px;right:3px;display:grid;place-items:center;width:16px;height:16px;padding:0;border-radius:50%;font-size:12px;line-height:1;color:var(--muted,#8a8478);background:transparent;opacity:.55;transition:opacity 160ms ease,color 160ms ease,background 160ms ease;user-select:none}
+[data-day]:hover .wb-tab-del,[data-day]:focus-visible .wb-tab-del,.wb-tab-del:focus-visible{opacity:1}
+.wb-tab-del:hover{color:var(--paper,#fffefb);background:var(--accent,#B4553A)}
+/* 拖着某一站的时候，别的那几天先淡淡显形：不显形，人不知道还能往这儿扔。 */
+.wb-sheet.is-sorting .wb-tabs button:not([aria-selected="true"]){outline:1px dashed #c3cdba;outline-offset:-3px;border-radius:9px}
+.wb-sheet.is-sorting .wb-tabs button:not([aria-selected="true"]) small{opacity:.7}
+/* 指针正停在那一天上：实心框 + 浅底，松手就落到这一天。 */
+.wb-tabs button.is-drop-day,.wb-sheet.is-sorting .wb-tabs button.is-drop-day{outline:2px solid #7e9678!important;outline-offset:-2px;border-radius:9px;background:#eef3ec;color:#3f5b3a!important}
+.wb-tabs button.is-drop-day::after{content:none}
+.wb-tabs button.is-drop-day small{color:#3f5b3a;opacity:1}
+@media(hover:none){.wb-tab-del{opacity:.75}}
+/* 加一天的勾选日历：纸面浮层，发丝线格子；勾哪几天加哪几天，跳着选自动转灵活出行 */
+.wb-daypick{position:fixed;z-index:60;width:288px;padding:12px 14px 10px;background:#fffdf8;border:1px solid #e3ddd0;border-radius:14px;box-shadow:0 18px 44px -22px rgba(31,29,26,.45);color:#1f1d1a;outline:none}
+.wb-daypick header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.wb-daypick header b{font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:15px;font-weight:600;letter-spacing:.02em}
+.wd-nav{width:30px;height:30px;border:0;background:none;color:#6f6a5e;font-size:17px;line-height:1;border-radius:8px;cursor:pointer}
+.wd-nav:hover{color:#1f1d1a;background:#f3efe6}
+.wd-week,.wd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.wd-week span{text-align:center;font-size:11px;color:#8a8478;letter-spacing:.08em;padding:2px 0}
+.wd-d{position:relative;height:34px;border:1px solid transparent;background:none;border-radius:10px;font-size:13px;font-variant-numeric:tabular-nums;color:#1f1d1a;cursor:pointer}
+.wd-d:hover:not(:disabled){background:#f3efe6}
+.wd-d.on{border-color:var(--accent,#B4553A);color:var(--accent,#B4553A);background:#f7ebe4;font-weight:600}
+.wd-d.gone{color:#c9c1b0;text-decoration:line-through;cursor:default}
+.wd-d.full{color:#c9c1b0;cursor:default}
+.wd-d .dot{position:absolute;left:50%;bottom:4px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:#6f6a5e}
+.wd-d.on .dot{background:var(--accent,#B4553A)}
+.wb-daypick footer{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid #e9e3d6}
+.wb-daypick footer small{font-size:11px;color:#8a8478;letter-spacing:.04em}
+.wb-daypick footer span{display:flex;justify-content:flex-end;gap:6px}
+.wd-cancel,.wd-add{white-space:nowrap}
+.wd-cancel{border:0;background:none;color:#6f6a5e;font-size:12px;letter-spacing:.06em;cursor:pointer;padding:6px 8px}
+.wd-cancel:hover{color:#1f1d1a}
+.wd-add{border:1px solid var(--accent,#B4553A);background:var(--accent,#B4553A);color:#fffefb;font-size:12px;letter-spacing:.06em;padding:6px 14px;border-radius:999px;cursor:pointer}
+.wd-add:disabled{opacity:.4;cursor:default}
+.wd-add:not(:disabled):hover{filter:brightness(1.06)}
+@media(max-width:640px){.wb-daypick{width:264px;padding:10px 10px 8px}.wd-d{height:31px;font-size:12px}}
+@media(max-width:640px){.wb-pin-badge svg{width:15px;height:15px}.wb-pin-name{max-width:104px;font-size:11px;padding:1px 6px}}
+
+/* ---------- 总览 = 入口按钮，不是标签 ----------
+   点它直接进旅途中视图（B 面），中间不再有那一屏「行程 / 记录 / 准备」。
+   它从 .wb-tabs（role=tablist）里搬出来了：tab 是位置，这个是一次跳转，
+   混在日期里既误导读屏软件，也让键盘 Tab 在同一个位置停两次。 */
+.wb-tabrow .wb-tab-journey{flex:none;display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:10px 12px 12px 2px;color:#8a8478;font-size:13px!important;letter-spacing:.08em;position:relative}
+.wb-tabrow .wb-tab-journey::after{content:'';position:absolute;right:2px;top:50%;width:1px;height:14px;margin-top:-7px;background:#e4ded1}
+.wb-tabrow .wb-tab-journey svg{width:13px;height:13px;color:var(--accent,#B4553A);opacity:.75}
+.wb-tabrow .wb-tab-journey:hover{color:#1f1d1a}
+.wb-tabrow .wb-tab-journey:hover svg{opacity:1}
+.wb-tabrow .wb-tab-journey:focus-visible{outline:1px solid var(--accent,#B4553A);outline-offset:-1px;border-radius:6px}
+.wb-sheet-tools{display:inline-flex;align-items:center;gap:10px;flex:none}
+/* 入口做成一枚小胶囊，而不是一行灰字：在面板收起后它是唯一还看得见的清单状态，
+   一行 11.5px 的文字读起来像说明，读不出一条待办。 */
+.wb-sheet-tools .wb-pack-open{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;min-height:0!important;padding:4px 9px 4px 7px!important;border-radius:999px;background:rgba(140,128,104,.075)!important;font-size:11.5px!important;letter-spacing:.04em;color:#57534a;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background 160ms ease,color 160ms ease}
+/* 进度环：未勾满时是一圈细环 + 赭色弧，勾满时变成一枚实心赭色印章盖着对勾。
+   这两个形态的区别要一眼能认出——它是在弹窗之外唯一能说明清单状态的东西。 */
+.wb-sheet-tools .wb-pack-ring{width:15px;height:15px;flex:none;overflow:visible;transition:color 180ms ease}
+.wb-sheet-tools .wb-pack-ring.is-done{color:var(--accent,#B4553A)}
+.wb-sheet-tools .wb-pack-text{display:inline-block;min-width:4.9em;text-align:left}
+.wb-sheet-tools .wb-pack-short{display:none}
+.wb-sheet-tools .wb-pack-open.is-ready{color:var(--accent,#B4553A)!important;background:rgba(180,85,58,.10)!important}
+.wb-sheet-tools .wb-pack-open:hover .wb-pack-ring:not(.is-done){color:#6f6a5e}
+.wb-sheet-tools .wb-pack-open:hover{color:#1f1d1a!important;background:rgba(140,128,104,.14)!important}
+.wb-sheet-tools .wb-pack-open.is-ready:hover{color:#8f3f27!important;background:rgba(180,85,58,.16)!important}
+.wb-empty-day{font-size:13px;color:#8a8478;padding:24px 0}
+/* 「查看排程提醒」：内容区最后一行的一条安静横线。展开就是这几条，没有别的。
+   它没有第二个入口 —— 没展开时只写条数，展开才把话摊开。 */
+.wb-issues{margin-top:18px;border-top:1px solid #ede7da;padding-top:4px}
+.wb-issues>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:12.5px;color:#7e9678;cursor:pointer;list-style:none}
+.wb-issues>summary::-webkit-details-marker{display:none}
+.wb-issues>summary::after{content:'';width:6px;height:6px;margin-left:2px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform 180ms ease}
+.wb-issues[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.wb-issues>summary:hover{color:#3b3833}
+.wb-issues>ul{list-style:none;margin:2px 0 4px;padding:0;display:grid;gap:10px}
+.wb-issues>ul>li{position:relative;padding-left:14px;font-size:12.5px;line-height:1.75;color:#6f6a5e;overflow-wrap:anywhere}
+.wb-issues>ul>li::before{content:'';position:absolute;left:2px;top:.72em;width:4px;height:4px;border-radius:50%;background:#c9c0ab}
+
+
+/* ---------- 准备清单（全程，不属于某一天） ---------- */
+.wb-pack{width:min(560px,calc(100vw - 28px));padding:24px 24px 20px}
+.wb-pack-body{max-height:min(64dvh,560px);overflow:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#d3cdbf transparent}
+.wb-pack-head{display:flex;align-items:start;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid #ddd5c6}
+.wb-pack-head p{margin:0;max-width:36ch;font-size:12px;line-height:1.7;color:#8a8478}
+.wb-pack-head strong{font-size:22px;font-weight:550;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;color:#3b3833}
+.wb-pack-head strong small{display:block;margin-top:2px;font-size:10.5px;font-weight:400;letter-spacing:.08em;color:#8a8478;text-align:right}
+.wb-pack-templates{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.wb-pack-templates button{min-height:36px;padding:6px 11px;border:1px solid #ddd5c6;border-radius:999px;background:#fffefb;color:#3b3833;font-size:12.5px}
+.wb-pack-templates button:disabled{opacity:.38}
+.wb-pack-group{margin:18px 0 2px;font-size:10.5px;font-weight:500;letter-spacing:.16em;color:#8a8478}
+.wb-pack-list{list-style:none;margin:0;padding:0}
+.wb-pack-list li{position:relative;overflow:hidden;border-bottom:1px solid #ede7da}
+/* 一行两层：下面是「删除」，上面那层平时完全盖住它，手指一横才让开。 */
+.wb-pack-row{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:8px 0;background:#fffefb;touch-action:pan-y;transition:transform 200ms cubic-bezier(.16,1,.3,1)}
+.wb-pack-row.is-swiping{transition:none}
+.wb-pack-del{position:absolute;right:0;top:0;bottom:0;width:86px;border:0;border-radius:0;background:#a43724;color:#fff;font-size:12.5px;letter-spacing:.06em;cursor:pointer}
+.wb-pack-list label{flex:1;display:flex;align-items:center;gap:12px;min-width:0;cursor:pointer}
+.wb-pack-list input[type=checkbox]{flex:none;width:19px;height:19px;min-height:19px!important;margin:0;accent-color:#7e9678}
+.wb-pack-list strong{display:block;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.wb-pack-list small{display:block;font-size:11.5px;line-height:1.5;color:#8a8478;overflow-wrap:anywhere}
+.wb-pack-list .is-packed strong{color:#a8a294;text-decoration:line-through}
+.wb-pack-list .wb-pack-row>button{border:0;background:none;color:#7e9678;font-size:12px;min-height:34px;padding:4px 6px}
+.wb-pack-list li>.wb-pack-del{position:absolute;right:0;top:0;bottom:0;width:86px;padding:0;border:0;border-radius:0;background:#a43724;color:#fff;font-size:12.5px;letter-spacing:.06em;text-align:center;cursor:pointer}
+/* 「第 N 天」那一节最前面的一条：当天备注。跟下面的物品同一副长相，
+   右边那枚按钮摊开才是字和照片；勾上 = 这一天看过了，跟物品一起算进度。 */
+.wb-pack-memo{border-bottom:1px solid #ede7da}
+.wb-pack-memo label{flex:1;display:flex;align-items:center;gap:12px;min-width:0;cursor:pointer}
+.wb-pack-memo input[type=checkbox]{flex:none;width:19px;height:19px;min-height:19px!important;margin:0;accent-color:#7e9678}
+.wb-pack-memo strong{display:block;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.wb-pack-memo small{display:block;font-size:11.5px;line-height:1.5;color:#8a8478;overflow-wrap:anywhere}
+.wb-pack-memo small em{font-style:normal;margin-left:6px;color:#b3ab99}
+.wb-pack-memo.is-packed strong{color:#a8a294;text-decoration:line-through}
+.wb-pack-memo-toggle{flex:none;border:1px solid #ddd5c6;border-radius:999px;background:none;color:#7e9678;font-size:11.5px;min-height:32px;height:32px;padding:0 12px;white-space:nowrap}
+.wb-pack-memo-toggle[aria-expanded=true]{background:#f4f0e8;color:#5f7a5a;border-color:#d3c9b4}
+.wb-pack-memo-body{display:grid;gap:12px;padding:2px 0 16px}
+/* 这一格是个 label（点字就聚焦到 textarea），但得按上下两行排 ——
+   上面那条 .wb-pack-memo label 是横排的，选择器更重，这里必须带上父级。 */
+.wb-pack-memo .wb-pack-memo-field{display:grid;align-items:start;gap:6px;font-size:11.5px;color:#8a8478;cursor:default}
+.wb-pack-memo .wb-pack-memo-field>span{display:block}
+.wb-pack-memo-field textarea{width:100%;min-height:86px;padding:10px 12px;border:1px solid #e4dfd6;border-radius:10px;background:#fffefb;font:inherit;font-size:13.5px;line-height:1.75;color:#3b3833;resize:vertical}
+.wb-pack-memo-field textarea:focus{outline:none;border-color:#c9c0ab;box-shadow:0 0 0 3px rgba(180,85,58,.08)}
+.wb-pack-memo-body .wb-media-actions>button svg{width:15px;height:15px;flex:none}
+.wb-pack-memo-body .wb-media-help{margin:0;font-size:11.5px;color:#8a8478}
+.wb-pack-memo-body .wb-media-status{margin:0;font-size:11.5px;color:#8a8478}
+.wb-pack-memo-body .wb-media-status:empty{display:none}
+.wb-pack-memo-body [data-memo-retry]{justify-self:start;border:0;background:none;color:#7e9678;font-size:12px;min-height:36px;padding:0}
+.wb-pack-empty{margin:16px 0;font-size:13px;color:#8a8478}
+.wb-pack-form-wrap{margin-top:16px;border-top:1px solid #ddd5c6}
+.wb-pack-form-wrap>summary{display:flex;align-items:center;min-height:46px;font-size:12.5px;color:#7e9678;cursor:pointer}
+.wb-pack-form{display:grid;gap:12px;padding:4px 0}
+.wb-pack-form label{display:grid;gap:6px;font-size:12px;color:#8a8478}
+.wb-pack-pair{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.wb-pack-form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wb-pack-form-actions .primary{width:auto;min-height:42px;margin:0;padding:0 18px;font-size:14px}
+.wb-pack-form-actions button:not(.primary){border:0;background:none;color:#8a8478;font-size:12px;min-height:40px;padding:4px 8px}
+.wb-pack-error{margin:10px 0 0;font-size:12px;line-height:1.6;color:#a43724}
+.wb-pack-error:empty{display:none}
+.wb-pack-error-line{margin:12px 0 4px;font-size:12px;color:#a43724}
+.wb-pack-footnote{margin:14px 0 0;font-size:11.5px;line-height:1.6;color:#8a8478}
+/* 进旅途那条拦截：只在「还差几件」的时候露出来；勾完最后一件它自己变成「进旅途」。 */
+.wb-pack-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 14px;margin-top:14px;padding-top:14px;border-top:1px solid #ddd5c6}
+.wb-pack-foot[hidden]{display:none}
+.wb-pack-foot p{margin:0;display:grid;gap:2px}
+.wb-pack-foot strong{font-size:13.5px;font-weight:550;color:#3b3833;font-variant-numeric:tabular-nums}
+.wb-pack-foot small{font-size:11.5px;line-height:1.5;color:#8a8478}
+.wb-pack-foot div{display:flex;flex:none;gap:8px;margin-left:auto}
+.wb-pack-foot button{width:auto;min-height:38px;padding:0 15px;border:1px solid #ddd5c6;border-radius:999px;background:#fffefb;color:#57534a;font-size:12.5px;letter-spacing:.02em}
+.wb-pack-foot button.primary{border-color:transparent;background:#b4553a;color:#fff}
+.wb-pack-foot button.primary:hover{background:#9d482f}
+@media(max-width:640px){
+ .wb-sheet-tools .wb-pack-text{min-width:0}
+ .wb-sheet-tools .wb-pack-long{display:none}
+ .wb-sheet-tools .wb-pack-short{display:inline}
+ .wb-tabrow .wb-tab-journey{padding:10px 10px 12px 0;font-size:12px!important}
+ .wb-pack{padding:20px 18px 16px}
+ .wb-pack-head strong{font-size:19px}
+ .wb-pack-pair{grid-template-columns:1fr 1fr}
+}
+
+/* 随记 / 花费：两个入口两个弹层，各自只摆自己那一项。
+   完整打卡（A 面与「拍照打卡」）仍是原来那张折叠卡，不受这里影响。 */
+.wb-stop-dialog header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 标题一长，关闭会被挤成竖排两行 */
+.wb-stop-dialog header [data-close-record]{flex:none;white-space:nowrap}
+.wb-stop-dialog .stop-journal.is-focus{display:block;margin:0;padding:0;border-top:0}
+/* style.css 有 .stop-journal:not([open])>.journal-body{display:none}，简版不是 details，得把这条压回去 */
+html body .wb-stop-dialog .stop-journal.is-focus>.journal-body{display:block;padding-top:0}
+/* 评分撤掉后「完整卡」只剩金额一项，不能再按两栏排、空掉右半格 */
+.checkin-facts.is-single{grid-template-columns:1fr}
+.wb-stop-dialog .checkin-facts.is-solo{grid-template-columns:1fr}
+.wb-stop-dialog .checkin-cost.is-solo{padding-top:0;border-top:0}
+.wb-stop-dialog .checkin-cost.is-solo .actual-cost-label{margin:0 0 10px;font-size:12px;letter-spacing:.14em;color:#8a8478}
+.wb-stop-dialog .checkin-cost.is-solo .actual-cost-field{max-width:none;margin:0}
+.wb-stop-dialog .checkin-cost.is-solo .actual-cost-field input{height:64px;padding-left:38px;font-size:26px;font-weight:600;letter-spacing:.01em}
+.wb-stop-dialog .checkin-cost.is-solo .actual-cost-field>span{top:16px;left:15px;font-size:20px}
+.wb-stop-dialog .stop-journal.is-focus .checkin-memory{margin-top:24px}
+.wb-stop-dialog .stop-journal.is-focus .checkin-memory>label{margin:0 0 10px;font-size:12px;letter-spacing:.14em;color:#8a8478;font-weight:500}
+/* 输入中的框只要一圈：默认的 outline + 边框同时变红会叠成双重线，放大了更明显 */
+.wb-stop-dialog .checkin-cost.is-solo .actual-cost-field input:focus{outline:none;border-color:#b4553a;box-shadow:0 0 0 3px #b4553a1f}
+.wb-stop-dialog .stop-journal.is-focus textarea:focus{outline:none;border-color:#b4553a;box-shadow:0 0 0 3px #b4553a1f}
+@media(max-width:600px){
+ .wb-stop-dialog .checkin-cost.is-solo .actual-cost-field input{height:58px;font-size:24px;padding-left:34px}
+ .wb-stop-dialog .checkin-cost.is-solo .actual-cost-field>span{top:14px;left:13px;font-size:18px}
+}
+
+/* 金额输入：去掉原生上下箭头，这一格是给手指敲数字的 */
+.wb-stop-dialog input[type=number]::-webkit-inner-spin-button,
+.wb-stop-dialog input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* 打卡留文：像发一条朋友圈。上面写字，下面铺三列方图，最后一格是拍摄入口。
+   照片选了就传，所以这里没有「上传」按钮，也没有待保存状态；文字仍要按保存。 */
+.wb-stop-dialog .memo-compose{display:flex;flex-direction:column;gap:14px}
+/* 权重压过 style.css 里 input/textarea 的通用外观：这一页的文字是「朋友圈正文」，不是表单 */
+html body .wb-stop-dialog textarea.memo-text{box-sizing:border-box;width:100%;min-height:62px;padding:0;margin:0;
+ border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+ font-family:inherit;font-size:15.5px;line-height:1.75;color:#3b3833;resize:none}
+.wb-stop-dialog .memo-text::placeholder{color:#a09a8c}
+.wb-stop-dialog .memo-text:focus{outline:none}
+.wb-stop-dialog .memo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wb-stop-dialog .memo-cell{position:relative;aspect-ratio:1/1;margin:0;border-radius:10px;overflow:hidden;background:rgba(140,128,104,.09)}
+.wb-stop-dialog .memo-open{display:block;width:100%;height:100%}
+.wb-stop-dialog .memo-cell img,.wb-stop-dialog .memo-cell video{width:100%;height:100%;object-fit:cover;display:block}
+/* 按住一张挪位置：先按住 260ms 才算要拖（见 app.js），在那之前手指照旧滚页面 */
+.wb-stop-dialog .memo-cell[data-media]{touch-action:manipulation;cursor:grab}
+.wb-stop-dialog .memo-cell[data-media] img,.wb-stop-dialog .memo-cell[data-media] video{-webkit-user-drag:none;user-select:none}
+.wb-stop-dialog .memo-cell.is-pressed{outline:2px solid rgba(180,85,58,.55);outline-offset:-2px}
+.wb-stop-dialog .memo-cell.is-dragging{cursor:grabbing;opacity:.45;pointer-events:none}
+.wb-stop-dialog .memo-cell img,.wb-stop-dialog .memo-cell video{transition:transform .12s}
+.wb-stop-dialog .memo-cell.is-dragging img,.wb-stop-dialog .memo-cell.is-dragging video{transform:scale(.96)}
+/* 目标格用 outline 而不是 inset 阴影：照片是不透明的，阴影会被它整个盖住 */
+.wb-stop-dialog .memo-cell.is-drop-target{outline:2px solid #b4553a;outline-offset:-2px}
+.wb-stop-dialog .memo-del{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:22px;height:22px;padding:0;
+ border:0;border-radius:50%;background:rgba(24,21,17,.55);color:#fff;font-family:inherit;font-size:14px;line-height:1;cursor:pointer}
+.wb-stop-dialog .memo-del:hover{background:rgba(24,21,17,.8)}
+/* 两枚正方形入口：拍摄 / 上传图片。各占一格，不铺满整行 —— 它是九宫格的头两格。 */
+.wb-stop-dialog .memo-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+ padding:0;border:1px dashed rgba(140,128,104,.42);background:rgba(140,128,104,.05);color:#807a6d;
+ font:inherit;font-size:11.5px;letter-spacing:.06em;cursor:pointer;transition:.18s}
+.wb-stop-dialog .memo-add:hover{border-color:#b4553a;color:#b4553a;background:rgba(180,85,58,.055)}
+.wb-stop-dialog .memo-add:focus-visible{outline:2px solid #b4553a;outline-offset:-2px}
+.wb-stop-dialog .memo-add-ico{display:grid;place-items:center;line-height:0}
+.wb-stop-dialog .memo-add svg{width:23px;height:23px;color:#b4553a;opacity:.72}
+.wb-stop-dialog .memo-add:hover svg{opacity:1}
+.wb-stop-dialog .memo-add input{position:absolute;width:1px;height:1px;opacity:0}
+.wb-stop-dialog .memo-add:focus-within{outline:2px solid #b4553a;outline-offset:2px}
+.wb-stop-dialog .memo-hint{margin:0;font-size:11px;letter-spacing:.03em;color:#8a8478}
+
+/* 拍摄：整屏一间「温柔的暗房」—— 暖米白底，中间一张正方形取景，四角圆，
+   底下两排：场景 → 快门。补光是打在画面上的光，不是框外一圈。 */
+.memo-camera{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;
+ border:0;overflow:hidden;background:#ebe3d3;color:#3b342c;
+ --mc-p:0;--mc-c1:transparent;--mc-c2:transparent;--mc-c3:transparent;--mc-hue:#fff1e0;
+ /* 框外那圈灯：管身多粗从 --led-w 推，但**实际画出来多粗由空地决定** ——
+    --led-room 是左右空地、--led-room-y 是上下空地，都由 JS 现量。
+    灯带只能长在框外，到边就停：灯再粗也不能压到画面上去。
+    这条灯带紧贴画面，中间不再留缝 —— 那道缝本来就是灯照不到、
+    又非要在框外亮着的地方，留过之后看着像画面外面另加了一道黄边。 */
+ --led-w:14px;--led-room:10px;--led-room-y:14px;
+ /* 横向和纵向各算各的粗细。**这两条必须分开**：
+    取景框宽 100vw-20px，左右空地只剩各 10px —— 横向早就没有余量了，
+    滑块再怎么拉，左右也只长到这 10px。
+    纵向不一样：框上下各有上百像素空地。滑块 0→100 走的就是这块空地
+    （JS 把 --led-room-y 量出来，再按它反算 --led-w），推到底正好贴边。
+    所以「把发光模块做大」只有纵向这一头做得动，横向是满的。 */
+ --led-vx:min(var(--led-w),var(--led-room));
+ --led-vy:min(var(--led-w),var(--led-room-y));
+ /* 灯的亮度和光晕由 paintGlow 现算。兜底就是「没通电」：没有管身、没有晕、画面不被照亮。 */
+ --led-core:transparent;--led-halo:transparent;--led-halo-soft:transparent;
+ --led-fill3:transparent;--led-fill4:transparent}
+.memo-camera::backdrop{background:#ebe3d3}
+
+/* 光打在画面上，不在框外面 —— 这是「看得出是哪种光」的前提。
+   三种形态各占一层，screen 混合负责提亮而不是盖一层灰：环形是贴边的一圈，
+   柔光是整片中间最亮，条形是从顶上压下来的一条。抓帧时 canvas 只拷 video，光不进照片。 */
+.memo-camera .mc-glow{position:absolute;inset:0;z-index:2;pointer-events:none;
+ mix-blend-mode:screen;opacity:0;transition:opacity .22s}
+.memo-camera.is-lit .mc-glow{opacity:1}
+.memo-camera .mc-glow i{position:absolute;inset:0;display:block;opacity:0;transition:opacity .22s}
+.memo-camera.is-lit[data-glow="ring"] .mc-glow i[data-g="ring"],
+.memo-camera.is-lit[data-glow="wash"] .mc-glow i[data-g="wash"],
+.memo-camera.is-lit[data-glow="bar"] .mc-glow i[data-g="bar"]{opacity:1}
+/* 环形光：屏幕上这一层只做一件事 —— **贴着框内沿的一圈反光**。
+   它不给画面铺底色。以前这里是一条从中心就开始加浓的渐变（中心 0.68），
+   整幅画面被洗成一层黄，用户说的「漫射」就是它：灯带明明只贴在边上，
+   光却把整个容器填满了，连人脸都蒙着。
+   但也**不许把光调暗**：不是「光弱一点就不算漫射」。灯该多亮还多亮，
+   只是要把这股亮度压在贴边的一圈里 —— 所以这里是五层同色内阴影叠出来的：
+   最贴边一层是零模糊的实心线，往下一层实心亮线，再往外两层把亮度顺着边衰减下去，
+   衰减带加起来 40px 上下，画面中间那一大块依旧一个像素都不动。
+   中心是相机的画面，不该被这盏灯改色；框沿要的是「最大程度的反光」。
+
+   **最贴边那层为什么必须是零模糊的**：带模糊的层里掺着画面本色，
+   不管系数怎么加，贴边也只能到一个掺了绿的中间色 —— 那就是「一节一节往上拔」
+   拔不动的真正原因（三次都在调系数，而系数到 78% 就已经吃掉九成余量）。
+   零模糊的实心层不掺画面，亮度直接等于灯色本身：滑块拉到顶，贴边就是灯色，
+   再往上没有空间了。这才是这一圈能到的顶，而且顶到哪儿由人的手决定 ——
+   它读的还是 --led-fill4，跟亮度滑块同一条线，不是写死的恒亮边。 */
+.memo-camera .mc-glow i[data-g="ring"]{
+ background:none;
+ box-shadow:inset 0 0 0 2px var(--led-fill4),
+  inset 0 0 2px 0 var(--led-fill4),
+  inset 0 0 10px 0 var(--led-fill4),
+  inset 0 0 28px -4px var(--led-fill3),
+  inset 0 0 60px -20px var(--led-fill3)}
+.memo-camera .mc-glow i[data-g="wash"]{
+ background:radial-gradient(74% 62% at 50% 46%,var(--mc-c1) 0%,var(--mc-c2) 42%,var(--mc-c3) 74%,transparent 96%)}
+.memo-camera .mc-glow i[data-g="bar"]{
+ background:linear-gradient(to bottom,var(--mc-c1) 0%,var(--mc-c2) 16%,var(--mc-c3) 36%,transparent 64%)}
+
+.memo-camera .mc-stage{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,calc(-50% - var(--mc-shift)));
+/* 取景框宽高由画幅决定：横着要卡住屏宽，竖着要卡住屏高 —— 所以两个方向都算一遍取小的那个。
+   左右只留 10px：这一页中间就是画面。
+   **这里不扣灯带**：灯是画在框外面的，让不让位由它自己解决（见 .mc-leds），
+   一旦把灯带算进宽高，滑块一动画面就跟着缩一圈 —— 划灯变成了缩放。
+   竖向那 308px 是顶栏 + 出给灯带的一条余量（44）+ 画幅那一排 + 快门 + 两段缝，
+   量出来的：H/2-30 是框心，框底要依次让出「灯带 → 8px 缝 → 画幅 28 → 缝 → 快门 76 → 底边 32」，
+   反过来就是这条。
+   **灯带能长多厚不再由这条预算决定**：纵向厚度是 paintGlow 按「框到顶栏、到快门还剩多少」
+   现量的（--led-room-y），量出来多少就长多少，长不过去。这条只留一条固定余量给竖框，
+   免得 9:16 时框长得太满、画幅排贴着快门。 */
+ width:min(calc(100vw - 20px), calc((100dvh - 308px) * var(--frame-ar,1)));
+ aspect-ratio:var(--frame-ar,1);
+ transition:width .22s}
+/* 摊开补光面板时，取景框一动不动 —— 面板是浮在画面之上的另一层，
+   不是把画面挤小一块再塞进去。框一缩，人就得分神去认「这还是刚才那个构图吗」。
+   只有矮屏（667 那档）才往上让一段：面板 246 高，正好压在脸上。
+   让的是位置，不是大小 —— 框该多大还是多大。
+   让多少由 paintGlow 现算后写成 px：抬完必须还给灯带留出上方那一截，
+   不然框顶顶到屏幕边，灯带整条溢出成「被裁掉的一条」（571 那档实测溢出 24px）。
+   这里留一条算式只是首帧兜底 —— 计算属性读不到 max()/calc() 的结果，JS 只认 px。 */
+.memo-camera{--mc-shift:30px;--tune-lift:max(0px,calc(402px - 50dvh))}
+.memo-camera.is-tuning .mc-stage{transform:translate(-50%,calc(-50% - var(--mc-shift) - var(--tune-lift,0px)))}
+
+/* 灯：取景框外面一整圈闭合的矩形灯管，把画面整个包起来 —— 不是一颗颗排开的灯珠。
+   灯管本体就是这条描边（管身就是灯色）。粗细由面板里那条滑块给，**只管灯，不管取景框**：
+   滑块一动，这圈灯变粗，取景框一像素都不动。灯先往外长到贴住屏幕边
+   （--led-room 是 JS 现量的空地），到边就停 —— 不再往画面里包。
+
+   **灯带只占框外那圈空地，绝不压进画面**：可见粗细就是 min(滑块粗细, 那边空地)。
+   以前 border 写死滑块粗细、外扩却卡在空地上，多出来的二十几像素整个盖在画面里，
+   看着就是「取景框外面又裹了一圈黄胶带」，光当然像漏出来的。
+   现在外扩量和画出来的粗细是同一对数（--led-vx / --led-vy），框内边到画面边只差一道缝。
+
+   **上下比左右粗是刻意的**：手机竖拿时取景框宽度已经吃满，左右只剩各十来像素；
+   上下还有一大片空地，不拿来做灯就白空着。四边各用各的宽度，一条边框照样首尾相连，
+   只是上下那两条更厚 —— 这一圈灯的分量就压在纵向上了。
+
+   四角跟着取景框的圆角走，两头自然接上，是连着的一条，不是四截拼起来。
+   横竖不同宽，圆角也分横竖两个半径（`/` 前面是水平、后面是垂直），
+   否则角落会鼓成一个怪角。
+
+   **光一律不外扩**：这一圈就是全部的发光面积，外面不再散雾。
+   以前那两层大半径外阴影是照着「真实灯管会往空气里漫射」画的，
+   在手机上就是一圈糊到屏幕边的彩色雾，把画面压得脏。灯带要的就是干净的一条灯，
+   能量全落在这个矩形里：管身自己的颜色 + 一道贴着画面内沿的反光（inset 那层）。 */
+.memo-camera .mc-leds{
+ position:absolute;z-index:4;pointer-events:none;
+ left:calc(-1 * var(--led-vx));
+ right:calc(-1 * var(--led-vx));
+ top:calc(-1 * var(--led-vy));
+ bottom:calc(-1 * var(--led-vy));
+ border-width:var(--led-vy) var(--led-vx);
+ border-style:solid;
+ border-color:var(--led-core);
+ border-radius:calc(24px + var(--led-vx)) / calc(24px + var(--led-vy));
+ /* 反光只留贴着画面那一圈：14px 就够。以前 blur 跟着灯带粗细走，
+    灯越粗光越往画面里糊，中间那张脸都被糊上一层。
+    薄归薄，亮不能省：贴着边这两层就是这个亮度能到的顶，再往里才允许衰减。 */
+ box-shadow:inset 0 0 14px 0 var(--led-halo-soft),
+  inset 0 0 3px 0 var(--led-halo);
+ /* 通电的灯管比一条灰描边更实：颜色本身是「亮着的」，不是「刷上去的」。 */
+ filter:brightness(1.3) saturate(1.55);
+ transition:border-color .18s,box-shadow .18s,filter .18s}
+/* 拍完那一层、以及打不开摄像头时，取景框都不在了，灯也跟着收。 */
+.memo-camera.is-shot .mc-leds,
+.memo-camera.is-failed .mc-leds{opacity:0}
+
+/* 取景框：正方形，四角圆。阴影压到很轻 —— 这一页要的是通透，不是卡片浮起来。
+   `container-type:size` 是为了让画面里那层光按框的短边算半径（cqmin）；
+   框自己的尺寸由 inset 定死，不会因为这一句跟着内容涨。 */
+.memo-camera .mc-frame{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:#1a1714;
+ container-type:size;
+ /* 这里原本有一层「灯带漏进缝里」的外发光。它在框外，属于外泄的那一部分 ——
+    灯带和画面之间那道 2px 缝就是缝，不发光。灯只在灯带这个矩形里亮。 */
+ box-shadow:0 1px 2px rgba(96,80,58,.10),0 14px 34px -20px rgba(96,80,58,.34)}
+.memo-camera .mc-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1a1714}
+.memo-camera.is-front .mc-frame video{transform:scaleX(-1)}
+.memo-camera.is-busy .mc-frame video{opacity:.72}
+
+/* 九宫格：帮着把主体放在交点上。白线提亮、暗描边压一道，
+   亮画面和暗画面上都看得见；不吃点击 —— 取景不该被几根线挡住。 */
+.memo-camera .mc-grid{position:absolute;inset:0;z-index:3;pointer-events:none}
+.memo-camera .mc-grid i{position:absolute;display:block;background:rgba(255,255,255,.42);
+ box-shadow:0 0 1px rgba(0,0,0,.3)}
+.memo-camera .mc-grid i:nth-child(1){left:33.333%;top:0;bottom:0;width:1px}
+.memo-camera .mc-grid i:nth-child(2){left:66.666%;top:0;bottom:0;width:1px}
+.memo-camera .mc-grid i:nth-child(3){top:33.333%;left:0;right:0;height:1px}
+.memo-camera .mc-grid i:nth-child(4){top:66.666%;left:0;right:0;height:1px}
+
+/* 画幅：取景框下沿那一排。选中的那枚填白 —— 它改的是「拍多大一块」，不是滤镜，
+   所以不发光、不变色，只是让「现在选的是哪个」一眼看得出来。
+   间距写死：跟着灯带粗细走的话，滑块一拉，这一排也跟着往下漂。 */
+/* 画幅那排要在**灯带外面**：纵向灯带多厚，它就往下让多少，再加 8px。
+   （这一排长在框底下，读的是纵向那个数 --led-vy，跟左右宽度无关。）
+   写死 14px 的那一版只够 10px 的空地，宽屏上灯带长到二十几像素，
+   这排就被压在灯带底下，只从边上露出半颗白胶囊 —— 看着像快门旁边多了个怪东西。
+   z-index 也提到灯带之上：位置算得再准，也不该靠运气。 */
+.memo-camera .mc-ratios{position:absolute;z-index:5;left:0;right:0;
+ top:calc(100% + var(--led-vy) + 8px);
+ display:flex;justify-content:center;gap:6px}
+.memo-camera .mc-ratio{height:28px;padding:0 10px;border:0;border-radius:999px;background:transparent;
+ color:#8d8478;font-family:inherit;font-size:12px;letter-spacing:.04em;cursor:pointer;transition:.14s}
+.memo-camera .mc-ratio[aria-pressed="true"]{background:#fffdf7;color:#4a4137;
+ box-shadow:0 1px 4px -1px rgba(96,80,58,.34)}
+/* 摊开调色台、挑纸边、拍完、打不开摄像头 —— 这几档都不在构图，那一排就先收起来。 */
+.memo-camera.is-tuning .mc-ratios,
+.memo-camera.is-picking .mc-ratios,
+.memo-camera.is-shot .mc-ratios,
+.memo-camera.is-failed .mc-ratios{display:none}
+
+/* 补光面板：一张调色台。左边是色盘（角度是色相、往圆心推是变淡），
+   右边八枚调色块、一根亮度、三种发光方式；底下一排场景是一键配好的快捷。 */
+.memo-camera .mc-panel{position:absolute;z-index:3;left:0;right:0;
+ bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112px);display:none;
+ flex-direction:column;align-items:center;gap:9px}
+/* 面板底下不铺任何底台：一层半透明的浅色铺满整宽，看着就是「一块空白底框」压在画面上，
+   比里面的控件还显眼。要浮起来靠调色台自己那张卡和它的投影，不靠垫一块板。 */
+.memo-camera.is-tuning .mc-panel{display:flex}
+
+.memo-camera .mc-palette{width:min(100% - 28px,330px);display:grid;
+ grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center;padding:10px 12px;
+ border-radius:20px;background:rgba(255,255,255,.9);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 30px -20px rgba(80,64,44,.7)}
+
+/* 补光的电源：调色台顶上那一行，跨两列。开关本身就是状态 —— 拨到右是灯亮，
+   拨到左是灭；亮的时候轨道用当前灯色，一眼认出「现在是这盏灯开着」。 */
+.memo-camera .mc-power{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;
+ height:24px;margin-bottom:-2px}
+.memo-camera .mc-power-name{font-size:12px;letter-spacing:.1em;color:#7d7367}
+.memo-camera .mc-switch{position:relative;width:42px;height:24px;padding:0;border:0;border-radius:999px;
+ background:rgba(120,104,84,.22);cursor:pointer;transition:background .18s;touch-action:manipulation}
+.memo-camera .mc-switch i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+ background:#fffdf7;box-shadow:0 1px 3px rgba(96,80,58,.28);transition:left .18s,background .18s}
+.memo-camera .mc-switch[aria-checked="true"]{background:var(--mc-hue,#d8a15e)}
+.memo-camera .mc-switch[aria-checked="true"] i{left:21px}
+
+/* 取色器：照 Photoshop 拾色器那张摆 —— 左边一个方块（横着是饱和、竖着是明暗），
+   右边一条竖的色相。方块才能取到深色：圆盘从盘心往外的那个模型只兑白，永远取不出暗的。
+   方块必须是正方形：宽高各写一个数，写成一个百分比宽加一个固定高，方阵就成了竖条。 */
+.memo-camera .mc-hsv{display:grid;grid-template-columns:auto 15px;gap:7px;align-items:stretch}
+.memo-camera .mc-sv{position:relative;width:104px;aspect-ratio:1;border-radius:7px;cursor:crosshair;touch-action:none;
+ background:linear-gradient(to top,#000 0%,rgba(0,0,0,0) 100%),
+  linear-gradient(to right,#fff 0%,hsl(var(--h,36) 100% 50%) 100%);
+ box-shadow:inset 0 0 0 1px rgba(120,104,82,.22),0 2px 10px -8px rgba(80,64,44,.9)}
+.memo-camera .mc-hue{position:relative;width:15px;border-radius:8px;cursor:pointer;touch-action:none;
+ background:linear-gradient(to bottom,#ff0000 0%,#ffff00 16.66%,#00ff00 33.33%,#00ffff 50%,
+  #0000ff 66.66%,#ff00ff 83.33%,#ff0000 100%);
+ box-shadow:inset 0 0 0 1px rgba(120,104,82,.22)}
+/* 方块上的光标是一圈白边加一圈黑边：落在浅色上靠黑边认出，落在深色上靠白边认出。 */
+.memo-camera .mc-sv-dot{position:absolute;left:0;top:0;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;
+ border-radius:50%;background:var(--dot,#fff);pointer-events:none;
+ box-shadow:0 0 0 1.5px #fff,0 0 0 3px rgba(40,32,24,.55);
+ transform:translate(var(--dx,0px),var(--dy,0px))}
+/* 色相条上的光标是一条横杠，压在条上 —— 圆点太大会盖住相邻两个色相。 */
+.memo-camera .mc-hue-dot{position:absolute;left:-2px;right:-2px;height:4px;margin-top:-2px;border-radius:2px;
+ background:#fff;pointer-events:none;box-shadow:0 0 0 1px rgba(40,32,24,.45);
+ top:var(--hy,50%)}
+
+.memo-camera .mc-pal-right{display:flex;flex-direction:column;gap:5px;min-width:0}
+/* 调色块：灯色本来就浅，铺在纯白上几乎分不出彼此 —— 垫一层米色底，边界才立得住。 */
+.memo-camera .mc-swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
+ padding:4px;border-radius:11px;background:#f4ecdd}
+.memo-camera .mc-swatch{height:24px;padding:0;border:0;border-radius:8px;cursor:pointer;
+ background:var(--sw);box-shadow:inset 0 0 0 1px rgba(120,104,82,.2);transition:.14s}
+.memo-camera .mc-swatch.is-on{box-shadow:0 0 0 1.5px #fff,0 0 0 3px #b4553a}
+
+/* 亮度：一条轨道加一枚圆钮。左边暗、右边亮 —— 不写字，颜色本身就在告诉你现在多强。 */
+.memo-camera .mc-lum{position:relative;height:22px;display:flex;align-items:center;
+ cursor:pointer;touch-action:none}
+.memo-camera .mc-lum-base{position:absolute;left:0;right:0;height:5px;border-radius:3px;
+ background:#e2d8c7;box-shadow:inset 0 0 0 1px rgba(120,104,82,.16)}
+/* 已填充那段是当前灯色的深一档 —— 左暗右亮，一根推子读作「多强的灯」。 */
+.memo-camera .mc-lum-fill{position:absolute;left:0;height:5px;width:72%;border-radius:3px;
+ background:var(--mc-deep,#cbb9a6);transition:width .06s}
+.memo-camera .mc-lum-knob{position:absolute;left:72%;width:14px;height:14px;margin-left:-7px;
+ border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(120,104,82,.34),0 1px 4px rgba(80,64,44,.4)}
+
+/* 边框粗细：只有环形光是「一条边框在发光」，所以这一条只在环形下出现。
+   左细右粗，拖到最右能铺到画面中间 —— 光不够的时候先加边框，别去加亮。
+   两端各画一个小方框（左边一道细线、右边一道粗线）当刻度：不写字也看得出是「从细到粗」。 */
+.memo-camera .mc-bw{position:relative;height:20px;display:flex;align-items:center;
+ margin:0 17px;cursor:pointer;touch-action:none}
+.memo-camera .mc-bw[hidden]{display:none}
+.memo-camera .mc-bw::before,.memo-camera .mc-bw::after{content:'';position:absolute;top:50%;
+ width:11px;height:11px;margin-top:-5.5px;border-radius:2.5px;border-style:solid;
+ border-color:rgba(120,104,82,.5);pointer-events:none}
+.memo-camera .mc-bw::before{left:-17px;border-width:1px}
+.memo-camera .mc-bw::after{right:-17px;border-width:3.5px}
+.memo-camera .mc-bw-base{position:absolute;left:0;right:0;height:5px;border-radius:3px;
+ background:#e2d8c7;box-shadow:inset 0 0 0 1px rgba(120,104,82,.16)}
+.memo-camera .mc-bw-fill{position:absolute;left:0;height:5px;border-radius:3px;width:30%;
+ background:var(--mc-deep,#cbb9a6);transition:width .06s}
+.memo-camera .mc-bw-knob{position:absolute;left:30%;width:14px;height:14px;margin-left:-7px;
+ border-radius:3px;background:#fff;box-shadow:0 0 0 1px rgba(120,104,82,.34),0 1px 4px rgba(80,64,44,.4)}
+
+/* 三种发光方式：一排分段，选中的那枚填白、字变暖 —— 按下去画面里立刻换一种光。 */
+.memo-camera .mc-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
+ padding:3px;border-radius:11px;background:#efe8da}
+.memo-camera .mc-modes button{display:flex;align-items:center;justify-content:center;gap:4px;
+ height:28px;padding:0 2px;border:0;border-radius:8px;background:transparent;
+ color:#7a6d5c;font-family:inherit;font-size:10.5px;letter-spacing:.02em;cursor:pointer;transition:.16s}
+.memo-camera .mc-modes button svg{width:15px;height:15px;flex:none}
+.memo-camera .mc-modes button em{font-style:normal}
+.memo-camera .mc-modes button.is-on{background:#fff;color:#b4553a;box-shadow:0 1px 3px rgba(80,64,44,.2)}
+
+/* 四个场景：一次把颜色、强度、发光方式都配好。只在补光摊开时出来 ——
+   主界面只留三样东西（补光、快门、模板）。 */
+.memo-camera .mc-presets{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;row-gap:6px;
+ padding:0 16px}
+.memo-camera .mc-preset{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 9px;
+ border:1px solid rgba(120,104,82,.26);border-radius:999px;background:rgba(255,255,255,.78);
+ color:#5c5145;font-family:inherit;font-size:11.5px;letter-spacing:.01em;cursor:pointer;transition:.16s}
+.memo-camera .mc-preset i{width:9px;height:9px;border-radius:50%;background:var(--sw);flex:none;
+ box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+.memo-camera .mc-preset.is-on{border-color:#b4553a;background:#fff;color:#8f4530}
+/* 375 这一档，四个药丸按 12px 排会掉一个到第二行 —— 缩半号正好挤回一行。 */
+@media (max-width:380px){
+ .memo-camera .mc-presets{gap:5px;padding:0 12px}
+ .memo-camera .mc-preset{font-size:11.5px;padding:0 8px;gap:5px}
+ .memo-camera .mc-preset i{width:8px;height:8px}
+}
+
+/* 底下那一排：补光在左、快门居中、模板在右。三格等分，快门才真的落在正中。 */
+.memo-camera .mc-tools{position:absolute;z-index:3;left:0;right:0;
+ bottom:calc(max(14px,env(safe-area-inset-bottom)) + 18px);
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 22px}
+.memo-camera .mc-tools>[data-mc-light]{justify-self:start}
+.memo-camera .mc-tools>[data-mc-tpl]{justify-self:end}
+.memo-camera .mc-side{width:52px;height:52px;display:grid;place-items:center;padding:0;border:0;
+ border-radius:16px;background:rgba(255,255,255,.66);cursor:pointer;transition:.16s}
+.memo-camera .mc-side:active{background:#fff}
+/* 左下角那枚是「补光」：一颗太阳，中心那点是当前灯色 —— 灯一换色，先看见这里变。 */
+.memo-camera .mc-sun{position:relative;width:25px;height:25px;display:grid;place-items:center;color:#6f6353}
+.memo-camera .mc-sun svg{width:25px;height:25px}
+.memo-camera .mc-sun i{position:absolute;width:8px;height:8px;border-radius:50%;
+ background:var(--dot,#fff1e0);box-shadow:0 0 0 1.2px rgba(255,255,255,.92)}
+.memo-camera .mc-side[data-mc-light].is-on{background:#fff;box-shadow:0 0 0 1.5px rgba(201,119,63,.55)}
+.memo-camera .mc-side[aria-expanded="true"]{background:#fff;box-shadow:0 0 0 1.5px rgba(201,119,63,.55)}
+.memo-camera .mc-side[data-mc-light].is-on .mc-sun{color:#b4553a}
+.memo-camera .mc-side[data-mc-light].is-on .mc-sun i{
+ box-shadow:0 0 0 1.2px #fff,0 0 12px 1px var(--dot,#fff1e0)}
+.memo-camera .mc-shutter{position:relative;width:76px;height:76px;padding:0;border:0;border-radius:50%;
+ background:#fff;cursor:pointer;transition:transform .12s,background .12s;
+ box-shadow:0 0 0 1px rgba(120,104,82,.16),0 4px 16px rgba(96,80,58,.18)}
+.memo-camera .mc-shutter::after{content:'';position:absolute;inset:7px;border-radius:50%;
+ border:1.5px solid rgba(120,104,82,.22)}
+.memo-camera .mc-shutter:active{transform:scale(.92);background:#fdf8ef}
+
+/* 顶上两枚：左关闭、右翻转。都是圆的、都不带字。 */
+.memo-camera .mc-top{position:absolute;z-index:6;left:0;right:0;top:max(14px,env(safe-area-inset-top));
+ display:flex;align-items:center;gap:10px;padding:0 16px}
+/* 关闭在最左，翻转靠右 —— 它改的是「这一台设备用哪颗镜头」。 */
+.memo-camera .mc-round[data-mc-flip]{margin-left:auto}
+.memo-camera .mc-round{width:42px;height:42px;display:grid;place-items:center;padding:0;border:0;
+ border-radius:50%;background:rgba(255,255,255,.44);color:#5e5346;font-family:inherit;
+ font-size:22px;line-height:1;cursor:pointer;transition:background .14s,box-shadow .14s}
+.memo-camera .mc-round svg{width:21px;height:21px}
+/* 开着的开关填实成纸白：这个页面上「选中」就是填白（画幅那排也是这么做的）。
+   底色压到 .44 才衬得出来 —— 两个都是半透明白的时候，开没开根本看不出。 */
+.memo-camera .mc-round[aria-pressed="true"]{background:#fffdf7;color:#3b332b;
+ box-shadow:0 1px 6px -1px rgba(96,80,58,.4),0 0 0 1px rgba(96,80,58,.14)}
+
+/* 模板条：横向排开两枚缩略卡，选中的那枚描一圈暖色。纸边是三枚小纸色点，不写字。 */
+.memo-camera .mc-strip{position:absolute;z-index:4;left:0;right:0;
+ bottom:calc(max(14px,env(safe-area-inset-bottom)) + 116px);padding:0 18px}
+.memo-camera .mc-strip[hidden]{display:none}
+.memo-camera .mc-strip-track{display:flex;justify-content:center;gap:10px;overflow-x:auto;padding:2px 0 4px;
+ scroll-snap-type:x proximity;scrollbar-width:none}
+.memo-camera .mc-strip-track::-webkit-scrollbar{display:none}
+.memo-camera .mc-strip-paper{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.memo-camera .mc-tpl{padding:0;border:0;background:none;cursor:pointer;scroll-snap-align:start;
+ border-radius:12px;transition:.16s}
+.memo-camera .mc-tpl.is-on{box-shadow:0 0 0 2px #c9773f}
+.memo-camera .mc-paper{width:20px;height:20px;padding:0;border:0;border-radius:50%;cursor:pointer;
+ background:var(--paper);box-shadow:inset 0 0 0 1px rgba(120,104,82,.26)}
+.memo-camera .mc-paper[aria-pressed="true"]{box-shadow:0 0 0 1.5px #c9773f,inset 0 0 0 1px rgba(120,104,82,.2)}
+
+/* 缩略卡就是「一张卡的样子」：底是纸，上面一块是照片，横竖比跟着骨架走。
+   照片那块要压得比纸深一档 —— 浅一档的话在米白底上就是两张白卡，看不出区别。 */
+.memo-camera .mc-tpl-shape{display:block;position:relative;width:46px;aspect-ratio:1;
+ background:#fdf8ef;border-radius:5px;box-shadow:0 1px 4px rgba(96,80,58,.2),inset 0 0 0 1px rgba(120,104,82,.1)}
+.memo-camera .mc-tpl-shape i{position:absolute;display:block;
+ background:linear-gradient(140deg,#bfae90,#d9cdb4)}
+.memo-camera .mc-tpl-shape[data-shape="polaroid"]{aspect-ratio:.8}
+.memo-camera .mc-tpl-shape[data-shape="polaroid"] i{left:7%;top:6%;width:86%;height:68%}
+/* 胶片那枚：深色片基，上下两排齿孔，中间那格才是画面。 */
+.memo-camera .mc-tpl-shape[data-shape="film"]{aspect-ratio:.87;background:#2c241f}
+.memo-camera .mc-tpl-shape[data-shape="film"] i{left:9%;top:17%;width:82%;height:66%;border-radius:1px}
+.memo-camera .mc-tpl-shape[data-shape="film"]::before,
+.memo-camera .mc-tpl-shape[data-shape="film"]::after{content:'';position:absolute;left:9%;right:9%;height:7%;
+ background:repeating-linear-gradient(90deg,#fdf8ef 0 3px,transparent 3px 10px)}
+.memo-camera .mc-tpl-shape[data-shape="film"]::before{top:5%}
+.memo-camera .mc-tpl-shape[data-shape="film"]::after{bottom:5%}
+/* 票根那枚：上面票面、下面票根，中间一道可撕的虚线。 */
+.memo-camera .mc-tpl-shape[data-shape="ticket"]{aspect-ratio:.74;background:#f8f3e7}
+.memo-camera .mc-tpl-shape[data-shape="ticket"] i{left:9%;top:8%;width:82%;height:43%}
+.memo-camera .mc-tpl-shape[data-shape="ticket"]::after{content:'';position:absolute;left:9%;right:9%;top:59%;
+ border-top:1px dashed rgba(120,104,82,.55)}
+.memo-camera .mc-tpl-shape[data-shape="ticket"]::before{content:'';position:absolute;left:18%;right:22%;top:71%;
+ height:5px;border-radius:1px;background:rgba(59,49,40,.46);
+ box-shadow:0 12px 0 -1px rgba(59,49,40,.24)}
+/* 「不加框」那枚：照片铺满整块，没有一圈纸 —— 和旁边那张拍立得一眼分得开。 */
+.memo-camera .mc-tpl-shape[data-shape="none"] i{left:0;top:0;width:100%;height:100%;border-radius:5px}
+/* 右下角那枚就是「换一张卡」：前面一张是现在这套模板的样子，后面还露着一张 ——
+   不是抽象图标，是这个功能长什么样。 */
+.memo-camera .mc-side[data-mc-tpl]{position:relative}
+.memo-camera .mc-side[data-mc-tpl]::before{content:'';position:absolute;
+ width:23px;height:29px;border-radius:5px;background:#f2e8d6;
+ box-shadow:inset 0 0 0 1px rgba(120,104,82,.16);
+ transform:translate(9px,-8px) rotate(8deg)}
+.memo-camera .mc-side .mc-tpl-shape{width:31px;z-index:1;
+ box-shadow:0 1px 3px rgba(96,80,58,.22),inset 0 0 0 1px rgba(120,104,82,.12)}
+
+/* 取景框上的模板预览：卡的比例、照片窗位置全部由 JS 从骨架里塞进来，屏上和存出来的那张对得上。
+   卡和框的比例从来不会严丝合缝 —— 9:16 时照片高度被上限截了一下，卡是 1080×1962，
+   框是正 9:16，卡按自己的比例摆就比框窄一条 —— 那一条以前透出底下画面，看着像卡没盖住。
+   现在整块底就铺纸色：差出来的那半个百分点变成纸边加宽，没人看得出来。 */
+.memo-camera .mc-cardprev{position:absolute;inset:0;z-index:2;display:grid;place-items:center;
+ overflow:hidden;border-radius:24px;pointer-events:none}
+.memo-camera .mc-cardprev[hidden]{display:none}
+/* 纸从卡自己的边往外铺：卡和框差的那几个像素也是纸，缝就没了。
+   但**不能**给 .mc-cardprev 铺底色 —— 那会把照片窗一起盖成纸，画面整个看不见。 */
+.memo-camera .mc-card{position:relative;height:100%;aspect-ratio:var(--ar,1);background:transparent;
+ overflow:hidden;border-radius:2px;box-shadow:0 0 0 9999px var(--card-paper,#fffdf7)}
+/* 照片窗以外全是纸：一圈巨大的外阴影把卡里铺成纸色，窗里透出画面。
+   卡外面由 .mc-card 的 overflow 裁掉 —— 不然整块取景框都成了纸，看不出一张卡的比例。 */
+.memo-camera .mc-card-win{position:absolute;left:var(--pw-l,6%);top:var(--pw-t,5%);
+ width:var(--pw-w,88%);height:var(--pw-h,69%);border-radius:1px;
+ box-shadow:0 0 0 9999px var(--card-paper,#fffdf7)}
+/* 三块字的位置全部由 JS 从骨架换算后塞进来（--main-t/--when-t/--seal-*），
+   这里只管字体、颜色和居中 —— 不再自己写一套百分比。 */
+.memo-camera .mc-card-place,.memo-camera .mc-card-when{position:absolute;left:7.8%;
+ color:#3b3128;font-size:9px;line-height:1.25;letter-spacing:.02em;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis;max-width:78%}
+.memo-camera .mc-card-place{top:var(--main-t,78%);font-family:"Songti SC","STSong",serif;font-size:var(--main-fs,11px)}
+.memo-camera .mc-card-when{top:var(--when-t,84%);font-size:var(--when-fs,7px);color:#8d7c62}
+/* 印章是圆的：宽高都按卡宽算。写成两个百分比的话，百分比高度相对的是卡高，
+   竖长的卡（9:16）就会把它拉成一个竖椭圆。 */
+.memo-camera .mc-card-seal{position:absolute;right:var(--seal-r,5%);top:var(--seal-t,80%);
+ width:var(--seal-w,11%);aspect-ratio:1;height:auto;display:grid;place-items:center;border-radius:50%;
+ overflow:hidden;white-space:nowrap;border:1px solid rgba(154,90,68,.5);color:rgba(154,90,68,.72);
+ font-family:"Songti SC","STSong",serif;font-size:var(--seal-fs,8px);letter-spacing:.02em;
+ writing-mode:horizontal-tb}
+/* 日签那套模板里字居中的规则随模板一起删了：现在只有拍立得，字一律靠左。 */
+
+/* 拍完这一层：整屏铺成品，底下一条模板，最后只有「重拍 / 保存」。 */
+.memo-camera .mc-shot{position:absolute;inset:0;z-index:6;display:grid;grid-template-rows:1fr auto auto auto;
+ gap:12px;padding:calc(max(14px,env(safe-area-inset-top)) + 34px) 0 calc(max(14px,env(safe-area-inset-bottom)) + 8px);
+ background:#ebe3d3}
+.memo-camera .mc-shot[hidden]{display:none}
+/* 舞台那一格必须是有确定高度的，canvas 的 max-height:100% 才算数 ——
+   否则内部那条轨道按图片的原始 1440 撑开，卡就从面板底下穿过去了。 */
+.memo-camera .mc-shot-stage{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+ place-items:center;min-height:0;padding:0 20px;overflow:hidden}
+.memo-camera .mc-shot-stage canvas{max-width:100%;max-height:100%;width:auto;height:auto;
+ border-radius:4px;box-shadow:0 10px 30px -16px rgba(80,64,44,.55)}
+.memo-camera .mc-shot-strip{display:flex;justify-content:center;gap:10px;padding:0 18px}
+/* 确认页这两枚是「不加框 / 套相框」：两张缩略卡长得像，字得跟着写在下面，
+   不然一眼分不出哪张是原片。选中的那枚描一圈暖色。 */
+.memo-camera .mc-shot-strip .mc-tpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 4px}
+.memo-camera .mc-shot-strip .mc-tpl em{font-style:normal;font-size:11px;letter-spacing:.04em;color:#8d7c62}
+.memo-camera .mc-shot-strip .mc-tpl[aria-pressed="true"] em{color:#b4553a}
+.memo-camera .mc-shot-strip .mc-tpl[aria-pressed="true"] .mc-tpl-shape{box-shadow:0 0 0 2px #c9773f}
+.memo-camera .mc-shot-strip:empty{display:none}
+.memo-camera .mc-shot-paper{display:flex;justify-content:center;gap:10px;min-height:0}
+.memo-camera .mc-shot-paper:empty{display:none}
+.memo-camera .mc-shot-foot{display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px}
+.memo-camera .mc-shot-retake{min-height:44px;padding:0 22px;border:0;border-radius:999px;
+ background:transparent;color:#6b5f50;font-family:inherit;font-size:14px;cursor:pointer}
+/* 中间这枚是弱入口：只是一行字，和两边的按钮拉开层级。 */
+.memo-camera .mc-shot-tune{min-height:44px;padding:0 10px;border:0;background:transparent;
+ color:#8d7c62;font-family:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer}
+.memo-camera .mc-shot-tune[aria-expanded="true"]{color:#b4553a}
+.memo-camera .mc-shot-save{min-height:44px;padding:0 34px;border:0;border-radius:999px;
+ background:#b4553a;color:#fff;font-family:inherit;font-size:14px;letter-spacing:.04em;cursor:pointer}
+.memo-camera .mc-shot-save:active{background:#9c4830}
+/* 微调：面板从底下长出来，上面那张卡自己让位 —— 调的时候要一直看得见成品。
+   面板一摊开，模板条和纸边那两排就先收起来：这会儿手里的事是「这张照片」。 */
+.memo-camera .mc-shot.is-editing .mc-shot-strip,
+.memo-camera .mc-shot.is-editing .mc-shot-paper,
+.memo-camera .mc-shot.is-editing .mc-shot-foot{display:none}
+.memo-camera .mc-edit{display:grid;gap:8px;padding:0 22px 2px}
+.memo-camera .mc-edit[hidden]{display:none}
+.memo-camera .mc-edit-top{display:flex;align-items:center;gap:8px;padding:0 0 2px}
+.memo-camera .mc-edit-ico{width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;
+ border-radius:50%;background:rgba(255,255,255,.66);color:#5e5346;cursor:pointer}
+.memo-camera .mc-edit-ico svg{width:19px;height:19px}
+.memo-camera .mc-edit-ico.is-on{background:#fff;color:#b4553a;box-shadow:0 0 0 1.5px rgba(201,119,63,.5)}
+/* 撤销是「退出去」那枚，做成一行灰字 —— 和实心的完成分得开，也不至于像第三条主操作。 */
+.memo-camera .mc-edit-undo{margin-left:auto;min-height:34px;padding:0 12px;border:0;border-radius:999px;
+ background:transparent;color:#6b5f50;font-family:inherit;font-size:13px;letter-spacing:.06em;cursor:pointer}
+.memo-camera .mc-edit-undo:active{background:rgba(120,104,82,.12)}
+.memo-camera .mc-edit-done{min-height:34px;padding:0 20px;border:0;border-radius:999px;
+ background:#b4553a;color:#fff;font-family:inherit;font-size:13px;letter-spacing:.06em;cursor:pointer}
+.memo-camera .mc-edit-done:active{background:#9c4830}
+.memo-camera .mc-edit-row{display:flex;gap:5px;overflow-x:auto;padding:1px 0;
+ scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.memo-camera .mc-edit-row::-webkit-scrollbar{display:none}
+.memo-camera .mc-chip{flex:none;height:30px;padding:0 10px;border:1px solid rgba(120,104,82,.22);
+ border-radius:999px;background:transparent;color:#6b5f50;font-family:inherit;font-size:12px;
+ letter-spacing:0;cursor:pointer}
+.memo-camera .mc-chip[aria-pressed="true"]{border-color:#c9773f;background:#fff;color:#8f4530}
+.memo-camera .mc-edit-slide{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:10px}
+.memo-camera .mc-edit-slide>span{font-size:12px;letter-spacing:.06em;color:#8d7c62}
+.memo-camera .mc-edit-slide input[type="range"]{width:100%;height:26px;margin:0;padding:0;
+ background:transparent;-webkit-appearance:none;appearance:none}
+.memo-camera .mc-edit-slide input[type="range"]::-webkit-slider-runnable-track{height:3px;border-radius:2px;
+ background:rgba(120,104,82,.26)}
+.memo-camera .mc-edit-slide input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;
+ width:16px;height:16px;margin-top:-6.5px;border-radius:50%;background:#fff;
+ box-shadow:0 0 0 1.5px #c9773f,0 2px 6px -1px rgba(80,64,44,.45)}
+/* 出图这一层摊开时，取景那套东西全收起来，别在背后亮着。 */
+.memo-camera.is-shot .mc-stage,
+.memo-camera.is-shot .mc-tools,
+.memo-camera.is-shot .mc-strip,
+.memo-camera.is-shot .mc-panel{display:none}
+
+/* 打不开摄像头就别留一枚按不动的快门：换成一句原因 + 两条退路。 */
+.memo-camera .mc-fail{position:absolute;z-index:5;inset:0;display:grid;place-content:center;justify-items:center;
+ gap:16px;padding:0 32px;text-align:center;background:#ebe3d3}
+.memo-camera .mc-fail[hidden]{display:none}
+.memo-camera .mc-fail p{margin:0;font-size:14px;letter-spacing:.04em;color:#5e5346}
+.memo-camera .mc-fail-acts{display:flex;gap:10px}
+.memo-camera .mc-fail-acts button{min-height:40px;padding:0 18px;border:1px solid rgba(120,104,82,.28);
+ border-radius:999px;background:transparent;color:#5e5346;font-family:inherit;font-size:13px;cursor:pointer}
+.memo-camera .mc-fail-acts button:first-child{border-color:#c9773f;background:#c9773f;color:#fff}
+.memo-camera.is-failed .mc-shutter,
+.memo-camera.is-failed .mc-side,
+.memo-camera.is-failed .mc-panel{display:none}
+
+/* 点图放大：整屏一层，图按屏幕铺满；另开标签页会丢掉「第几张」和后面的照片。
+   格子里的图是 110px 的三列方图，看不清楚；这里按长边缩放，手机上大约放大三倍。 */
+.wb-stop-dialog button.memo-open{padding:0;border:0;background:none;line-height:0;cursor:zoom-in}
+.wb-stop-dialog button.memo-open:focus-visible{outline:2px solid #b4553a;outline-offset:-2px}
+.memo-viewer{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#14120f;color:#f3efe6;overflow:hidden}
+.memo-viewer::backdrop{background:#14120f}
+.memo-viewer .mv-stage{position:absolute;inset:0;z-index:1;margin:0;display:grid;place-items:center}
+.memo-viewer .mv-stage img{max-width:100vw;max-height:100dvh;width:auto;height:auto;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
+.memo-viewer .mv-stage img[hidden],.memo-viewer .mv-error[hidden]{display:none}
+.memo-viewer .mv-error{display:flex;flex-direction:column;align-items:center;gap:14px;color:#f3efe6;font-size:14px}
+.memo-viewer .mv-error button{min-height:44px;padding:0 18px;border:1px solid rgba(243,239,230,.55);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.memo-viewer .mv-count{position:absolute;z-index:2;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;font-size:12px;letter-spacing:.12em;color:rgba(243,239,230,.7)}
+.memo-viewer .mv-nav{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid rgba(243,239,230,.26);border-radius:50%;background:rgba(20,18,15,.45);color:#f3efe6;font-size:22px;line-height:1;cursor:pointer}
+.memo-viewer .mv-prev{left:10px}
+.memo-viewer .mv-next{right:10px}
+.memo-viewer.is-single .mv-nav{display:none}
+.memo-viewer .mv-close{position:absolute;z-index:2;background:rgba(20,18,15,.45);top:max(10px,env(safe-area-inset-top));right:10px;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#f3efe6;font-size:26px;line-height:1;cursor:pointer}
+
+/* 刚从素材库落进来的那几处，到了编辑页先亮一下 —— 落点在当天末尾，
+   滚过来时如果没有这点标记，人会以为自己看的是原来那几项。 */
+.wb-item.is-landed{animation:wb-landed 2s ease-out}
+@keyframes wb-landed{
+  0%,40%{background:#efe6d6;box-shadow:inset 0 0 0 1px rgba(180,85,58,.35)}
+  100%{background:#f4f0e8;box-shadow:none}
+}
+
+/* 地点弹窗：只留真会调的几样 —— 待多久 / 几点必须开始 / 标成必去 / 换一处 / 备注。
+   名字和地址卡片上就写着，不在这儿再抄一遍；模块之间只靠间距分隔，不加分割线。 */
+.wb-time-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.wb-hint{font-size:11.5px;color:#9a9488;line-height:1.5;font-weight:400;display:block;margin-top:2px}
+.wb-dialog header h2{overflow-wrap:anywhere}
+/* 两件事各占一行：图标 + 标题 + 一句说明 + 右侧状态。
+   只有图标时人认不出哪个是「标记」哪个是「换」，所以文字必须跟出来。 */
+.wb-opts{border-top:1px solid #f0e9db}
+.wb-opt{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:11px 2px;border:0;border-bottom:1px solid #f0e9db;background:none;text-align:left;font:inherit;color:#3b3833;cursor:pointer}
+.wb-opt>svg{width:18px;height:18px;color:#8a8478}
+.wb-opt strong{display:block;font-size:13.5px;font-weight:500;letter-spacing:.01em}
+.wb-opt small{display:block;margin-top:3px;font-size:11.5px;line-height:1.55;color:#9a9488}
+.wb-opt>i{font-style:normal;font-size:11.5px;color:#a8a294;white-space:nowrap}
+.wb-opt:hover:not(:disabled){background:#fffaf0}
+.wb-opt.is-on>svg,.wb-opt.is-on strong,.wb-opt.is-on>i{color:#b4553a}
+.wb-opt:disabled{cursor:default;opacity:.5}
+.wb-opt:focus-visible{outline:2px solid #b4553a;outline-offset:2px}
+.wb-place-form .primary.wb-save{width:100%;min-height:46px}
+.wb-dialog .wb-item-actions{margin-top:6px}
+.wb-dialog .wb-item-actions button{background:none;border:0;min-height:40px;font-size:13px;color:#8a8478}
+.wb-dialog .wb-item-actions button.danger{color:#b4553a}
+/* 备选：一行一处，虚线退掉换发丝线，免得一屏里三块虚线框抢戏 */
+.wb-backups{display:grid;gap:8px}
+.wb-backups:empty{display:none}
+.wb-backup{display:grid;gap:8px;padding:11px 13px;border:1px solid #e7dfd1;border-radius:11px;background:#fffdf9}
+.wb-backup strong{display:block;font-size:13.5px}
+.wb-backup small{display:block;margin-top:3px;color:#8b8271;font-size:11.5px;line-height:1.5}
+.wb-backup>button{justify-self:start;min-height:34px;padding:0 12px;border:1px solid rgba(180,85,58,.32);border-radius:9px;background:rgba(180,85,58,.06);color:#b4553a;font:inherit;font-size:12.5px;cursor:pointer}
+.wb-backup>button:hover{background:rgba(180,85,58,.12)}
+.wb-backup-impact{display:grid;gap:8px}
+.wb-backup-impact[hidden]{display:none}
+.wb-backup-impact ul{margin:0;padding-left:16px;color:#6b5c4c;font-size:12px;line-height:1.6}
+.wb-backup-impact>button{justify-self:start}
+@media(max-width:640px){.wb-time-row{grid-template-columns:1fr}}
+
+/* 站点卡：名字一行，时间 + 状态下拉一行。
+   名字那枚是 button，下拉不能塞进 button 里，所以时间这一行单独拿出来。
+   状态下拉是这一站「有多不能动」：普通点位 / 必去点位 / 时间不变 / 完全不变。 */
+.wb-item-body{flex:1;min-width:0;display:grid;gap:1px}
+.wb-item-body .wb-item-main{flex:none;width:100%}
+.wb-item-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-width:0;padding:0 4px 3px}
+.wb-item-when{font-size:12px;color:#8a8478;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 时刻本身是可点的：带一枚小箭头说明「这儿能改」，悬停才亮一下底。
+   这一行同时放着状态下拉，别再加一个框抢视线。 */
+#workbench-area .wb-item-when.is-edit{display:inline-flex;align-items:center;gap:3px;min-height:26px;padding:0 2px;border:0;border-radius:6px;background:none;color:#8a8478;font:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
+#workbench-area .wb-item-when.is-edit svg{width:11px;height:11px;opacity:.55;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#workbench-area .wb-item-when.is-edit:hover{background:rgba(126,150,120,.1);color:#5c6657}
+#workbench-area .wb-item-when.is-edit:hover svg{opacity:1}
+#workbench-area .wb-item-when.is-edit:focus-visible{outline:2px solid #7e9678;outline-offset:1px}
+/* 时间轴：挂在 body 上按视口贴底的一条浮层，上面一层薄纱，点空白就收起。
+   宽度跟行程面板对齐（790），这样它看着是从那张纸下面升上来的，不是另开一屏。 */
+.wb-timepick-wrap{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;justify-content:flex-end}
+.wb-timepick-mask{position:absolute;inset:0;border:0;border-radius:0;background:#3b38332e;padding:0}
+.wb-timepick{position:relative;width:min(790px,calc(100% - 48px));margin:0 auto;background:#fffefb;border-radius:16px 16px 0 0;box-shadow:0 -12px 34px #3b383329;padding:16px 22px calc(14px + env(safe-area-inset-bottom));animation:wb-open .18s cubic-bezier(.16,1,.3,1)}
+@media(prefers-reduced-motion:reduce){.wb-timepick{animation:none}}
+.wb-timepick header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.wb-timepick header strong{display:block;font-size:17px;font-weight:600}
+.wb-timepick header small{display:block;margin-top:3px;font-size:12px;color:#8a8478}
+.wb-timepick header button{border:0;background:none;min-height:36px;padding:4px 2px;color:#8a8478;font-size:12px}
+/* 行高只写一次：列高 = 5 行，JS 那边按格子自己的高度算步长，两边不会对不上。
+   宽度写成刚好包住「时 : 分」：那两条细线只有正好横跨这两列时，才看得出是选中格，而不是一条分隔线。 */
+.wt-wheels{--wt-row:40px;position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:fit-content;margin:6px auto 2px;height:calc(var(--wt-row) * 5)}
+/* 中缝那两道细线就是「定在这一刻」：两列各自吸附，滚到哪格哪格就落进这两条线之间。 */
+.wt-band{position:absolute;left:0;right:0;top:50%;height:var(--wt-row);transform:translateY(-50%);border-top:1px solid #e2dacb;border-bottom:1px solid #e2dacb;background:rgba(126,150,120,.05);pointer-events:none}
+/* z-index 要盖在细线之上，不然格子里的字会被那两条线划一道。 */
+.wt-col{position:relative;flex:none;width:100px;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;text-align:center;z-index:1;-webkit-mask-image:linear-gradient(180deg,transparent,#000 26%,#000 74%,transparent);mask-image:linear-gradient(180deg,transparent,#000 26%,#000 74%,transparent)}
+.wt-col::-webkit-scrollbar{display:none}
+.wt-col:focus-visible{outline:1px solid #cfc8ba;outline-offset:-1px;border-radius:8px}
+.wt-cell{display:block;width:100%;height:var(--wt-row);border:0;background:none;scroll-snap-align:center;color:#a8a294;font-size:19px;font-variant-numeric:tabular-nums;line-height:var(--wt-row);padding:0;transition:color .12s}
+.wt-cell.is-on{color:#3b3833;font-weight:600}
+.wt-colon{position:relative;z-index:1;background:#fffefb;padding:0 3px;color:#a8a294;font-size:19px;font-variant-numeric:tabular-nums}
+.wb-timepick .wt-hint{margin:8px 0 4px;font-size:12px;line-height:1.6;color:#8a8478}
+.wb-timepick footer{display:flex;align-items:center;gap:12px}
+.wb-timepick footer .wt-auto{border:0;background:none;padding:4px 0;min-height:40px;color:#8a8478;font-size:12px}
+.wb-timepick footer .wt-preview{flex:1;min-width:0;text-align:right;font-size:12px;color:#8a8478;font-variant-numeric:tabular-nums}
+.wb-timepick footer .primary{width:auto;flex:none;min-height:42px;padding:0 18px;font-size:14px}
+@media(max-width:640px){.wb-timepick{width:calc(100% - 20px);padding:14px 16px calc(12px + env(safe-area-inset-bottom))}.wt-wheels{--wt-row:35px}.wt-cell{font-size:17px}.wb-timepick footer .primary{min-height:40px;padding:0 14px;font-size:13px}#workbench-area .wb-item-when.is-edit{font-size:11px;min-height:24px}}
+/* 必须带 #workbench-area：#workbench-area select 那条给了 44 高、10px 内边距和继承字号，
+   只有类名压不住，下拉会比整行还高。 */
+/* flex:none 必须写：窄屏上时间把这一行挤满，下拉会被压成「时▾」，字都不全。 */
+#workbench-area .wb-lock{flex:none;font:inherit;font-size:11.5px;line-height:1;height:26px;min-height:0;padding:0 2px;border:1px solid #e2dacb;border-radius:7px;background:#fffdf9;color:#7a7468;vertical-align:middle}
+#workbench-area .wb-lock[data-on="true"]{border-color:rgba(180,85,58,.42);background:rgba(180,85,58,.07);color:#b4553a}
+#workbench-area .wb-lock:focus-visible{outline:2px solid #b4553a;outline-offset:1px}
+.wb-lock-note{font-size:11.5px;color:#a8a294}
+@media(max-width:640px){#workbench-area .wb-lock{font-size:10.5px;padding:0 1px}.wb-item-when{font-size:11px}}
+
+/* ── 备选 ─────────────────────────────────────────────────────────
+   卡片上「⋯」就近给两个动作；备选本身是一层浮在面板上的纸，
+   关掉就没了，但备下的那几处留在 plan 里（刷新、下次打开都还在）。 */
+.wb-when-warn{display:inline-grid;place-items:center;width:14px;height:14px;margin-left:5px;border-radius:50%;background:rgba(164,55,36,.12);color:#a43724;font-size:9.5px;font-style:normal;font-weight:700;line-height:1;vertical-align:1px}
+.wb-item-shelf{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 56px);margin:0 0 4px 56px;padding:6px 10px;border:0;border-left:2px solid rgba(180,85,58,.26);border-radius:0 8px 8px 0;background:rgba(180,85,58,.045);color:#8a6a55;font:inherit;font-size:12px;line-height:1.5;text-align:left;min-height:34px;cursor:pointer}
+.wb-item-shelf>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-item-shelf>span:last-child{flex:none;color:#b4553a}
+.wb-item-shelf:hover{background:rgba(180,85,58,.1)}
+
+/* 同理要压过地图 logo 的 160，但得留在备选浮层（200）之下。 */
+.wb-item-menu{position:fixed;z-index:190;display:grid;min-width:168px;padding:6px;border:1px solid #e2dacb;border-radius:11px;background:#fffefb;box-shadow:0 12px 34px rgba(59,56,51,.22)}
+.wb-item-menu button{border:0;background:none;padding:10px 12px;border-radius:8px;color:#3b3833;font:inherit;font-size:13px;text-align:left;min-height:42px;cursor:pointer}
+.wb-item-menu button:hover{background:#f4f0e8}
+#workbench-area .wb-item-menu button{color:#3b3833;font-size:13px}
+
+/* 200 不是随手写的：地图服务把 logo 与版权（含审图号）钉在 z-index 160（见上面 --wb-credit 那段），
+   备选浮层若只给 20，「高德地图 ©…GS…号」那行会浮在白卡片上、正好压在副标题上说话。
+   遮罩是 34% 半透明，标识在下面仍看得见。 */
+.wb-bk-wrap{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.wb-bk-mask{position:absolute;inset:0;border:0;padding:0;background:rgba(59,56,51,.34);cursor:pointer}
+.wb-bk{position:relative;display:flex;flex-direction:column;width:min(600px,100%);max-height:min(76dvh,700px);border-radius:16px;background:#fffefb;box-shadow:0 24px 70px rgba(59,56,51,.3);overflow:hidden}
+.wb-bk header{flex:none;display:flex;align-items:start;justify-content:space-between;gap:14px;padding:18px 20px 14px;border-bottom:1px solid #ece5d8}
+.wb-bk h2{margin:0;font-size:17px;line-height:1.35}
+.wb-bk header p{margin:5px 0 0;font-size:12px;line-height:1.5;color:#8a8478}
+.wb-bk header>button{flex:none;border:0;background:none;min-height:36px;padding:4px 6px;color:#8a8478;font:inherit;font-size:12.5px;cursor:pointer}
+.wb-bk-body{flex:1;min-height:0;overflow:auto;padding:4px 20px 18px;overscroll-behavior:contain}
+.wb-bk-sec{padding:14px 0 4px;border-bottom:1px solid #f1ebdf}
+.wb-bk-sec:last-child{border-bottom:0}
+.wb-bk-sec h3{margin:0 0 8px;font-size:12.5px;font-weight:650;letter-spacing:.02em;color:#6b6558}
+.wb-bk-sec h3 small{margin-left:4px;font-size:11px;font-weight:400;color:#a8a294}
+.wb-bk-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wb-bk-head h3{margin-bottom:8px}
+.wb-bk-head>button,.wb-bk-acts>button{min-height:34px;padding:0 12px;border:1px solid #ddd5c6;border-radius:9px;background:#fffdf9;color:#6b6558;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.wb-bk-head>button:hover,.wb-bk-acts>button:hover{background:#f6f1e7}
+/* width:auto 是必须的：全局 .primary 带 width:100%，在这里会把「换到这里」拉满整行，
+   旁边「备着」挤成一条 —— 两枚按钮本该一样重。 */
+.wb-bk-acts>button.primary{width:auto;background:#e8a87c;border-color:#e8a87c;color:#3b3833;font-weight:650}
+.wb-bk-acts>button.warn{background:rgba(164,55,36,.08);border-color:rgba(164,55,36,.34);color:#a43724}
+.wb-bk-acts>button.quiet{border-color:transparent;background:none;color:#a8a294}
+.wb-bk-acts>button:disabled{opacity:.5;cursor:default}
+.wb-bk-list{display:grid;gap:8px}
+.wb-bk-row{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid #e7dfd1;border-radius:11px;background:#fffdf9}
+.wb-bk-row.is-warn{border-color:rgba(164,55,36,.28);background:rgba(164,55,36,.035)}
+.wb-bk-what{min-width:0;flex:1}
+.wb-bk-what strong{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.wb-bk-what small{display:block;margin-top:3px;font-size:11.5px;line-height:1.5;color:#8b8271}
+.wb-bk-cost{margin:7px 0 0;padding-left:15px;font-size:11.5px;line-height:1.6;color:#6b5c4c}
+.wb-bk-cost li+li{margin-top:2px}
+.wb-bk-row.is-warn .wb-bk-cost{color:#8a492b}
+.wb-bk-acts{flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.wb-bk-empty{margin:6px 0 10px;font-size:12px;line-height:1.6;color:#a8a294}
+@media(max-width:640px){
+ .wb-bk-wrap{align-items:flex-end;padding:0}
+ .wb-bk{width:100%;max-height:86dvh;border-radius:16px 16px 0 0}
+ .wb-bk header{padding:16px 16px 12px}
+ .wb-bk-body{padding:2px 16px 22px}
+ .wb-bk-row{flex-direction:column;gap:10px}
+ .wb-bk-acts{flex-direction:row;justify-content:stretch;width:100%}
+ .wb-bk-acts>button{flex:1 1 0;width:auto}
+ .wb-item-shelf{width:calc(100% - 40px);margin-left:40px}
+}
+
+/* 同类里都不合适时的那一条弱出口：一行字，不是按钮的样子 —— 它不该和「换到这里」抢眼神。 */
+.wb-bk-any{display:block;width:100%;margin-top:6px;padding:10px 2px;border:0;background:none;color:var(--ink-3,#8a8378);font-size:12.5px;text-align:left;cursor:pointer}
+.wb-bk-any:hover{color:var(--ink-1,#3b352d);text-decoration:underline;text-underline-offset:3px}
+
+/* 待安排那一行：左边名字后面标出「它已经是哪一站的备选」，右边「⋯」比「＋」轻一档 ——
+   加进当天是主动作，备选是另一个去处。 */
+.wb-pool-host{font-size:11px;color:#b4553a;white-space:nowrap}
+.wb-pending article .wb-pool-more{width:30px;border:0;background:none;color:#a8a294;font-size:15px;line-height:1}
+.wb-pending article .wb-pool-more:hover{color:#3b3833;background:#efe9dc}
+
+/* 备选自己的号：只在它那一站里排（备 1、备 2），和卡片左边的站序是两个维度。
+   所以要长得不像站号 —— 小一号、有底色，不说「第几」。 */
+.wb-bk-no{display:inline-block;margin-right:6px;padding:0 5px;border-radius:5px;background:rgba(180,85,58,.1);color:#a4583a;font-size:10.5px;font-weight:600;letter-spacing:.02em}
+
+/* 这一天空着的时候，别再只留一片白：切到第 2 天、下面只剩「待安排」，
+   人会以为这趟坏了。虚线框只在没东西时出现，有站就收起来。 */
+.wb-day-empty{margin:2px 0 0;padding:26px 18px;border:1px dashed #ded8c9;border-radius:10px;
+  text-align:center;font-size:12.5px;line-height:1.75;color:#a39c8c}
+
+/* 数量不再是一个数字框：清点时想「多带一个充电宝」，不该先弹键盘。 */
+.wb-pack-stepper{display:inline-flex;align-items:center;gap:0;border:1px solid #e4dfd6;border-radius:9px;background:#fff;overflow:hidden;width:max-content}
+.wb-pack-stepper button{width:34px;min-height:38px;border:0;background:none;color:#7e9678;font-size:16px;line-height:1}
+.wb-pack-stepper button:hover{background:#f4f0e8}
+.wb-pack-stepper input{width:44px!important;min-height:38px!important;border:0!important;border-radius:0!important;text-align:center;padding:0!important;background:none!important;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.wb-pack-stepper input::-webkit-outer-spin-button,.wb-pack-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.wb-pack-stepper input:focus{box-shadow:none!important}
+
+/* 读清单的那一下：先给三条影子，别让弹窗里空着。 */
+.wb-pack-skel{list-style:none;margin:16px 0;padding:0;display:grid;gap:14px}
+.wb-pack-skel li{height:38px;border-radius:8px;background:linear-gradient(90deg,#f1ede3,#f7f4ec 40%,#f1ede3);background-size:200% 100%;animation:wb-pack-shimmer 1.1s ease-in-out infinite}
+.wb-pack-skel li:nth-child(2){width:78%}
+.wb-pack-skel li:nth-child(3){width:62%}
+@keyframes wb-pack-shimmer{from{background-position:120% 0}to{background-position:-40% 0}}
+
+/* 一件都还没有的时候：给个形状，不只是一行灰字。 */
+.wb-pack-none{margin:18px 0 6px;padding:24px 18px;border:1px dashed #e2dbcb;border-radius:12px;text-align:center}
+.wb-pack-none svg{width:26px;height:26px;color:#c3bba8}
+.wb-pack-none p{margin:8px 0 0;font-size:12.5px;line-height:1.8;color:#a39c8c}
+
+@media(prefers-reduced-motion:reduce){.wb-pack-skel li{animation:none}.wb-pack-row{transition:none}}
+
+/* 候选视觉：清透纸面与深绿墨色。保留工作台的定位、伸缩、滚动与所有状态。 */
+html body #workbench-area {
+  --wb-ink: var(--ui-ink);
+  --wb-secondary: #61736a;
+  --wb-accent: var(--ui-active);
+  --wb-paper: #fcfcf8;
+  --wb-wash: #eff4ee;
+  --wb-line: #dce5dc;
+  color: var(--wb-ink);
+  background: #eef2ec;
+}
+html body #workbench-area .wb-heading h1 { color: var(--wb-ink); font-size: 23px; font-weight: 600; letter-spacing: .01em; }
+html body #workbench-area .wb-heading p,
+html body #workbench-area .wb-map-source { color: var(--wb-secondary); }
+html body #workbench-area .wb-heading-actions button,
+html body #workbench-area .wb-map-tools button {
+  color: var(--wb-ink); background: rgba(252,252,248,.96); border: 1px solid var(--wb-line);
+  border-radius: 11px; box-shadow: 0 3px 12px rgba(37,62,52,.06);
+}
+html body #workbench-area .wb-heading-actions button:hover,
+html body #workbench-area .wb-map-tools button:hover { background: #e9f1e9; }
+html body #workbench-area .wb-sheet {
+  background: var(--wb-paper); border-radius: 21px 21px 0 0;
+  box-shadow: 0 -8px 32px rgba(37,62,52,.12);
+  max-height: calc(100% - var(--wb-map-clearance, 0px));
+}
+html body #workbench-area .wb-sheet-header { border-color: var(--wb-line); }
+html body #workbench-area .wb-handle .wb-handle-grip { width: 36px; background: #bdccc0; }
+html body #workbench-area .wb-handle:hover .wb-handle-grip,
+html body #workbench-area .wb-handle:focus-visible .wb-handle-grip { background: var(--wb-accent); }
+html body #workbench-area .wb-sheet-title strong { color: var(--wb-ink); font-weight: 600; }
+html body #workbench-area .wb-sheet-title button,
+html body #workbench-area .wb-peek { color: var(--wb-secondary); }
+html body #workbench-area .wb-sheet-tools .wb-pack-open {
+  color: var(--wb-accent); background: #eaf1ea!important; letter-spacing: 0;
+}
+html body #workbench-area .wb-sheet-tools .wb-pack-open.is-ready { color: #234c3e!important; background: #dcebe0!important; }
+html body #workbench-area .wb-tabrow .wb-tab-journey { color: var(--wb-accent); letter-spacing: .02em; }
+html body #workbench-area .wb-tabrow .wb-tab-journey svg { color: var(--wb-accent); opacity: 1; }
+html body #workbench-area .wb-tabrow .wb-tab-journey::after { background: var(--wb-line); }
+html body #workbench-area .wb-tabs { scrollbar-color: #bdcec0 transparent; }
+html body #workbench-area .wb-tabs button { color: #61736a; }
+html body #workbench-area .wb-tabs button[aria-selected="true"] { color: #234c3e; }
+html body #workbench-area .wb-tabs button[aria-selected="true"]::after { background: var(--wb-accent); height: 2px; }
+html body #workbench-area .wb-tab-add { color: var(--wb-accent); border-color: #b9cabc; background: #f6f9f5; }
+html body #workbench-area .wb-content { scrollbar-color: #bdcec0 transparent; }
+html body #workbench-area .wb-content h2,
+html body #workbench-area .wb-overview-day strong { color: var(--wb-ink); }
+html body #workbench-area .wb-overview-day small,
+html body #workbench-area .wb-content .wb-empty-day,
+html body #workbench-area .wb-content .wb-overview-hint { color: var(--wb-secondary); }
+html body #workbench-area .wb-day-summary { color: var(--wb-secondary); }
+html body #workbench-area .wb-day-summary > button,
+html body #workbench-area .wb-transport-preference label { color: var(--wb-secondary); }
+html body #workbench-area .wb-transport-preference svg,
+html body #workbench-area .wb-origin-go { color: var(--wb-accent); }
+html body #workbench-area input:not([type="checkbox"]),
+html body #workbench-area select,
+html body #workbench-area textarea {
+  color: var(--wb-ink); border-color: #d1ded3; background-color: #fff;
+}
+html body #workbench-area input:focus-visible,
+html body #workbench-area select:focus-visible,
+html body #workbench-area textarea:focus-visible,
+html body #workbench-area button:focus-visible { outline: 2px solid #477966; outline-offset: 2px; }
+html body #workbench-area .wb-origin-toggle {
+  background: #f1f6f0; border-color: #e1ebe1; border-radius: 12px;
+}
+html body #workbench-area .wb-origin-toggle strong { color: var(--wb-ink); }
+html body #workbench-area .wb-origin-toggle small { color: var(--wb-secondary); }
+html body #workbench-area .wb-switch[aria-checked="true"] { background: var(--wb-accent); border-color: var(--wb-accent); }
+html body #workbench-area .wb-item {
+  background: #f2f6f0; border-radius: 12px; color: var(--wb-ink);
+}
+html body #workbench-area .wb-item.is-drop-target { outline-color: #477966; }
+html body #workbench-area .wb-item-number,
+html body #workbench-area .wb-item-main > svg,
+html body #workbench-area .wb-map-jump,
+html body #workbench-area .wb-record { color: var(--wb-accent); }
+html body #workbench-area .wb-item-main strong { color: var(--wb-ink); font-weight: 600; }
+html body #workbench-area .wb-item-main small,
+html body #workbench-area .wb-item-when,
+html body #workbench-area .wb-item-when.is-edit,
+html body #workbench-area .wb-sort,
+html body #workbench-area .wb-leg { color: var(--wb-secondary); }
+html body #workbench-area .wb-leg-line { background: #cddbd0; }
+html body #workbench-area .wb-pending { border-color: var(--wb-line); }
+html body #workbench-area .wb-pending article svg,
+html body #workbench-area .wb-pending article button { color: var(--wb-accent); }
+html body #workbench-area .wb-pending article button { border-color: #d1ded3; }
+html body #workbench-area .wb-day-empty { color: #61736a; border-color: #d3e1d5; }
+html body #workbench-area .wb-addbar { background: var(--wb-paper); border-color: var(--wb-line); }
+html body #workbench-area .wb-addbar button {
+  background: #f7faf5; color: var(--wb-ink); border-color: #dce8dd; border-radius: 10px;
+}
+html body #workbench-area .wb-addbar button svg { color: var(--wb-accent); }
+html body #workbench-area .wb-addbar button:hover { background: #eaf2e9; }
+html body #workbench-area .wb-footer { border-color: var(--wb-line); background: var(--wb-paper); }
+html body #workbench-area .wb-status,
+html body #workbench-area [data-undo] { color: var(--wb-secondary); }
+html body #workbench-area .primary {
+  background: #345f50; color: #fff; border-color: #345f50; font-weight: 600;
+}
+html body #workbench-area .primary:hover:not(:disabled) { background: #294e42; color: #fff; }
+html body #workbench-area .wb-dialog,
+html body #workbench-area .wb-poi-detail { background: var(--wb-paper); color: var(--wb-ink); }
+html body #workbench-area .wb-dialog::backdrop { background: rgba(25,43,36,.35); }
+html body #workbench-area .wb-dialog label,
+html body #workbench-area .wb-dialog header button,
+html body #workbench-area .wb-help,
+html body #workbench-area .wb-poi-body > p:first-of-type { color: var(--wb-secondary); }
+html body #workbench-area .wb-dialog .wb-types button { background: #eff5ee; color: var(--wb-accent); }
+html body #workbench-area .wb-dialog .wb-types span { color: var(--wb-ink); }
+html body #workbench-area .wb-poi-detail button:not(.primary) { border-color: var(--wb-line); color: var(--wb-ink); }
+html body #workbench-area .wb-status.error,
+html body #workbench-area .wb-dialog-error { color: #a43724; }
+html body #workbench-area .ov-tabs [aria-selected="true"],
+html body #workbench-area .ov-event[aria-pressed="true"] strong,
+html body #workbench-area .ov-record-actions button,
+html body #workbench-area .ov-stop-strip span,
+html body #workbench-area .ov-arc-slider { color: var(--wb-accent); }
+html body #workbench-area .ov-event[aria-pressed="true"] .ov-event-icon { background: var(--wb-accent); }
+html body #workbench-area .ov-record-actions svg { color: var(--wb-accent)!important; }
+html body #workbench-area .ov-photo-empty { background: #edf3ec; color: var(--wb-secondary); }
+html body #workbench-area .ov-journey-actions { background: var(--wb-paper); border-color: var(--wb-line); }
+html body #workbench-area .ov-stop-strip button[aria-pressed="true"] { background: #e7f0e6; border-color: var(--wb-accent); }
+@media (max-width: 640px) {
+  html body #workbench-area .wb-sheet { border-radius: 18px 18px 0 0; }
+  html body #workbench-area .wb-heading h1 { font-size: 19px; }
+}
+/* 日期像可翻阅的页签；行程仍按实际日期排列并可横向滚动。 */
+html body #workbench-area .wb-tabs { gap: 3px; padding: 3px 0 6px; scrollbar-width: none; }
+html body #workbench-area .wb-tabs button {
+  min-height: 42px; padding: 8px 13px; border-radius: 10px;
+}
+html body #workbench-area .wb-tabs button[aria-selected="true"] { background: #e7f0e6; }
+html body #workbench-area .wb-tabs button[aria-selected="true"]::after { content: none; }
+html body #workbench-area .wb-tabs button.is-drop-day { background: #d5e9d8; }
+html body #workbench-area .wb-overview-day { border-color: #e5ede5; }
+html body #workbench-area .wb-item { padding-top: 9px; padding-bottom: 9px; }
+html body #workbench-area .wb-item-number {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px;
+  border-radius: 50%; background: #e0ebe0; font-size: 11px; font-weight: 600;
+}
+html body #workbench-area .wb-addbar button { flex-direction: row; min-height: 44px; gap: 8px; }
+@media (max-width: 640px) {
+  html body #workbench-area .wb-tabs button { padding: 8px 10px; }
+  html body #workbench-area .wb-item { padding-top: 7px; padding-bottom: 7px; }
+  html body #workbench-area .wb-addbar button { min-height: 44px; }
+}
+
+/* 准备清单、打卡和费用是挂在 body 上的弹层，不依赖地图面板选择器。 */
+html body .wb-dialog.wb-pack,
+html body .wb-stop-dialog {
+  --sheet-ink: var(--ui-ink);
+  --sheet-muted: #5b7063;
+  --sheet-line: #dce8dd;
+  --sheet-accent: var(--ui-active);
+  color: var(--sheet-ink); background: #fffefa;
+  box-shadow: 0 18px 60px rgba(36, 62, 47, .16);
+}
+html body .wb-pack::backdrop,
+html body .wb-stop-dialog::backdrop { background: rgba(25, 43, 36, .34); }
+html body .wb-pack header button,
+html body .wb-pack-head p,
+html body .wb-pack-head strong small,
+html body .wb-pack-group,
+html body .wb-pack-list small,
+html body .wb-pack-memo small,
+html body .wb-pack-footnote,
+html body .wb-pack-form label { color: var(--sheet-muted); }
+html body .wb-pack-head,
+html body .wb-pack-list li,
+html body .wb-pack-memo,
+html body .wb-pack-form-wrap,
+html body .wb-pack-foot { border-color: var(--sheet-line); }
+html body .wb-pack-head strong,
+html body .wb-pack-foot strong { color: var(--sheet-ink); }
+html body .wb-pack-row { background: #fffefa; }
+html body .wb-pack-templates button,
+html body .wb-pack-foot button:not(.primary),
+html body .wb-pack-memo-toggle,
+html body .wb-pack-stepper { background: #f7faf5; border-color: #d7e6d9; color: var(--ui-active); }
+html body .wb-pack-memo-toggle[aria-expanded="true"] { background: #e7f2e7; border-color: #aac8b1; color: #285842; }
+html body .wb-pack-list input[type="checkbox"],
+html body .wb-pack-memo input[type="checkbox"] { accent-color: var(--ui-active); }
+html body .wb-pack-list .wb-pack-row > button,
+html body .wb-pack-form-wrap > summary,
+html body .wb-pack-stepper button { color: var(--ui-active); }
+html body .wb-pack input:not([type="checkbox"]),
+html body .wb-pack select,
+html body .wb-pack textarea { color: var(--sheet-ink); border-color: #d7e6d9; background-color: #f9fbf7; }
+html body .wb-pack .primary,
+html body .wb-pack-foot button.primary { background: #345f50; border-color: #345f50; color: #fff; }
+html body .wb-pack .primary:hover:enabled { background: #284d40; color: #fff; }
+html body .wb-pack .primary:disabled { background: #dbe6db; border-color: #dbe6db; color: #6d7f70; }
+html body .wb-pack .wb-pack-error,
+html body .wb-pack .wb-pack-error-line { color: #a43724; }
+html body .wb-pack .wb-pack-del { color: #fff; background: #a43724; }
+html body .wb-stop-dialog .place-detail,
+html body .wb-stop-dialog .detail-facts strong,
+html body .wb-stop-dialog .checkin-heading strong { color: var(--sheet-ink); }
+html body .wb-stop-dialog .detail-summary > p,
+html body .wb-stop-dialog .detail-facts span,
+html body .wb-stop-dialog .detail-address,
+html body .wb-stop-dialog .place-hours,
+html body .wb-stop-dialog .checkin-heading small { color: var(--sheet-muted); }
+html body .wb-stop-dialog .stop-journal {
+  --checkin-text: #203d32; --checkin-muted: #5b7063; --checkin-line: #dce8dd;
+  --checkin-surface: #f4f8f2; --checkin-accent: var(--ui-active);
+  color: var(--checkin-text); border-color: var(--checkin-line);
+}
+html body .wb-stop-dialog .actual-cost-field input,
+html body .wb-stop-dialog .stop-journal textarea { background: #fafcf8; border-color: #d3e3d5; color: var(--ui-ink); }
+html body .wb-stop-dialog .actual-cost-field input:focus,
+html body .wb-stop-dialog .stop-journal textarea:focus { border-color: #83aa90; box-shadow: 0 0 0 3px rgba(69, 116, 83, .09); }
+html body .wb-stop-dialog .journal-upload { background: #eff6ed; border-color: #d7e6d9; color: var(--ui-active); }
+html body .wb-stop-dialog .journal-save { background: #345f50; color: #fff; }
+html body .wb-stop-dialog .journal-save:hover:enabled { background: #284d40; }
+html body .wb-stop-dialog .journal-status { color: var(--ui-active); }
+html body .wb-stop-dialog .journal-status.error,
+html body .wb-stop-dialog .form-message.error { color: #a43724; }
+html body .wb-pack button:focus-visible,
+html body .wb-pack input:focus-visible,
+html body .wb-pack select:focus-visible,
+html body .wb-pack textarea:focus-visible,
+html body .wb-stop-dialog button:focus-visible { outline: 2px solid #47745c; outline-offset: 2px; }
+
+
+/* 面板把手兼作展开入口；日期本身承载日期设置，保留原有面板层级。 */
+html body #workbench-area .wb-handle { height: 44px; min-height: 44px; gap: 8px; }
+html body #workbench-area .wb-handle .wb-handle-grip { display: block; flex: none; height: 4px; border-radius: 2px; }
+html body #workbench-area .wb-handle .wb-handle-label { color: var(--wb-secondary, #526c5c); font-size: 12px; line-height: 1.3; white-space: nowrap; }
+html body #workbench-area .wb-handle:hover .wb-handle-label,
+html body #workbench-area .wb-handle:focus-visible .wb-handle-label { color: var(--wb-accent, #345f50); background: none; }
+html body #workbench-area .wb-sheet-title { min-width: 0; gap: 8px; }
+html body #workbench-area .wb-sheet-title .wb-date-edit { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-start; flex: 0 1 auto; gap: 2px 8px; min-width: 0; min-height: 44px; padding: 3px 0; border: 0; background: none; text-align: left; line-height: 1.4; }
+html body #workbench-area .wb-date-edit strong { min-width: 0; overflow-wrap: anywhere; }
+html body #workbench-area .wb-date-edit-label { flex: none; color: var(--wb-accent, #345f50); font-size: 12px; }
+html body #workbench-area .wb-date-edit:hover:enabled .wb-date-edit-label { text-decoration: underline; text-underline-offset: 3px; }
+html body #workbench-area .wb-date-edit:disabled { opacity: 1; }
+html body #workbench-area .wb-date-edit:disabled .wb-date-edit-label { display: none; }
+html body #workbench-area .wb-date-edit:focus-visible { outline: 2px solid #47745c; outline-offset: 2px; border-radius: 4px; }
+html body #workbench-area .wb-sheet.is-collapsed .wb-tabs { padding-top: 0; padding-bottom: 0; }
+html body #workbench-area .wb-sheet.is-collapsed .wb-peek { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+@media (max-width: 380px) {
+ html body #workbench-area .wb-sheet-title { gap: 4px; }
+ html body #workbench-area .wb-date-edit { column-gap: 5px; }
+}
+
+/* 地图上的轻量信息与圆形工具：从触发器逐项展开，关闭时沿原路收回。 */
+html body #workbench-area { --wb-chrome-gutter: 16px; }
+html body #workbench-area .wb-heading {
+  z-index: 3; top: 8px; left: var(--wb-chrome-gutter);
+  right: calc(var(--wb-chrome-gutter) + 54px); min-height: 46px;
+  padding: 0; gap: 8px; align-items: flex-start; background: none;
+}
+html body #workbench-area .wb-heading-copy {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px;
+  flex: 0 1 auto; min-width: 0; max-width: calc(100% - 82px);
+  padding: 6px 9px; border-radius: 10px; background: rgba(252, 252, 248, .95);
+}
+html body #workbench-area .wb-heading-copy h1 {
+  flex: none; margin: 0; font-size: 18px; line-height: 1.3; white-space: nowrap;
+}
+html body #workbench-area .wb-heading-copy .wb-subtitle {
+  min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.4;
+}
+html body #workbench-area .wb-heading-actions { flex: none; margin-left: auto; }
+html body #workbench-area .wb-heading-actions button {
+  min-height: 44px; padding: 4px 9px; font-size: 13px; white-space: nowrap;
+}
+html body #workbench-area .wb-map .wb-map-tools {
+  top: 8px; right: var(--wb-chrome-gutter); left: auto;
+  width: 46px; max-width: none; flex-wrap: nowrap; justify-content: center;
+  z-index: 5; pointer-events: none;
+}
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle] {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; width: 46px; height: 46px; min-height: 46px; padding: 0;
+  border-radius: 50%; color: var(--wb-accent, #345f50); pointer-events: auto;
+}
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle] > svg {
+  width: 19px; height: 19px;
+  transition: transform 200ms cubic-bezier(.2,.75,.25,1);
+}
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] > svg {
+  transform: rotate(45deg);
+}
+html body #workbench-area .wb-map-tools-film-state {
+  position: absolute; top: 6px; right: 6px; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--wb-accent, #345f50); font-size: 0;
+}
+html body #workbench-area .wb-map-tools-error-state {
+  position: absolute; top: 6px; left: 6px; width: 7px; height: 7px;
+  border-radius: 50%; background: #a84330; font-size: 0;
+}
+html body #workbench-area .wb-map-tools > button[hidden],
+html body #workbench-area .wb-map-tools-panel button[hidden],
+html body #workbench-area .wb-map-tools-film-state[hidden],
+html body #workbench-area .wb-map-tools-error-state[hidden] { display: none !important; }
+html body #workbench-area .wb-map-tools-panel {
+  position: absolute; top: calc(100% + 3px); right: -4px; z-index: 171;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  width: min(180px, calc(100vw - 24px)); max-height: min(300px, calc(100dvh - 116px), var(--wb-tools-available, 300px));
+  box-sizing: border-box; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px 4px 8px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  scrollbar-width: none;
+  transition: opacity 150ms ease, visibility 0s linear 180ms;
+}
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] ~ .wb-map-tools-panel {
+  opacity: 1; visibility: visible; transition-delay: 0s;
+}
+html body #workbench-area .wb-map-tools-panel button {
+  display: inline-flex; flex-direction: row-reverse; align-items: center; justify-content: flex-start;
+  gap: 7px; width: auto; max-width: 100%; min-width: 44px; height: 44px; min-height: 44px;
+  padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  opacity: 0; transform: translateY(-17px) scale(.88); transform-origin: right center;
+  transition: transform 165ms cubic-bezier(.35,0,.5,1), opacity 140ms ease;
+}
+html body #workbench-area .wb-map-tools-panel button:hover { background: transparent; }
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] ~ .wb-map-tools-panel button {
+  opacity: 1; transform: translateY(0) scale(1); pointer-events: auto;
+  transition-duration: 245ms, 140ms;
+  transition-timing-function: cubic-bezier(.2,.9,.28,1.13), ease-out;
+}
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] ~ .wb-map-tools-panel button:nth-child(2) { transition-delay: 22ms; }
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] ~ .wb-map-tools-panel button:nth-child(3) { transition-delay: 44ms; }
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] ~ .wb-map-tools-panel button:nth-child(4) { transition-delay: 66ms; }
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] ~ .wb-map-tools-panel button:nth-child(5) { transition-delay: 88ms; }
+html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] ~ .wb-map-tools-panel button:nth-child(6) { transition-delay: 110ms; }
+html body #workbench-area .wb-map-tools-panel button:focus-visible { outline-offset: -2px; border-radius: 22px; }
+html body #workbench-area .wb-map-tools-panel .wb-map-action-icon {
+  display: inline-grid; place-items: center; flex: none; box-sizing: border-box;
+  width: 44px; height: 44px; border: 1px solid var(--wb-line, #dce5dc); border-radius: 50%;
+  background: var(--wb-paper, #fcfcf8); color: var(--wb-accent, #345f50);
+  box-shadow: 0 3px 10px rgba(37,62,52,.10);
+}
+html body #workbench-area .wb-map-tools-panel .wb-map-action-icon svg { width: 18px; height: 18px; }
+html body #workbench-area .wb-map-tools-panel .wb-map-action-label {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 7px;
+  border-radius: 6px; background: rgba(252,252,248,.96); color: var(--wb-ink, #263e37);
+  font-size: 12px; line-height: 1.4;
+}
+html body #workbench-area .wb-map-tools-panel button:hover .wb-map-action-icon,
+html body #workbench-area .wb-map-tools-panel button[aria-pressed="true"] .wb-map-action-icon { background: #e7f0e6; }
+/* 定位进行时控件会临时变为文字，仍保留完整点击区域与可读状态。 */
+html body #workbench-area .wb-map-tools-panel button[aria-busy="true"] {
+  min-width: 92px; padding: 0 10px; border-radius: 22px; background: var(--wb-paper, #fcfcf8);
+  color: var(--wb-ink, #263e37); font-size: 12px; white-space: nowrap;
+}
+html body #workbench-area .wb-map-source {
+  top: 68px; left: var(--wb-chrome-gutter); right: auto; bottom: auto; max-width: calc(50% - 20px);
+  padding: 2px 5px; border-radius: 4px; background: rgba(252,252,248,.94);
+}
+html body #workbench-area .wb-location-status {
+  top: 100px; left: var(--wb-chrome-gutter); right: auto; max-width: min(240px, calc(100% - 100px));
+  padding: 5px 8px; border-radius: 8px; background: rgba(252,252,248,.96); font-size: 12px;
+}
+html body #workbench-area .wb-location-status:empty { display: block; padding: 0; background: none; }
+@media (max-width: 530px) {
+  html body #workbench-area { --wb-chrome-gutter: 10px; }
+  html body #workbench-area .wb-heading-copy { display: block; padding: 5px 8px; }
+  html body #workbench-area .wb-heading-copy h1 { font-size: 17px; }
+  html body #workbench-area .wb-heading-copy .wb-subtitle { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #workbench-area .wb-map-tools > [data-map-tools-toggle] > svg,
+  html body #workbench-area .wb-map-tools-panel,
+  html body #workbench-area .wb-map-tools-panel button,
+  html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] ~ .wb-map-tools-panel button:nth-child(n) { transition: none; }
+  html body #workbench-area .wb-map-tools-panel button { transform: none; }
+  html body #workbench-area .wb-map-tools > [data-map-tools-toggle][aria-expanded="true"] > svg { transform: none; }
+}
+
+
+/* The itinerary sheet has one title, one day rail, and a single row of add actions. */
+html body #workbench-area{--wb-paper:#fffef9;--wb-ink:var(--ui-ink);--wb-secondary:var(--ui-muted);--wb-line:#dce3d8}
+html body #workbench-area .wb-sheet{border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(33,55,42,.12)}
+html body #workbench-area .wb-sheet-header{background:var(--wb-paper)}
+html body #workbench-area .wb-handle{height:44px;min-height:44px;position:relative;gap:0}
+html body #workbench-area .wb-handle .wb-handle-label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html body #workbench-area .wb-handle .wb-handle-grip{width:34px;height:4px;background:#a6b9a9}
+html body #workbench-area .wb-sheet-title{align-items:center;gap:12px}
+html body #workbench-area .wb-sheet-title .wb-date-edit{min-height:44px;align-items:center;gap:7px;flex-wrap:nowrap}
+html body #workbench-area .wb-date-edit strong{font-family:'Songti SC','STSong','Noto Serif CJK SC',serif;font-size:clamp(18px,4.8vw,23px);font-weight:600;line-height:1.28;color:var(--wb-ink)}
+html body #workbench-area .wb-date-pencil{flex:none;width:14px;height:14px;color:var(--wb-secondary);fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+html body #workbench-area .wb-date-edit:disabled .wb-date-pencil{display:none}
+html body #workbench-area .wb-sheet-tools .wb-pack-open{background:transparent!important;min-height:44px;padding:0 4px;font-size:12px}
+html body #workbench-area .wb-tabs{gap:4px;padding:3px 0 6px}
+html body #workbench-area .wb-day-tab{position:relative;display:flex;flex:none;align-items:center;border-radius:8px;color:var(--wb-ink)}
+html body #workbench-area .wb-day-tab:has([aria-selected="true"]){background:#eaf1e7}
+html body #workbench-area .wb-day-tab [role=tab]{flex:none;min-height:44px;border-radius:8px;padding:4px 7px;color:var(--wb-secondary)}
+html body #workbench-area .wb-day-tab [aria-selected="true"]{background:transparent;color:var(--wb-ink);font-weight:650}
+html body #workbench-area .wb-day-tab [role=tab] small{font-variant-numeric:tabular-nums;font-size:11px}
+html body #workbench-area .wb-tabs .wb-tab-del{position:static;inset:auto;align-self:stretch;min-width:24px;width:24px;min-height:44px;height:auto;padding:0;flex:none;background:transparent;color:var(--wb-secondary);opacity:1;font-size:14px}
+html body #workbench-area .wb-tabs .wb-tab-del:hover,html body #workbench-area .wb-tabs .wb-tab-del:focus-visible{background:#f4eae0;color:#764c38}
+html body #workbench-area .wb-content{padding-top:11px}
+html body #workbench-area .wb-day-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-items:center;margin-bottom:12px}
+html body #workbench-area .wb-day-summary>label,html body #workbench-area .wb-transport-preference,html body #workbench-area .wb-day-summary>[data-people]{display:flex;min-width:0;align-items:center;justify-content:flex-start;gap:6px;margin:0;min-height:40px}
+html body #workbench-area .wb-day-summary>label{flex-wrap:wrap;line-height:1.25}
+html body #workbench-area .wb-day-summary input,html body #workbench-area .wb-transport-preference select{width:auto;min-height:36px;max-width:100%;font-variant-numeric:tabular-nums}
+html body #workbench-area .wb-day-summary>[data-people]{max-width:100%;overflow-wrap:anywhere}
+html body #workbench-area .wb-day-summary>[data-people] svg{flex:none}
+html body #workbench-area .wb-item{background:transparent;border-radius:0;border:0;box-shadow:none;border-block:1px solid var(--wb-line);padding:9px 0;gap:5px}
+html body #workbench-area .wb-item:is(.is-eat,.is-recorded){border-radius:8px;padding-inline:5px}
+html body #workbench-area .wb-item.is-recorded{background:#f1f5f8}
+html body #workbench-area .wb-item.is-eat{background:#fbf6e9}
+html body #workbench-area .wb-item-number{background:transparent;color:var(--wb-accent);font:600 15px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+html body #workbench-area .wb-item-title strong{font-size:15px;line-height:1.4}
+html body #workbench-area .wb-addbar{gap:0;background:#f1f4ec;padding-block:2px;border-block:1px solid var(--wb-line)}
+html body #workbench-area .wb-addbar button{min-height:44px;border:0;background:transparent;border-radius:6px;padding:2px 7px;gap:7px}
+html body #workbench-area .wb-footer{border:none;background:var(--wb-paper)}
+html body #workbench-area .wb-footer .primary{border-radius:11px;min-height:44px}
+@media(min-width:640px){
+ html body #workbench-area .wb-day-summary{display:flex;justify-content:space-between;gap:10px}
+}
+@media(max-width:360px){
+ html body #workbench-area .wb-sheet-title{gap:5px}
+ html body #workbench-area .wb-day-summary{gap:3px 6px}
+}
+
+/* 同一天的起止成对读写。原生时间控件仍负责键盘输入、读屏和手机选择器。 */
+html body #workbench-area .wb-day-summary{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin:0 0 6px}
+html body #workbench-area .wb-day-hours{display:inline-flex;align-items:center;gap:2px;min-width:0;color:var(--wb-ink);font-size:14px;font-variant-numeric:tabular-nums}
+html body #workbench-area .wb-day-clock{display:inline-grid;place-items:center;position:relative;margin:0;min-width:48px;min-height:44px;font-size:inherit;color:inherit;cursor:pointer}
+html body #workbench-area .wb-day-clock span{font-weight:550}
+html body #workbench-area .wb-day-clock input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;margin:0;min-width:0;box-sizing:border-box}
+html body #workbench-area .wb-day-clock input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+html body #workbench-area .wb-day-clock:focus-within{outline:2px solid var(--wb-accent);outline-offset:-2px;border-radius:6px}
+html body #workbench-area .wb-day-clock:has([aria-invalid=true]){color:#904727}
+html body #workbench-area .wb-day-summary .wb-transport-preference{min-height:44px;gap:2px}
+html body #workbench-area .wb-transport-preference select{min-height:44px;margin:0;padding:0 4px;background:transparent;color:var(--wb-accent);font-size:13px;border:0}
+html body #workbench-area .wb-day-summary [data-people]{min-height:44px;max-width:38%;gap:3px;font-size:13px;padding:0 3px;color:var(--wb-accent)}
+html body #workbench-area [data-people] span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #workbench-area .wb-day-summary [data-people] svg{width:17px;height:17px}
+html body #workbench-area #wb-time-error:not([hidden]),html body #workbench-area .wb-conflict{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;line-height:1.55;font-size:13px;color:#894328;background:#fff3e8;border-radius:8px;padding:2px 8px;overflow-wrap:anywhere}
+html body #workbench-area #wb-time-error span,html body #workbench-area .wb-conflict span{flex:1;min-width:0}
+html body #workbench-area #wb-time-error button,html body #workbench-area .wb-conflict button{flex:none;border:0;background:transparent;min-height:44px;color:var(--wb-accent);font-size:13px;padding:0 3px;text-decoration:underline;text-underline-offset:4px}
+html body #workbench-area .wb-item{flex-wrap:wrap}
+html body #workbench-area .wb-item-when{white-space:normal;line-height:1.6;color:var(--wb-ink);font-size:13px}
+html body #workbench-area .wb-lock-note,html body #workbench-area .wb-leg-more{font-size:12px;color:var(--wb-secondary)}
+html body #workbench-area .wb-origin-pick{display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:44px!important}
+html body #workbench-area .wb-origin-pick>span:first-child{display:flex;gap:10px;min-width:0;align-items:baseline}
+html body #workbench-area .wb-origin-pick strong{flex:none}
+html body #workbench-area .wb-origin-pick small{font-size:12px;line-height:1.6;margin:0}
+html body #workbench-area .wb-sheet-tools .wb-pack-open{min-height:44px!important;font-size:12px!important;padding:0 3px!important;color:var(--wb-accent)}
+html body #workbench-area .wb-compact-range{display:none}
+html body #workbench-area .wb-ticket p{line-height:1.65;overflow-wrap:anywhere}
+html body #workbench-area .wb-ticket button,html body #workbench-area .wb-dialog .wb-scan{padding:0 14px;min-height:44px;background:#eaf1f5;border:1px solid #c6dbe6;color:#275466;border-radius:10px}
+html body #workbench-area [data-add-caption]{display:inline-block;white-space:nowrap;line-height:1.4;font-size:12px}
+html body .wb-dialog.wb-pack[open]{display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+html body .wb-dialog.wb-pack .wb-pack-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+html body .wb-dialog.wb-pack .wb-pack-foot{flex:none;gap:6px;padding-top:8px;margin-top:7px}
+html body .wb-dialog.wb-pack .wb-pack-foot small{font-size:12px;color:var(--sheet-muted)}
+html body .wb-dialog.wb-pack .wb-pack-foot button{min-height:44px}
+@media(max-width:640px){
+ html body #workbench-area .wb-sheet-header{position:relative}
+ html body #workbench-area .wb-sheet-header .wb-handle{position:absolute;inset:0 auto auto 50%;transform:translateX(-50%);width:56px;padding:0}
+ html body #workbench-area .wb-sheet-title .wb-date-edit{max-width:calc(50% - 29px)}
+ html body #workbench-area .wb-sheet-title .wb-range{display:none}
+ html body #workbench-area .wb-sheet-title .wb-compact-range{display:inline;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:clamp(15px,4.8vw,19px)}
+ html body #workbench-area .wb-tabs{padding:1px 0 4px}
+ html body #workbench-area .wb-content{padding-top:3px}
+ html body #workbench-area .wb-day-summary{gap:0 3px;margin-bottom:3px}
+ html body #workbench-area .wb-transport-preference label span{display:none}
+ html body #workbench-area .wb-day-summary [data-people]{max-width:calc(100% - 198px);min-width:62px}
+ html body #workbench-area .wb-origin-toggle{padding:0 6px;margin:0;border:0;border-radius:7px}
+ html body #workbench-area .wb-leg{min-height:44px;padding:0 4px}
+ html body #workbench-area .wb-leg-main,html body #workbench-area .wb-leg-more{min-height:44px}
+ html body #workbench-area .wb-leg-line{margin-left:14px}
+ html body #workbench-area .wb-item{display:grid;grid-template-columns:29px minmax(0,1fr) 42px 51px 38px;align-items:center;gap:0 2px;padding:4px 0}
+ html body #workbench-area .wb-item-body{display:contents}
+ html body #workbench-area .wb-item-body .wb-item-main{grid-area:1/2;min-height:44px;padding:0;gap:4px}
+ html body #workbench-area .wb-item .wb-sort{grid-area:1/1;justify-self:center;min-width:28px;padding:0}
+ html body #workbench-area .wb-item .wb-item-number{grid-area:2/1;justify-self:center}
+ html body #workbench-area .wb-item .wb-map-jump{grid-area:1/3}
+ html body #workbench-area .wb-item .wb-record{grid-area:1/4;min-height:44px;padding:0;font-size:13px}
+ html body #workbench-area .wb-item .wb-item-more{grid-area:1/5;min-height:44px;padding:0}
+ html body #workbench-area .wb-item .wb-item-meta{grid-area:2/2/3/-1;gap:3px 8px;padding:0}
+ html body #workbench-area .wb-item .wb-item-beside,html body #workbench-area .wb-item .wb-item-shot{grid-column:2/-1}
+ html body #workbench-area .wb-item .wb-conflict{grid-column:1/-1}
+ html body #workbench-area .wb-item-when.is-edit{min-height:40px;font-size:13px;color:var(--wb-ink);padding:0}
+ html body #workbench-area .wb-lock{width:95px;min-height:38px;font-size:12px;background:transparent;border:0;color:var(--wb-secondary)}
+ html body #workbench-area .wb-lock[data-on=true]{color:var(--wb-accent);background:#e9f2eb}
+ html body #workbench-area .wb-map-source{top:var(--wb-source-y,56px);max-width:calc(100% - 85px);font-size:11px}
+ html body #workbench-area .wb-location-status{top:var(--wb-location-y,100px)}
+ html body #workbench-area .wb-heading-copy h1{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ html body #workbench-area .wb-footer{padding:6px 12px max(6px,env(safe-area-inset-bottom))}
+ html body #workbench-area .wb-footer [data-undo]{min-width:44px;min-height:44px}
+ html body #workbench-area .wb-footer .wb-status{font-size:11px;line-height:1.4}
+}
+@media(max-width:365px){
+ html body #workbench-area .wb-sheet{width:calc(100% - 10px)}
+ html body #workbench-area .wb-sheet-header,html body #workbench-area .wb-content{padding-inline:10px}
+ html body #workbench-area .wb-day-summary [data-people]{max-width:calc(100% - 188px)}
+ html body #workbench-area .wb-item:is(.is-eat,.is-recorded){padding-inline:3px}
+ html body #workbench-area .wb-sheet-title .wb-date-edit{gap:4px}
+}
+@media(max-height:640px) and (max-width:640px){
+ html body #workbench-area .wb-tabs{padding-block:0}
+ html body #workbench-area .wb-day-summary{margin:0}
+ html body #workbench-area .wb-content{padding-top:0}
+ html body #workbench-area .wb-leg{min-height:40px}
+ html body #workbench-area .wb-leg-main,html body #workbench-area .wb-leg-more{min-height:40px}
+ html body #workbench-area .wb-footer{padding-top:3px;padding-bottom:max(3px,env(safe-area-inset-bottom))}
+ html body #workbench-area .wb-addbar{padding-block:0}
+ html body #workbench-area .wb-item{padding-block:1px}
+ html body #workbench-area .wb-item-when.is-edit,html body #workbench-area .wb-lock{min-height:34px}
+ html body .wb-dialog.wb-pack{padding:12px 15px}
+}
+.wb-schematic [data-pin-group]{cursor:pointer}
+.wb-poi-detail .wb-pin-choice{width:100%;text-align:left;margin-bottom:4px;overflow-wrap:anywhere}
+.wb-poi-detail .wb-pin-choice small{display:inline-block;white-space:nowrap;color:var(--wb-secondary);font-size:14px}
+@media(max-width:640px){
+ html body #workbench-area .wb-poi-detail{top:84px;max-height:calc(100% - 84px - 25dvh - 8px)}
+ html body #workbench-area .wb-poi-detail header{position:sticky;z-index:1;top:-12px;background:var(--wb-paper)}
+}
+@media(max-width:640px) and (max-height:640px){
+ html body #workbench-area .wb-poi-body h3{margin:2px 0 5px;line-height:1.25}
+ html body #workbench-area .wb-poi-body p{margin:4px 0;line-height:1.4}
+}
+html body #workbench-area .wb-item button.wb-lock-note{padding:0;border:0;background:none;color:var(--wb-accent);min-height:44px;text-decoration:underline;text-underline-offset:3px}
+html body #workbench-area .wb-sort[disabled] svg{width:16px;height:16px}
+html body #workbench-area .wb-item .wb-lock{font-variant-numeric:tabular-nums}
+@media(min-width:641px){
+ html body #workbench-area .wb-day-clock span{display:none}
+ html body #workbench-area .wb-day-clock input{position:static;width:118px;opacity:1;min-height:44px;border:1px solid #d3e0e4;border-radius:8px;background:#eef5f8;font-size:14px;color:var(--wb-ink);padding:4px 8px;cursor:auto}
+ html body #workbench-area .wb-day-clock input::-webkit-calendar-picker-indicator{position:static;inset:auto;width:15px;height:15px;margin-left:3px}
+}
+html body #workbench-area .wb-dialog .wb-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body #workbench-area .wb-dialog :is(label,input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+html body #workbench-area .wb-dialog :is(input,select,textarea):focus{background:#eef5f8;outline-color:var(--wb-accent)}
+html body #workbench-area .wb-dialog #wb-search{grid-template-columns:minmax(0,1fr) auto}
+html body #workbench-area .wb-dialog #wb-search>button{background:var(--wb-accent);color:white;min-height:44px}
+html body #workbench-area .wb-dialog .wb-search-results>button>span{min-width:0;overflow-wrap:anywhere}
+html body #workbench-area .wb-dialog [data-ride-time]{color:var(--wb-ink);font-size:14px;font-weight:550}
+@media(max-width:365px){
+ html body #workbench-area .wb-dialog{width:calc(100vw - 20px);padding:15px;max-height:calc(100dvh - 26px)}
+ html body #workbench-area .wb-field-grid input{padding-inline:6px}
+}
+
+/* 和准备清单共用行程工具区，避免占用地图或盖住某一天。 */
+html body #workbench-area .wb-sheet-tools{gap:1px}
+html body #workbench-area .wb-sheet-tools [data-plan-invite]:not([hidden]){
+ display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0!important;
+ background:transparent!important;border:none;box-shadow:none;color:var(--wb-accent,#2b5b4b)
+}
+html body #workbench-area .wb-sheet-tools [data-plan-invite] .ui-icon{width:20px;height:20px}
+html body dialog.wb-invite[open]{
+ width:min(410px,calc(100% - 24px));max-height:88dvh;box-sizing:border-box;
+ display:flex;flex-direction:column;padding:14px 18px 18px;gap:10px;
+ border:none;border-radius:24px;background:#fffef9;color:#273e37;overflow:hidden;
+}
+.wb-invite::backdrop{background:#1728225c}
+.wb-invite [hidden]{display:none!important}
+.wb-invite header,.wb-invite footer,.wb-invite [data-options]{display:flex;align-items:center;gap:8px;flex:none}
+.wb-invite header,.wb-invite [data-options]{justify-content:space-between}
+.wb-invite [data-options]{flex-wrap:wrap}
+.wb-invite [data-options]:has(details[open]) details{width:100%}
+.wb-invite section{min-height:0;overflow:auto;overscroll-behavior:contain}
+.wb-invite header h2{margin:0;font:600 21px serif}
+html body .wb-invite button{border:none;box-shadow:none;min-height:44px;font-size:14px;white-space:nowrap;border-radius:24px;padding:0 10px;color:#2d5449;background:#edf2ed}
+html body .wb-invite header button{width:44px;padding:0;display:grid;place-items:center;background:none}
+html body .wb-invite footer button{flex:1}
+html body .wb-invite footer button:first-child{background:#275747;color:#fff}
+.wb-invite p{margin:0 0 8px;font-size:13px;line-height:1.55;color:#536b64}
+.wb-invite p:empty{display:none}
+.wb-invite canvas{width:100%;height:auto;display:block;border-radius:14px}
+.wb-invite pre{white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
+.wb-invite label,.wb-invite summary{cursor:pointer;min-height:44px;align-content:center;overflow-wrap:anywhere;font-size:14px}
+.wb-invite label{display:flex;align-items:center;gap:8px}
+html body .wb-invite label input{appearance:auto;flex:none;width:17px;height:17px;min-height:0;padding:0;margin:0;accent-color:#275747}
+.wb-pack-tips{margin:10px 0;display:grid;gap:6px}
+.wb-pack-tips>div{display:flex;align-items:center;gap:10px;color:#586c74;font-size:13px;line-height:1.5}
+html body .wb-pack-tips button{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:6px 12px;border:none;border-radius:14px;box-shadow:none;background:#e7eff1;color:#36596a;font-size:13px}
+html body dialog.wb-invite-capture[open]{width:min(100vw,520px);max-width:100vw;max-height:100dvh;overflow:auto;padding:0;border:0;border-radius:0;background:#f8f4e9;box-shadow:none}
+html body dialog.wb-invite-capture::backdrop{background:#f8f4e9}
+html body .wb-invite-capture button{display:block;margin:16px auto;padding:0 24px}
+@media(max-width:365px){
+ html body #workbench-area .wb-sheet-header .wb-handle{width:44px;left:calc(50% - 6px)}
+}

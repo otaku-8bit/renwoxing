@@ -1,0 +1,875 @@
+/* ============================================================
+   历史计划 · 车票皮肤（票身 + 右侧票根 + 向下抽出的附页）
+   ------------------------------------------------------------
+   ① 卡恒定 600×92：日期块 92 | 票身自适应 | 票根 84
+   ② 点票身 = 向下抽出附页（列出全部途经点，几趟可同时展开）
+      点票根 = 撕下票根，进入这一趟
+   ③ 1 站不抽附页，点了直接进详情（不挂符号 = 不做空承诺）
+   ④ 票面只用三样东西定型：日期压凹方框 / 一排打孔 / 一根牵引虚线
+   ============================================================ */
+
+body:is([data-view="trips"],[data-view="stamps"],[data-view="plan"],[data-view="inspiration"]) {
+  --hp-sheet: #f6efdf;      /* 票面纸色：偏卡其的米，比页面底深一档（参考图 246,240,227） */
+  --hp-sheet-2: #eee6d0;    /* 纸的下沿，微沉 */
+  --hp-leaf: #ece4d0;       /* 附页：比票面再深一档，靠底色差不是靠描边 */
+  --hp-ink: #23211c;        /* 票面墨 */
+  --hp-sub: #4a4741;
+  --hp-faint: #8b8476;
+  --hp-rule: rgba(126, 108, 76, .17);
+  --hp-cue: #5f5a4e;
+  /* 票面上一共三种字，各有各的活，不许串岗：
+     ① 数字 = 高反差 Didone（票号、日期，印刷机压出来的）
+     ② 城市名 = 宋体粗（参考图上它是"印"上去的，有顿笔、有粗细）
+     ③ 站名 / 小字 = 黑体（轻轻敲上去的，没有笔锋） */
+  --hp-serif: "Didot", "Baskerville", "Times New Roman", "Songti SC", "STSong", Georgia, serif;
+  --hp-song: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+  --hp-sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --hp-card-h: 92px;
+  /* 定稿图实测（2x 逐列扫）：框 x 11..81、分隔线 x 91、正文 x 116。
+     日期块因此是 92 —— 与卡高同数，是巧合，但数就是 92 */
+  --hp-date: 92px;
+  --hp-stub: 84px;
+  /* 打孔：每张票 16 枚，孔心就压在两块纸的接缝上。
+     参考图（1200 宽的 2x 截图）里孔外径只有 4px，折合 2.1px，所以 r≈1.05。
+     之前给 1.5，孔比参考图大一圈，一排看过去像"牙印" */
+  --hp-pitch: calc(var(--hp-card-h) / 16);
+  --hp-r: 1.1px;
+  --hp-seam: calc(100% - var(--hp-stub));
+  /* 纸面：纸色 → 下沿微沉 + 一层极淡的纤维噪点。
+     票身与票根必须用同一串 —— 色差 1% 就会显出一道竖线。
+     ⚠ 纸必须比页面底「深」。参考图纵向实测：顶部 253,252,246 → 30%
+     249,244,232 → 70% 243,238,223 → 底部 241,234,217，是一路往下沉的。
+     上一版把纸顶写成 255（`::after` 那层 .9 白高光把 253 推到了 255），
+     页面又被压到 245 —— 纸比桌面亮了 10 阶，读作"贴上去的白标签"，
+     而不是"压在桌上的纸"。这一条是"不像票"的根，别再动。 */
+  /* ★ 纸必须"白"，不能"灰" —— 这是"质感"的第一条。
+     逐像素实测：定稿纸顶 y=34 是 251.1，我只有 248.3，整张票恒定暗 2.2 阶。
+     那几阶不是渐变写错了：上面那层 feTurbulence 噪点（黑色、均值 128）压在
+     渐变上，恒定向下拽约 6 阶 —— 0.95×250 + 0.05×128 ≈ 244。
+     定稿的噪点是"居中"的（std 1.75，均值不动），所以只能把渐变整体抬起来补偿：
+     这里 5 个停靠点已经预留了那 2~3 阶。
+     ★ 色标别多：定稿 184px 只有 33 阶落差，6 段色标均匀摊开 = 每 5.6px 跳一阶，
+       8bit 量化必出横向色带 —— 那才是"纸像盖了一层渐变蒙版"的真因。
+       现在中段 20%→78% 只走 8 阶 / 107px = 每 13px 一阶，噪声足以盖住。
+     ★ 别图省事加 background-blend-mode: overlay —— 在 250 这种浅色上 overlay
+     会把噪声对比度放大一倍，纸立刻变成撒了盐的桌面。 */
+  --hp-paper:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E") 0 0 / 80px 80px,
+    linear-gradient(to bottom,
+      #fefdf9 0%,
+      #fdfaef 20%,
+      #f8f3e5 45%,
+      #f5efdf 78%,
+      #f3eddb 100%);
+}
+
+/* ---------- 刊头 ---------- */
+body:is([data-view="trips"],[data-view="stamps"],[data-view="plan"],[data-view="inspiration"]) .history-heading {
+  position: relative;
+  align-items: flex-end;
+  /* 标题下面那条线是纯装饰：它不划分任何两件事，只是给刊头加个底座。
+     去掉之后标题直接接内容，「这是哪一页」靠字自己说。 */
+  padding: 26px 0 16px;
+  margin-bottom: 20px;
+}
+/* 刊头：小字在上（字距撑开）、大字在下，右边贴一条数据行 —— 
+   这是"刊"的排法，不是"网页标题 + 按钮"的排法 */
+body:is([data-view="trips"],[data-view="stamps"],[data-view="plan"],[data-view="inspiration"]) .hh-left { min-width: 0; }
+body:is([data-view="trips"],[data-view="stamps"],[data-view="plan"],[data-view="inspiration"]) .history-kicker {
+  margin: 0 0 6px; font-family: var(--hp-sans);
+  font-size: 9.5px; letter-spacing: .34em; text-indent: .34em;
+  color: var(--hp-faint); line-height: 1;
+}
+body:is([data-view="trips"],[data-view="stamps"],[data-view="plan"],[data-view="inspiration"]) .hh-right {
+  flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  /* 抬 5px，让数据行的基线真正压在标题基线上 */
+  margin-bottom: 5px;
+}
+body:is([data-view="trips"],[data-view="stamps"],[data-view="plan"],[data-view="inspiration"]) .history-summary {
+  margin: 0; font-family: var(--hp-sans);
+  font-size: 11px; letter-spacing: .12em;
+  color: var(--hp-sub); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .history-trash {
+  background: none; border: 0; padding: 0; min-height: 0;
+  /* 工具项提到刊头右上角（与「行程存根」同一行），
+     免得跟基线上的数据行挤成一对 —— 一行只放一件事 */
+  position: absolute; right: 0; top: 20px;
+  color: var(--hp-sub); font-size: 11px; letter-spacing: .1em; cursor: pointer;
+  opacity: .7; transition: color .2s, opacity .2s;
+}
+body:is([data-view="trips"],[data-view="stamps"],[data-view="plan"],[data-view="inspiration"]) .history-heading h1 { margin-bottom: 0; }
+body:is([data-view="trips"],[data-view="stamps"]) .history-trash:hover,
+body:is([data-view="trips"],[data-view="stamps"]) .history-trash:focus-visible { color: var(--accent); opacity: 1; }
+body:is([data-view="trips"],[data-view="stamps"],[data-view="plan"],[data-view="inspiration"]) .history-heading h1 {
+  font-family: var(--hp-serif);
+  /* 刊头要有刊头的重量：32 → 38。line-height 收到 1.05 是为了让
+     右侧那行数据和标题基线真正对齐（1.25 会多出小半行，看着像掉队） */
+  font-size: 38px; font-weight: 600; letter-spacing: .03em; line-height: 1.05; margin: 0;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .history-hint:not([hidden]) {
+  margin: 0 0 16px; font-size: 10.5px; letter-spacing: .06em;
+  color: var(--hp-faint); display: flex; align-items: center; gap: 8px;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .history-hint::before {
+  content: ""; flex: none; width: 14px; height: 1px; background: #d8cfba;
+}
+
+/* ---------- 月份旁注（左边距） ----------
+   这一栏是整页"从网页变成簿册"的关键：票列本身一动不动，
+   只在左侧页边写月份、拉一条引线到票列 —— 书页的旁注就是这么排的。
+   标签故意写到 600 列之外（负 left），所以祖先不能 overflow:hidden */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-group {
+  position: relative;
+  height: 30px; margin: 4px 0 10px;
+}
+/* 页边注：年份 / 月份 / 趟数 三行压成一竖条，全部右对齐 ——
+   它整条都在 600 列之外，是"写在页边上的字"，不是列表的一行。
+   之前这中间拉了一条贯穿 600 宽的发丝线、趟数甩到最右端，
+   那就不像注解了，像表格的一条横线 + 一个单元格。 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-group i {
+  position: absolute; left: -112px; top: 0; width: 100px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+  font-family: var(--hp-song); font-style: normal;
+  font-size: 15px; line-height: 1; letter-spacing: .06em;
+  color: var(--hp-sub); white-space: nowrap;
+}
+/* 年份只在换年时出现，压成一行 8px 的小字 —— 页边注的排法 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-group i u {
+  text-decoration: none;
+  font-family: var(--hp-sans); font-size: 8px; letter-spacing: .1em;
+  color: var(--hp-faint);
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-group b {
+  font-family: var(--hp-sans); font-weight: 400;
+  font-size: 9px; letter-spacing: .16em; color: var(--hp-faint);
+  margin-top: 1px;
+}
+
+/* 收尾：簿册翻到底的那一行。有它，列表才有"结束"，而不是被截断 */
+body:is([data-view="trips"],[data-view="stamps"],[data-view="inspiration"]) .hp-end {
+  display: flex; align-items: center; gap: 14px;
+  margin: 8px 0 64px;
+}
+body:is([data-view="trips"],[data-view="stamps"],[data-view="inspiration"]) .hp-end[hidden] { display: none; }
+body:is([data-view="trips"],[data-view="stamps"],[data-view="inspiration"]) .hp-end i { flex: 1; height: 1px; background: rgba(126, 108, 76, .16); }
+body:is([data-view="trips"],[data-view="stamps"],[data-view="inspiration"]) .hp-end span {
+  flex: none; font-family: var(--hp-sans);
+  font-size: 10px; letter-spacing: .24em; text-indent: .24em;
+  color: var(--hp-faint); white-space: nowrap;
+}
+
+/* ---------- 一条记录 ---------- */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec {
+  position: relative;
+  /* 14 → 16：票之间要透一口气。挤在 14 时一排看过去像贴纸条形码，
+     拉开 2px 之后每一张才各自成"张" */
+  margin: 0 0 22px;
+  background: none; border: 0; border-radius: 0;
+  transition: margin-bottom .4s;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.open { margin-bottom: 26px; }
+
+/* 附页槽：0 → 纸高，纸从卡底下抽出来 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-slot {
+  position: relative;
+  height: 0; overflow: hidden;
+  transition: height .52s cubic-bezier(.3, .05, .16, 1);
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-leaf {
+  position: absolute; top: -1px; left: 22px; right: 22px;
+  background: var(--hp-leaf);
+  border: 1px solid rgba(35, 32, 28, .15); border-top: 0;
+  box-shadow:
+    inset 0 13px 13px -11px rgba(35, 32, 28, .26),
+    inset 0 -1px 0 rgba(255, 255, 255, .55),
+    0 7px 9px -5px rgba(35, 32, 28, .22);
+  padding: 14px 20px 12px;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-leaf::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px;
+  background: linear-gradient(to bottom, rgba(35, 32, 28, .05), transparent);
+  pointer-events: none;
+}
+
+/* 途经点列表 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rows { list-style: none; margin: 0; padding: 0; width: 100%; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rows li {
+  display: flex; align-items: baseline; gap: 11px; height: 19px;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rows b {
+  width: 19px; flex: none; font-size: 9.5px; font-weight: 400;
+  color: var(--hp-faint); font-variant-numeric: tabular-nums;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rows span {
+  font-size: 12.5px; letter-spacing: .03em; line-height: 1; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 0 1 auto; min-width: 0;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rows i {
+  flex: 1; min-width: 12px; height: 1px; transform: translateY(-3px);
+  background: repeating-linear-gradient(to right, #d3c9b2 0 1.5px, transparent 1.5px 5px);
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rows em {
+  font-style: normal; font-size: 9.5px; color: var(--hp-faint);
+  letter-spacing: .06em; white-space: nowrap; padding-right: 3px;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-leaf.two .hp-rows {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px;
+  grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 2), 19px);
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-more {
+  position: absolute; right: 20px; bottom: 6px;
+  margin: 0; font-size: 9.5px; letter-spacing: .05em; color: var(--hp-faint);
+}
+
+/* ---------- 票面（600×92） ----------
+   一整张纸：没有描边，边缘只靠"上沿一道白光 + 下沿一条沉边"立起来。
+   描边一做，它就从"纸"变成"卡片"。
+   ---------------------------------------------------------- */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-card {
+  position: relative; z-index: 2;
+  display: flex; align-items: stretch;
+  width: 100%; height: var(--hp-card-h);
+  /* 票根是绝对定位的同一张纸的右端，这里给它让出一条道 */
+  margin: 0; padding: 0 var(--hp-stub) 0 0;
+  background: none;
+  border: 0;
+  color: inherit; text-align: left; cursor: pointer;
+  transition: filter .3s;
+}
+/* 纸的一层：只管投影。纸自己（.hp-plate-paper）在里面，带着被打穿的孔。
+   filter 加外层、mask 加内层 —— 投影才会顺着"带豁口的纸边"走。
+   同一个元素上同时写 mask 和 box-shadow，阴影会整个被裁掉：这就是之前票身
+   没有厚度、票根却浮着的原因（票根早就是两层结构，票身不是）。 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-plate {
+  position: absolute; z-index: 0; pointer-events: none;
+  inset: 0 var(--hp-stub) 0 0;
+  /* ★ 定稿图里**根本没有投影**（实测逐行扫）：
+       卡下第 1 px（y=214）就已经是桌面色 246,244,240，
+       卡上第 2 px（y=28）是 248,245,241 —— 比桌面还亮一点点。
+     也就是说纸是靠"纸顶那道白光 + 卡底那条沉边"立住的，不是靠影子立住的。
+     任何 drop-shadow 在这里都是错的：哪怕只给 0 1px 1px .09，
+     上溢的那半像素也会把纸顶压到 239（定稿是 248），下沿拖出 8px 的灰带。
+     "整张票浮在网页上"就是这条造成的。悬停时才允许抬起来。 */
+  filter: none;
+  transition: filter .3s;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-plate-paper {
+  position: absolute; inset: 0;
+  background: var(--hp-paper);
+  /* 2px 微圆角：纸被裁切时刀刃有半径，不会留下数学直角。
+     只圆外侧两角 —— 接缝那侧必须是直的，否则和票根之间会漏出一条缝 */
+  border-radius: 2px 0 0 2px;
+  /* 打孔：真的把纸挖穿。孔心压在接缝上，票身留左半、票根留右半，
+     两边叠起来才是一个完整的孔。边缘留 0.4px 半透明，孔才有"壁" */
+  -webkit-mask:
+    radial-gradient(circle var(--hp-r) at 100% 50%,
+      transparent 0 88%, rgba(0, 0, 0, .35) 96%, #000 100%)
+    0 0 / 100% var(--hp-pitch) repeat-y;
+  /* 孔排在纵向上要压到定稿的位置：定稿第一枚孔心在卡顶下 3.75px，
+     而 tile 的圆心固定在 50%（2.875px）—— 差 0.9px，只能整体位移 */
+  -webkit-mask-position: 0 0.9px;
+  mask:
+    radial-gradient(circle var(--hp-r) at 100% 50%,
+      transparent 0 88%, rgba(0, 0, 0, .35) 96%, #000 100%)
+    0 0 / 100% var(--hp-pitch) repeat-y;
+  mask-position: 0 0.9px;
+}
+/* 纸芯：上沿一道白光、下沿一条沉边。纸有厚度，不是一块色块。
+   ★ 定稿图纸顶第一行是**纯白 255**（2x 下占 2px），这是整张票最关键的
+   一笔 —— 纸是"被光照到的面"，顶边不亮，它就是一整块色块。
+   之前这里只有 .38，而且还被上面的投影压暗，实测顶边只有 235。
+   白光给到 .96：纸顶 252 → 254.9，正好是定稿图的 255。
+   底部沉边只用 .055 的中性深色：定稿图纸底 241,235,216 → 边线 231,224,205，
+   只暗 10 阶，而且三个通道一起降（不是变黄）。给 .2 的棕色会压到 213，脏。 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-plate-paper::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom,
+      rgba(255, 255, 255, .98) 0 1px,
+      rgba(255, 255, 255, 0) 1px calc(100% - 1px),
+      rgba(56, 44, 26, .042) calc(100% - 1px) 100%);
+}
+/* 文字压在纸上面 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-date,
+body:is([data-view="trips"],[data-view="stamps"]) .hp-body { position: relative; z-index: 1; }
+/* hover 只做一件事：这张纸被抬起来一点（抬纸是投影的事，不是位移的事）。
+   静止态没有影子，所以这里给的影子要够小 —— 2px 偏移 + 3px 模糊，
+   刚够沿着纸边画一圈，不能让整张票"跳"起来 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-card:hover .hp-plate {
+  filter: drop-shadow(0 2px 3px rgba(74, 58, 32, .1));
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-card[disabled] { cursor: default; }
+/* 展开时票身压在附页底下：只留 1px 的接触影，把票和附页分开一点点 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.open .hp-plate {
+  filter: drop-shadow(0 1px 1px rgba(74, 58, 32, .06));
+}
+
+/* ---------- 日期块（左端）：压进纸里的细线方框，像票面的日期戳位 ---------- */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-date {
+  width: var(--hp-date); flex: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative;
+}
+/* 框：70×68，几乎看不见的一条线。它不是"边框"，是印上去的版式线。
+   参考图是 2x 截图，线在 2x 下有 1px 厚；落到 1x 就只剩半像素，
+   所以这里给 .17 而不是 .13 —— 再淡，日期块在真实屏幕上就散架了 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-date::before {
+  content: ""; position: absolute; left: 11px; right: 10px; top: 12px; bottom: 12px;
+  /* ★ 这不是"画一个框"，是**压进纸里的一圈凹槽**。
+     定稿图 2x 实测边框横截面：纸 247 → 暗线 226 → 白线 254 → 框内 248。
+     一条暗线 + 紧贴的一条白线，光才"下得去又返得回来"，读作压痕；
+     只画一条灰线，它就是 Excel 的单元格边框 —— 这一条最影响"质感"。 */
+  border: 1px solid rgba(120, 104, 78, .17);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9);
+  pointer-events: none;
+}
+/* 日期块与正文之间的竖线：定稿图里它比框线更实（209 vs 219），
+   只占中间一段、两头渐隐 —— 它不是分隔条，是"票面分区"的一道压线 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-date::after {
+  content: ""; position: absolute; right: 0; top: 25px; bottom: 25px;
+  width: 1px;
+  background: linear-gradient(to bottom,
+    transparent, rgba(126, 108, 76, .24) 22%, rgba(126, 108, 76, .24) 78%, transparent);
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-date i {
+  position: relative; top: -1px;
+  font-family: var(--hp-sans);
+  font-style: normal; font-size: 10px; letter-spacing: .16em; text-indent: .16em;
+  color: var(--hp-sub); line-height: 1;
+}
+/* 日期数字用衬线，而且大 —— 这是整张票上唯一"排"出来的东西。
+   参考图里「30」的墨迹高 46px（2x）= 23px，Didot 的 cap ≈ 0.72em → 32px；
+   给 34 会大出 10%，一眼就"涨"了 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-date b {
+  font-family: var(--hp-serif);
+  font-size: 31px; font-weight: 400; line-height: 1.02;
+  margin: 5px 0 0;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.015em; color: var(--hp-ink);
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-date s {
+  font-family: var(--hp-sans);
+  text-decoration: none; font-size: 9.5px; letter-spacing: .12em; text-indent: .12em;
+  color: var(--hp-sub); line-height: 1;
+}
+
+/* ---------- 正文 ---------- */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-body {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: 7px;
+  padding: 0 10px 3px 24px;
+}
+/* 城市名是宋体粗。这是最容易被"我觉得"带偏的一处：
+   参考图上「黄冈」的横细竖粗、笔画收尾有三角顿笔，是宋体；
+   换成黑体笔画一匀，整张票立刻从"印刷品"变成"网页标题"。
+   站名反过来是黑体（见 .hp-line），一粗一细两张脸才对得起一张票 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-gl {
+  display: flex; align-items: baseline;
+  font-family: var(--hp-song);
+  font-size: 23px; font-weight: 700; letter-spacing: .01em; line-height: 1;
+  color: var(--hp-ink);
+  white-space: nowrap; overflow: hidden;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-gl u {
+  text-decoration: none; flex: none; color: var(--hp-faint);
+  font-size: 11px; letter-spacing: 0; padding: 0 7px; position: relative; top: -2px;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-gl .hp-scope-n {
+  flex: none; margin-left: 8px; position: relative; top: -2px;
+  font-size: 10px; letter-spacing: .14em; color: var(--hp-faint);
+}
+/* 「历时 N 天」跟在城市名后面，跟「3 城」同一个档：它是个量级，不是标题。
+   字号再大就会跟 23px 的宋体城市抢，再小（9px）在 1x 屏上糊成一团。
+   它是 flex 项，所以城市名太长时先截城市、不截它 —— 天数只有一个字。 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-gl .hp-days {
+  flex: none; margin-left: 9px; position: relative; top: -2px;
+  font-family: var(--hp-sans);
+  font-size: 10px; letter-spacing: .12em; color: var(--hp-faint);
+  white-space: nowrap;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-line {
+  margin: 0; display: flex; align-items: baseline; gap: 9px;
+  font-family: var(--hp-sans);
+  font-size: 11.5px; color: var(--hp-sub); letter-spacing: .02em; line-height: 1.2;
+  min-width: 0;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-line b {
+  font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-line b:last-of-type { flex: 0 1 auto; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-line .hp-empty { color: var(--hp-faint); letter-spacing: .06em; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-line .hp-etc { display: none; }
+/* 首站与末站之间：一串牵引圆点。它是空的填缝，不是装饰 —— 没有它，
+   两端的名字会漂在纸上找不着关系 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-leader {
+  flex: 1 1 auto; min-width: 18px; height: 4px;
+  transform: translateY(-2px);
+  /* 定稿图 2x 逐点扫：每颗点跨 6px、点距 12.8px → 直径 3.0px、间距 6.4px。
+     上一版是 2.5px / 6.5px（截图 5px / 13px），1x 下整串读作"虚线"，
+     而不是定稿那种"珠链"。 */
+  background:
+    radial-gradient(circle at 1.2px 50%, rgba(148, 138, 116, .52) 1.42px, transparent 1.7px)
+    0 0 / 6.4px 4px repeat-x;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-line .hp-time {
+  flex: none; padding-left: 6px;
+  font-variant-numeric: tabular-nums; color: var(--hp-faint); font-size: 10px;
+  letter-spacing: .04em;
+}
+
+/* ---------- 票根（右端）：就是这张纸的右端 ----------
+   没有自己的底色（透明，露出票面的纸），没有边框，没有投影。
+   与票身之间只有一排孔。撕的时候它才"变成一张小纸"。
+   ---------------------------------------------------------- */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec { perspective: 720px; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub {
+  position: absolute; z-index: 4;
+  right: 0; top: 0;
+  height: var(--hp-card-h);
+  width: var(--hp-stub);
+  display: block;
+  cursor: pointer;
+  border: 0;
+  /* 分享的那根是 <button>：把浏览器给按钮的默认壳（底色、内边距、字体）全部清掉，
+     否则纸下面会透出 1px 的 ButtonFace 边。这两行对 <span> 那根无副作用 */
+  background: none; padding: 0; margin: 0; font: inherit; color: inherit; appearance: none;
+  /* 票根本身**不动**了：会弯的是里面那 16 条带（.hp-curl）。
+     撕票的位移、旋转、卷曲全在带链上算，这个盒子只是它的坐标原点。
+     所以这里不留 will-change —— 每张票都提前提层，23 张票的正文会集体发虚 */
+  filter: none;
+  transition: filter .2s ease-out;
+  /* 静止状态**不能有投影**：票根和票身是同一张纸，票根一投影就会在自己左侧
+     8px 范围里把票身压暗（实测接缝左边一路 225→236→241，读作一道竖棱，
+     这就是"票根和票身割裂"的真正来源）。
+     只有撕开的那一刻它才变成"另一张纸"，那时候才给影子（hpTearShadow）。 */
+  filter: none;
+  transition: filter .2s ease-out;
+}
+/* 内层 = 那张纸本身：底色、打孔、文字、断口都在这里 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  /* 票根四行字在参考图里略偏左（离打孔线 13px、离右缘远得多）。
+     不是居中 —— 票根是"撕"下来的存根，字习惯靠孔那一侧排 */
+  padding: 10px 4px 0 0;
+  background: var(--hp-paper);
+  /* 同票身：外侧两角 2px，接缝那侧保持直角 */
+  border-radius: 0 2px 2px 0;
+  /* 孔心正好在自己左边界上：mask 里的圆有一半落在元素外被裁掉，
+     留下的正好是孔的右半 —— 与票身挖出的左半合成一个完整的孔 */
+  -webkit-mask:
+    radial-gradient(circle var(--hp-r) at 0 50%,
+      transparent 0 88%, rgba(0, 0, 0, .35) 96%, #000 100%)
+    0 0 / 100% var(--hp-pitch) repeat-y;
+  /* ★ 必须和 .hp-plate-paper 用同一个 0.9px 位移。
+     漏了这一行，票身挖的孔比票根高 1px，接缝上就出现"两个半圆错开"的台阶 */
+  -webkit-mask-position: 0 0.9px;
+  mask:
+    radial-gradient(circle var(--hp-r) at 0 50%,
+      transparent 0 88%, rgba(0, 0, 0, .35) 96%, #000 100%)
+    0 0 / 100% var(--hp-pitch) repeat-y;
+  mask-position: 0 0.9px;
+  transition: filter .2s ease-out;
+}
+/* 纸芯的高光/沉边必须与票身 .hp-plate-paper::after 完全一致。
+   少了这一层，票根顶部会比票身白 2 个色阶 —— 眼睛立刻读成
+   "右边接了一块别的纸"，这就是票根和票身之间"割裂"的真正来源。 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom,
+      rgba(255, 255, 255, .98) 0 1px,
+      rgba(255, 255, 255, 0) 1px calc(100% - 1px),
+      rgba(56, 44, 26, .042) calc(100% - 1px) 100%);
+}
+/* 孔壁的一圈暗边统一由 .hp-hole-ring 画（跨过接缝），票根这里不再各画半圈。
+   桌面回到浅暖白之后，孔里透出的颜色和纸差不多亮 —— 光靠"挖穿"完全看不出来，
+   这圈边就是孔唯一的依据，所以给到 .34（桌面深的时候压到 .22，现在得回来）。 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-hole-ring {
+  position: absolute; z-index: 5; pointer-events: none;
+  left: calc(100% - var(--hp-stub) - 2.6px); top: 0;
+  width: 5.2px; height: var(--hp-card-h);
+  /* ★ 定稿图的孔是**一圈清晰的细暗边**，不是一团雾。
+     2x 逐像素矩阵（一枚孔 15×12）：
+         y=35  x1061=234 [1062=160] 1063=244 1064=229 [1065=159] 1066=234
+         y=37  x1061=252 [1062=247] 1063=243 1064=243 1065=245 [1066=125]
+     读出来是：孔心 (1063.5,37)、内径 ≈1.0px、环宽 ≈0.5px、环压到 160（纸 252）。
+     之前那版最大只有 alpha .2、还带一圈 .5 的白 —— 在 2x 下就是一块 220 的
+     浅灰雾，眼睛读不到"孔"，只读到"脏"。
+     现在：孔心 1.02px 透明 → 1.3px 处最深 → 1.66px 糊回纸面。
+     ★ 最后改用 SVG 画这个环，不再用 radial-gradient：孔的外径只有 3px，
+     而 gradient 会被吸附到像素格上，(±2,0)(0,±2)(±2,±2) 一起变黑之后，
+     一圈圆孔就变成一排小方块（实测截图就是"方孔"，像打了一排铆钉）。
+     SVG 的圆是按几何光栅化的，同样大小下是圆而不是方块。
+     环的外径 2.3px、线宽 .55px，对应定稿 2x 下的 6px / 1px。
+
+     ★ 光一个均匀的暗环不够 —— 那是一枚"画上去的圈"。
+     定稿 2x 矩阵里，孔心行 (y=37) 左侧 x=1060 是 **252**，比纸还亮 4 阶：
+     纸被刀头挤起来之后，左内壁受光。所以环外面还要套一圈**左亮右无**的白弧
+     （linearGradient 横向收掉右半边）。少了这道白，孔在 2x 下是"甜甜圈"，
+     有了它才是"凹进去的窟窿"。 */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5.2' height='5.75' viewBox='0 0 5.2 5.75'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23ffffff' stop-opacity='.95'/%3E%3Cstop offset='.55' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='.04' stop-color='%23483a26' stop-opacity='.2'/%3E%3Cstop offset='.5' stop-color='%23483a26' stop-opacity='.46'/%3E%3Cstop offset='1' stop-color='%233a2d1c' stop-opacity='.96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='2.6' cy='2.875' r='1.42' fill='none' stroke='url(%23h)' stroke-width='.55'/%3E%3Ccircle cx='2.6' cy='2.875' r='1.15' fill='none' stroke='url(%23s)' stroke-width='.42'/%3E%3C/svg%3E")
+    0 0.9px / 100% var(--hp-pitch) repeat-y;
+  transition: opacity .12s ease-out;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper .hp-state {
+  font-family: var(--hp-sans);
+  /* 定稿图「草稿」墨宽 18（2x 屏 36px）= 9px 字号；10 会宽出 2.5，
+     票根上四行字的右缘就对齐不上了 */
+  font-size: 9px; letter-spacing: .16em; text-indent: .16em;
+  color: var(--hp-sub); line-height: 1;
+  white-space: nowrap; margin-bottom: 12px;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper .hp-state.live { color: var(--accent); }
+/* "进行中"不点红点 —— 一个实心圆点会把整根票根变成状态灯 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper .hp-state.live::before {
+  content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--accent); margin-right: 4px; vertical-align: 2px;
+}
+
+/* ---------- 撕票 · 纸是软的 ----------
+   动作全部在 app.js 的 hpTear*（逐帧算，因为纸要**弯**）。
+   这里只定义"怎么弯"：票根被切成 8 条横带，带与带嵌套 ——
+   子带接在父带的底边上，父带转多少，子带就带着走，角度逐带累加成一条弧。
+   一块元素是弯不起来的，这是 CSS 唯一做不到、必须切带的地方。
+
+   两个约束，动了就没有"纸感"：
+   ① 带必须 preserve-3d，否则子带会被压进父带的平面，链就断了
+   （每带只剩 rotateX，累积变成"整块旋转"，跟上一版一样是刚体）
+   ② 第 0 带不转。纸的上缘还连着撕口顶端，是直的；
+      全带同角 = 整张纸被拧了一下，不是卷。
+   ---------------------------------------------------------- */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.tearing { pointer-events: none; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-curl {
+  position: absolute; inset: 0; z-index: 2;
+  pointer-events: none;
+  /* 视角比 rec 的 720 近一点：卷起来才有压缩，才像"纸边翻过来"而不是"缩了一下" */
+  perspective: 620px; perspective-origin: 50% 24%;
+  transform-style: preserve-3d;
+  /* 摆动支点 = 撕口顶端：纸是从这儿被揪下来的 */
+  transform-origin: 1px 6px;
+  will-change: transform, opacity;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-curl-band {
+  position: absolute; left: 0; width: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-curl-clip { position: absolute; inset: 0; overflow: hidden; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-curl-copy { position: absolute; left: 0; width: 100%; }
+/* 影子：不能挂在会弯的那块纸上（filter 会把 3D 摊平），只能单独一块跟着走。
+   它比纸走得稍远一点、稍低一点 —— 那是"纸在桌面上方"的读法 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-curl-shadow {
+  position: absolute; z-index: 3;
+  right: 0; top: 0; width: var(--hp-stub); height: var(--hp-card-h);
+  pointer-events: none; border-radius: 4px;
+  background: rgba(74, 58, 32, .15);
+  filter: blur(7px);
+  transform-origin: 50% 26%;
+  will-change: transform, opacity;
+}
+/* 原位那张纸让位给会弯的 8 张（它们用同一套 mask，所以断口一致） */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.tearing .hp-curl-src { opacity: 0; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.tearing .hp-stub-paper {
+  /* 沿打孔线断开的断面：一条带半圆豁口的边，不是随机锯齿 */
+  -webkit-mask: var(--hp-tear-stub) 0 0 / 100% 100% no-repeat;
+  mask: var(--hp-tear-stub) 0 0 / 100% 100% no-repeat;
+}
+/* 票身：只被裁短 + 露出断口，没有位移、没有回弹。
+   ⚠ 外层投影必须**一模一样**地留着 —— 上一版这里只留了 inset，
+   点击那一帧整张票的投影凭空消失，票会"沉"一下，这个 pop 比动效本身更扎眼。
+   现在投影在 .hp-plate 上、mask 在 .hp-plate-paper 上，正好互不干扰 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.tearing .hp-plate {
+  filter:
+    drop-shadow(1.4px 0 1px rgba(84, 68, 42, .2))
+    drop-shadow(0 1px 1px rgba(74, 58, 32, .09))
+    drop-shadow(0 3px 4px rgba(74, 58, 32, .05));
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.tearing .hp-plate-paper {
+  -webkit-mask: var(--hp-tear-card) 0 0 / 100% 100% no-repeat;
+  mask: var(--hp-tear-card) 0 0 / 100% 100% no-repeat;
+}
+/* 撕掉的瞬间，孔口的环一起退场（断口上有自己的一圈暗边） */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.tearing .hp-hole-ring { opacity: 0; }
+
+/* ---------- 展开开关：站数在上、chevron 在下，像票面上的一枚小记号 ---------- */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-expand {
+  position: absolute; z-index: 3;
+  top: calc(var(--hp-card-h) / 2); transform: translateY(-50%);
+  /* 参考图里「4 站 ⌄」离打孔线还有 15px（不是 22）—— 再往里就压住牵引点线的末梢 */
+  right: calc(var(--hp-stub) + 15px);
+  width: 44px; height: 36px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  margin: 0; padding: 0;
+  background: none; border: 0; border-radius: 0;
+  color: var(--hp-sub); cursor: pointer;
+  transition: color .2s;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-expand:hover { color: var(--hp-ink); }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-expand:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+/* 展开开关贴在打孔线左侧。这里必须给足让位：留 60px 时那簇「N 站 ⌄」
+   会正好压住牵引圆点的末梢，一串点从"记号"底下穿出来，看不清谁是谁 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.can-open .hp-line { padding-right: 62px; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.can-open .hp-gl { padding-right: 62px; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-gl .hp-count {
+  margin-left: auto; flex: none; padding-left: 14px;
+  font-size: 9.5px; letter-spacing: .12em; color: var(--hp-faint);
+  font-variant-numeric: tabular-nums;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-expand .hp-count {
+  flex: none; font-size: 10px; letter-spacing: .04em; color: inherit;
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+/* 撕票时这枚记号**留在纸上**：撕走的只是票根，票面一个字都没动。
+   以前它跟着退场，是因为票身被遮罩裁短了 72px、这簇字正好悬在空处 ——
+   那是给遮罩 bug 打的补丁，不是设计。纸现在一直连到接缝，它就该待在原地。 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.tearing .hp-expand { pointer-events: none; }
+
+/* ---------- 符号：扁平细线 chevron ----------
+   两条臂共用顶点（都从左端点转出去），所以永远咬得上；
+   只用一个 L 形边框转 45° 的话，臂角固定 90°，比图上更"尖"。
+   ---------------------------------------------------------- */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-chev {
+  display: inline-block; flex: none; position: relative;
+  width: 8px; height: 5px;
+  transition: transform .34s cubic-bezier(.3, .05, .16, 1);
+}
+/* Keep the expanded state and its arrow readable, without spatial animation. */
+@media (prefers-reduced-motion: reduce) {
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-rec,
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-slot,
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-chev { transition: none; }
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-chev::before,
+body:is([data-view="trips"],[data-view="stamps"]) .hp-chev::after {
+  content: ""; position: absolute; left: 50%; bottom: 1px;
+  width: 4.6px; height: 1.3px; border-radius: .65px;
+  background: currentColor;
+  transform-origin: 0 50%;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .hp-chev::before { transform: rotate(-33deg); }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-chev::after  { transform: rotate(-147deg); }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-expand:hover .hp-chev::before,
+body:is([data-view="trips"],[data-view="stamps"]) .hp-expand:hover .hp-chev::after { background: var(--accent); }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.open .hp-chev { transform: rotate(180deg); }
+
+/* ---------- 分享行程（票根上唯一的动作，只在走完的票上） ---------- */
+/* 它不再是票身右下角那行小字了：那行字跟「N 站 ⌄」挤在同一块，
+   手机上既小又抢不到地方。现在整根票根就是这枚按钮 ——
+   那是这张纸上最大的一块空地，而且「撕下票根带走」本来就是这个意思。 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-share { cursor: pointer; }
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper .hp-share {
+  font-family: var(--hp-sans);
+  /* 10.5 × 4 字 + .12em 间距 ≈ 46px，84px 的票根装得下，不用竖排 */
+  font-size: 10.5px; letter-spacing: .12em; text-indent: .12em;
+  /* 票根上只此一枚动作，墨色要比状态词重一档，否则两行字读起来是同一条注 */
+  color: var(--hp-ink); opacity: .82; line-height: 1; white-space: nowrap;
+  margin-top: 9px;
+  transition: color .18s, opacity .18s;
+}
+/* 「正在路上」那块把状态压掉了，票根上改印总天数。它是个数，不是动作，
+   所以颜色跟状态词一档，别用墨色去抢「分享行程」的位置 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper .hp-stub-days {
+  font-family: var(--hp-sans);
+  font-size: 10px; letter-spacing: .12em; text-indent: .12em;
+  color: var(--hp-sub); line-height: 1; white-space: nowrap;
+  margin-top: 9px;
+}
+/* 悬停时只有这四个字变赭色 —— 整根票根变色会像一块状态灯 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-share:hover .hp-share,
+body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-share:focus-visible .hp-share {
+  color: var(--accent); opacity: 1;
+}
+/* 票身展开时附页会盖住票根下半截，先把字收起来 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.open .hp-share { opacity: 0; }
+
+/* ---------- 删除 / 恢复 ---------- */
+body:is([data-view="trips"],[data-view="stamps"]) .history-delete {
+  /* 它绝不能参与布局：一占位，两票之间就从 13px 变成 32px，
+     一叠票立刻散成"一堆卡片"。所以浮在票根正下方，不占高度 */
+  position: absolute; z-index: 5;
+  right: 2px; top: calc(var(--hp-card-h) + 1px);
+  display: block; min-height: 0;
+  margin: 0; padding: 2px 0;
+  background: transparent; border: 0;
+  color: #8b7a67; font-size: 10.5px; letter-spacing: .08em;
+  /* 票面上不该有按钮：鼠标进来（或键盘聚焦）才露出这一行 */
+  opacity: 0; pointer-events: none;
+  transition: color .2s, opacity .18s;
+}
+/* 不再用 :focus-within —— 点过上面的「N 站 ⌄」之后焦点留在那枚按钮上，
+   「删除计划」会一直浮在附页右上角，像一行印刷错误。键盘直接 Tab 到
+   它自己身上照样能看见 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec:hover .history-delete,
+body:is([data-view="trips"],[data-view="stamps"]) .history-delete:focus-visible { opacity: .75; pointer-events: auto; }
+/* 附页展开时它正压在纸角上，先收起来 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.open .history-delete { opacity: 0; pointer-events: none; }
+/* 必须排在上面两条之后：撕票时鼠标正压在票根上，:hover 的 .75 会把
+   「删除计划」重新叫出来，从飞走的纸片底下穿出来 */
+body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.tearing .history-delete { opacity: 0; pointer-events: none; }
+body:is([data-view="trips"],[data-view="stamps"]) .history-delete:hover,
+body:is([data-view="trips"],[data-view="stamps"]) .history-delete:focus-visible { color: #a34837; opacity: 1; text-decoration: underline; }
+body:is([data-view="trips"],[data-view="stamps"]) .history-delete[data-plan-restore] { color: var(--accent); }
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 700px) {
+  body:is([data-view="trips"],[data-view="stamps"]) { --hp-card-h: 86px; --hp-date: 74px; --hp-stub: 64px; }
+  /* 漂移量按剩余视口宽度在 JS 里收（app.js driftK），这里不用再压 */
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-date::before { left: 7px; right: 6px; top: 8px; bottom: 7px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-date b { font-size: 28px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-date::after { top: 22px; bottom: 22px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-body { padding: 0 10px 0 12px; gap: 6px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-gl { font-size: 15.5px; letter-spacing: .08em; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-line { font-size: 10.5px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-line .hp-time { display: none; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-stub b { font-size: 24px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-expand { width: 38px; right: calc(var(--hp-stub) + 4px); gap: 3px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.can-open .hp-line,
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-rec.can-open .hp-gl { padding-right: 44px; }
+  /* 窄屏副行只留"首站 ⋯ 等 N 处"。两个站名一起挤，
+     每个都只剩三个字加省略号（英… ··· 罗田清…），比不写还难看 */
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-line .hp-b { display: none; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-line .hp-etc {
+    display: inline; flex: none; color: var(--hp-faint);
+    font-size: 10px; letter-spacing: .06em;
+  }
+  /* 票根在窄屏只有 64 宽：「分享行程」四个字要缩一点才不折行 */
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper .hp-share {
+    font-size: 9.5px; letter-spacing: .08em; text-indent: .08em;
+  }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-leaf { left: 14px; right: 14px; padding: 12px 14px 10px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-rows b { width: 17px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-rows em { display: none; }
+  body:is([data-view="trips"],[data-view="stamps"],[data-view="plan"],[data-view="inspiration"]) .history-heading h1 { font-size: 26px; }
+}
+
+/* ---------- 窄屏：页边放不下月份，就把它收回到栏头（横排） ----------
+   绝对定位的旁注在 390 宽会被裁到视口外 —— 只能整段收进流内 */
+@media (max-width: 820px) {
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-group { height: auto; margin: 8px 0 10px; }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-group i {
+    position: static; width: auto; flex-direction: row; align-items: baseline; gap: 7px;
+    font-size: 13px;
+  }
+  body:is([data-view="trips"],[data-view="stamps"]) .hp-group b { margin: 0; }
+}
+
+/* 空态：一句话 + 一枚能点的按钮。
+   未来出行第一次打开大概就是空的（还没定下任何一趟），
+   这时候「点卡片进去改行程」是句废话，给个出口比给个说明有用。 */
+body:is([data-view="trips"],[data-view="stamps"]) .up-empty {
+  padding: 42px 0 8px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .up-empty > p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+body:is([data-view="trips"],[data-view="stamps"]) .up-empty-hint {
+  font-size: 13px;
+  color: var(--home-muted, #6f6a5e);
+  letter-spacing: .04em;
+  max-width: 26em;
+  line-height: 1.7;
+}
+body:is([data-view="trips"],[data-view="stamps"]) .up-empty .primary {
+  margin-top: 14px;
+  align-self: flex-start;          /* 别撑满 600 列：空态里的按钮是一枚动作，不是表单 */ 
+  width: auto;
+  padding: 11px 22px;
+  font-size: 14px;
+  letter-spacing: .04em;
+}
+
+/* 候选视觉：行程像轻薄的随行记录，票身与票根仍是独立的原有操作。 */
+html body[data-view="trips"] {
+  --hp-sheet: #f2f7f1;
+  --hp-sheet-2: #eaf2e9;
+  --hp-leaf: #f2f7f0;
+  --hp-ink: #203d32;
+  --hp-sub: #50665a;
+  --hp-faint: #6a7b70;
+  --hp-rule: rgba(67, 99, 79, .15);
+  --hp-cue: #50665a;
+  --hp-paper: #f1f6ef;
+  --hp-serif: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --hp-song: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+html body[data-view="trips"] #trips-area .history-heading h1 { color: var(--ui-ink); font-weight: 650; letter-spacing: .01em; }
+html body[data-view="trips"] #trips-area .history-trash { color: #536a5d; border-color: #d8e5d9; }
+html body[data-view="trips"] #trips-area .trips-filter { color: #536a5d; letter-spacing: .02em; }
+html body[data-view="trips"] #trips-area .trips-filter.is-on { color: #234f40; font-weight: 650; }
+html body[data-view="trips"] #trips-area .trips-filter.is-on::after { background: #47745c; }
+html body[data-view="trips"] #trips-area .trips-order { color: #536a5d; letter-spacing: .02em; }
+html body[data-view="trips"] #trips-area .hp-plate-paper,
+html body[data-view="trips"] #trips-area .hp-stub-paper { background: #eff5ed; }
+html body[data-view="trips"] #trips-area .hp-plate-paper::after,
+html body[data-view="trips"] #trips-area .hp-stub-paper::after { background: none; }
+html body[data-view="trips"] #trips-area .hp-date::before { border-color: #d3e3d5; box-shadow: none; border-radius: 8px; }
+html body[data-view="trips"] #trips-area .hp-date::after { background: #dce9dc; }
+html body[data-view="trips"] #trips-area .hp-gl { font-weight: 600; letter-spacing: .01em; }
+html body[data-view="trips"] #trips-area .hp-date b { font-weight: 500; }
+html body[data-view="trips"] #trips-area .hp-leaf { background: #f6f9f4; color: var(--ui-ink); }
+html body[data-view="trips"] #trips-area .hp-leaf::after { background: none; }
+html body[data-view="trips"] #trips-area .hp-stub-paper .hp-state.live { color: var(--ui-active); }
+html body[data-view="trips"] #trips-area .hp-card:focus-visible,
+html body[data-view="trips"] #trips-area .hp-stub:focus-visible,
+html body[data-view="trips"] #trips-area .trips-filter:focus-visible { outline: 2px solid #47745c; outline-offset: 3px; }
+@media(max-width:700px) {
+  html body[data-view="trips"] #trips-area .trips-filters { gap: 14px; }
+  html body[data-view="trips"] #trips-area .trips-filter { letter-spacing: .01em; }
+}
+/* 主题层对纸纹使用了 !important；这里仅在行程列表压过它，确保票面采用清透纸色。 */
+html body[data-view="trips"] #trips-area .hp-plate-paper,
+html body[data-view="trips"] #trips-area .hp-stub-paper {
+  background-color: #eff5ed !important;
+  background-image: none !important;
+}
+
+/* 票面把日期留给日期栏，路线留给中段，分享和站数仍沿用各自的触区。 */
+html body[data-view="trips"] #trips-area .history-heading {align-items:center; margin-bottom:14px;}
+html body[data-view="trips"] #trips-area .history-heading h1 {
+  font:600 clamp(29px,6.6vw,40px)/1.28 "Songti SC","STSong","Noto Serif CJK SC",serif;
+  letter-spacing:-.025em; color:var(--ink-strong);
+}
+html body[data-view="trips"] #trips-area .history-trash {min-height:44px; font-size:13px;}
+html body[data-view="trips"] #trips-area .trips-bar {gap:6px 16px; margin:0 0 17px; padding-bottom:7px; align-items:center;}
+html body[data-view="trips"] #trips-area .trips-filters {align-items:center; gap:clamp(8px,2.6vw,18px);}
+html body[data-view="trips"] #trips-area .trips-filter {
+  min-height:44px; padding:0 1px; font-size:13px; line-height:1.3; color:#4a5c52; white-space:nowrap;
+}
+html body[data-view="trips"] #trips-area .trips-filter.is-zero {opacity:1; color:#596d60;}
+html body[data-view="trips"] #trips-area .trips-filter em {font-size:11px; margin-left:3px; opacity:.92;}
+html body[data-view="trips"] #trips-area .trips-order {
+  min-height:44px; margin:0; padding:0; font-size:12px; color:#4d6154;
+}
+html body[data-view="trips"] #trips-area .hp-date::before {border:0; box-shadow:none;}
+html body[data-view="trips"] #trips-area .hp-date b {
+  font:500 34px/1 Georgia,"Times New Roman",serif; font-variant-numeric:lining-nums tabular-nums;
+}
+html body[data-view="trips"] #trips-area .hp-date :is(i,s) {font-size:11px; letter-spacing:0;}
+html body[data-view="trips"] #trips-area .hp-gl {font-size:17px; line-height:1.38;}
+html body[data-view="trips"] #trips-area .hp-gl .hp-days {font-size:11px; white-space:nowrap;}
+html body[data-view="trips"] #trips-area .hp-stub-paper :is(.hp-state,.hp-share) {letter-spacing:.02em; font-size:11px;}
+html body[data-view="trips"] #trips-area .hp-stub-paper .hp-share {font-weight:650; color:var(--action);}
+html body[data-view="trips"] #trips-area .hp-expand {min-width:34px; min-height:44px;}
+html body[data-view="trips"] #trips-area .hp-line {font-size:12px; color:#485b4e;}
+html body[data-view="trips"] #trips-area .hp-line .hp-leader {flex:0 0 9px; min-width:0;}
+html body[data-view="trips"] #trips-area .hp-line b {flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;}
+html body[data-view="trips"] #trips-area .hp-line .hp-b {display:block;}
+html body[data-view="trips"] #trips-area .hp-plate-paper {background-color:#f6f7f0!important;}
+html body[data-view="trips"] #trips-area .hp-stub-paper {background-color:#eaf0e6!important;}
+@media(max-width:700px){
+  html body[data-view="trips"] {--hp-date:62px; --hp-stub:64px; --hp-card-h:88px;}
+  html body[data-view="trips"] #trips-area .trips-bar {align-items:stretch; gap:0;}
+  html body[data-view="trips"] #trips-area .trips-filters {justify-content:space-between;}
+  html body[data-view="trips"] #trips-area .trips-order {align-self:center; min-height:44px;}
+  html body[data-view="trips"] #trips-area .hp-body {padding:0 8px 0 10px;}
+  html body[data-view="trips"] #trips-area .hp-rec.can-open :is(.hp-line,.hp-gl){padding-right:32px;}
+}

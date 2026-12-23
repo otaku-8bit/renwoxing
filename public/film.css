@@ -1,0 +1,247 @@
+/* 影视取景地 —— 全局最轻的一层。
+   规矩只有一条：它永远不能比「这一站本身」更显眼。所以不要底色块、不要边框卡片、
+   不要彩色徽章，只用一条细线把它和上面隔开，字比正文再小一号。 */
+
+/* 卡片角落那一枚：跟着标题走，9px，压掉一半饱和度。 */
+.film-mark {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 9px;
+  line-height: 1;
+  font-style: normal;
+  opacity: .62;
+  filter: saturate(.55);
+  transform: translateY(-1px);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* 站名和那枚 🎬 必须在同一行：strong 是块级元素，图标跟在它后面就会掉到下一行，
+   列表里于是多出一行只有一个 🎬 —— 看不出这一站有片名，也看不出两处机位有什么不同。 */
+.wb-item-title { display: block; }
+.wb-item-title strong { display: inline; }
+
+/* 编排台那一行下面的机位：站名之外的第二层信息，比站名轻、比时间再轻一点。
+   只在有 film.shot 时出现，普通地点一行 DOM 都不多。 */
+.wb-item-shot {
+  margin: 0;
+  padding: 1px 4px 4px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #8a8478;
+  overflow-wrap: anywhere;
+  /* 卡到两行：机位说明有长有短，列表高度不该跟着这句话抖。
+     前两行足够分开两处机位（「站厅玻璃幕墙前拍倒影」对「上桥俯拍匝道」），
+     全文在详情那一格里能看到。 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 「在某某附近」查出来的打卡点：排在那一站紧后面，再缩进一格、左侧压一条细线，
+   一眼看出它是上一站旁边的一处机位，而不是另一段路。
+   缩进跟着卡片的左内边距走（10px 间距 + 30px 拖动手柄 + 序号），手机上也不挤。 */
+.wb-item.is-beside {
+  margin-left: 30px;
+  box-shadow: inset 2px 0 0 rgba(126, 150, 120, .3);
+  border-radius: 0 10px 10px 0;
+}
+/* 选择器要比 `.wb-content p`（13px）更具体，否则这句会被顶回正文大小、手机上必掉两行。 */
+.wb-item-body .wb-item-beside {
+  margin: 0;
+  padding: 0 4px 3px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #8a8478;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.wb-item-beside::before {
+  content: "└ ";
+  color: #b6b1a5;
+}
+/* 手机上一缩就是两行，还把站名断在字中间 —— 缩进减半，那句话也掐掉前半段。 */
+@media (max-width: 480px) {
+  .wb-item.is-beside { margin-left: 16px; }
+  .wb-item-body .wb-item-beside { padding-right: 0; font-size: 10.5px; }
+  .wb-item-beside .beside-lead { display: none; }
+}
+.beside-meters { white-space: nowrap; }
+
+/* 草稿预览里同一个意思：缩进一格，下面写一句它挂在谁旁边。 */
+.ai-draft-day li.is-beside {
+  margin-left: 14px;
+}
+.ai-beside {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+  font-style: normal;
+  color: #8a8478;
+}
+.ai-beside::before {
+  content: "└ ";
+  color: #b6b1a5;
+}
+
+/* 详情里那一格 */
+.film-panel {
+  margin-top: 18px;
+  padding-top: 13px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.film-panel.is-flash { animation: film-flash 1.6s ease; }
+@media (prefers-reduced-motion: reduce) {
+ .film-panel.is-flash { animation: none; background: rgba(232, 168, 124, .13); }
+}
+@keyframes film-flash {
+  0%, 100% { background: transparent; }
+  18% { background: rgba(232, 168, 124, .13); }
+}
+.film-panel-head { display: flex; align-items: center; gap: 6px; }
+.film-panel-head span { font-size: 11px; filter: saturate(.55); opacity: .75; }
+.film-panel-head h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.film-work {
+  margin: 7px 0 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+.film-work span {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.film-scene { margin: 5px 0 0; color: #55504a; }
+.film-shot { margin: 4px 0 0; color: #55504a; }
+.film-shot b {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: rgba(126, 150, 120, .13);
+  color: var(--accent-dark);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: 1px;
+}
+.film-credit { margin: 7px 0 0; font-size: 10px; color: #a8a294; }
+.film-actions { display: flex; gap: 8px; margin-top: 9px; }
+.film-actions button {
+  padding: 5px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.film-actions button.is-on {
+  border-color: rgba(126, 150, 120, .5);
+  background: rgba(126, 150, 120, .1);
+  color: var(--accent-dark);
+}
+.film-actions button:disabled { opacity: .6; }
+
+/* 地图图层开关：跟「查看全部」同一排，开着的时候字变实心。
+   这几枚单独抬到地图点之上 —— 高德把标记层推到 120，行程点的名字标签会飘到按钮上，把字压花。
+   只抬落在行程面板右侧（空白区）的这几枚；＋ − 压着面板右上角，抬起来会把「收起」盖住。
+   底色必须不透明，半透明会把底下的地名透上来。 */
+.wb-map-tools button[data-layer="film"],
+.wb-map-tools [data-fit],
+.wb-map-tools button[data-locate] {
+  position: relative;
+  z-index: 170;
+}
+.wb-map-tools button[data-layer="film"][aria-pressed="true"] {
+  border-color: rgba(126, 150, 120, .5);
+  background: #f1f4ee;
+  color: var(--accent-dark);
+}
+
+/* 地图上的取景地标记：比行程点小一圈、扁一点，压在底层。 */
+.wb-film-pin {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(126, 150, 120, .45);
+  border-radius: 50%;
+  background: rgba(255, 254, 251, .92);
+  font-size: 11px;
+  line-height: 1;
+  filter: saturate(.5);
+  box-shadow: 0 1px 3px rgba(22, 20, 16, .12);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.wb-film-pin.is-in-plan {
+  border-color: rgba(232, 168, 124, .75);
+  background: rgba(255, 250, 242, .96);
+  filter: none;
+}
+.wb-film-pin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 点开取景地标记后的小卡片：只有片名和地点名，两行。 */
+.wb-film-bubble {
+  position: absolute;
+  left: 16px;
+  bottom: 96px;
+  z-index: 310;
+  display: grid;
+  gap: 2px;
+  max-width: 240px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 254, 251, .97);
+  box-shadow: 0 4px 14px rgba(22, 20, 16, .13);
+  text-align: left;
+  cursor: pointer;
+}
+.wb-film-bubble strong { font-size: 13px; font-weight: 650; }
+.wb-film-bubble span { font-size: 11px; color: var(--muted); }
+.wb-film-bubble[hidden] { display: none; }
+@media (max-width: 640px) {
+  .wb-film-bubble { left: 12px; bottom: 88px; max-width: calc(100% - 24px); }
+}
+
+/* 旅途页顶部那条到达提示 */
+.film-toast {
+  position: fixed;
+  left: 50%;
+  top: 14px;
+  z-index: 4000;
+  transform: translate(-50%, -14px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 254, 251, .97);
+  color: var(--ink);
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(22, 20, 16, .14);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.film-toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.film-toast span[aria-hidden] { font-size: 12px; filter: saturate(.55); }

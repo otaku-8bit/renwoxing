@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfcf9">
+<title>下一站，一起去。</title>
+<link rel="stylesheet" href="/remake.css">
+<link rel="stylesheet" href="/shell.css">
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <h1 class="headline">下一站，<em>一起去。</em></h1>
+  </header>
+
+  <!-- 三个入口，常驻，不挂小字、不展开行程、不随今天有没有票变样。
+       尺寸比例照旧页面：一列扁行，不是方块，也不是竖排。 -->
+  <nav class="doors" aria-label="计划">
+    <button class="door" type="button" data-go="plan">
+      <span class="door-name" data-ui-label="plan">创建计划</span>
+      <span class="door-action" aria-hidden="true">
+        <i data-ui-slot="forward" aria-hidden="true"></i>
+      </span>
+    </button>
+    <button class="door" type="button" data-go="trips">
+      <span class="door-name" data-ui-label="trips">行程</span>
+      <span class="door-action" aria-hidden="true">
+        <i data-ui-slot="forward" aria-hidden="true"></i>
+      </span>
+    </button>
+    <button class="door" type="button" data-go="live">
+      <span class="door-name" data-ui-label="live">在路上</span>
+      <span class="door-action" aria-hidden="true">
+        <i data-ui-slot="forward" aria-hidden="true"></i>
+      </span>
+    </button>
+  </nav>
+</main>
+
+<nav class="tabbar" aria-label="主导航">
+  <button class="tab is-on" type="button" data-go="home" aria-current="page">
+    <i data-ui-slot="home" aria-hidden="true"></i>
+    <span data-ui-label="home">计划</span>
+  </button>
+  <button class="tab" type="button" data-go="inspiration">
+    <i data-ui-slot="inspiration" aria-hidden="true"></i>
+    <span data-ui-label="inspiration">灵感</span>
+  </button>
+  <button class="tab" type="button" data-go="profile">
+    <i data-ui-slot="profile" aria-hidden="true"></i>
+    <span data-ui-label="profile">个人</span>
+  </button>
+</nav>
+
+<script type="module" src="/shell.js"></script>
+</body>
+</html>

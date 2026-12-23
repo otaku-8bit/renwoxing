@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f4">
+  <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/logo-32.png">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <title>任我行 · 出行规划</title>
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/picker.css"><link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/assistant.css"><link rel="stylesheet" href="/companions.css"><link rel="stylesheet" href="/personal.css"><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/history.css"><link rel="stylesheet" href="/journey-mode.css"><link rel="stylesheet" href="/theme-atlas.css"><link rel="stylesheet" href="/wishes.css"><link rel="stylesheet" href="/inspiration.css"><link rel="stylesheet" href="/story.css"><link rel="stylesheet" href="/interests.css"><link rel="stylesheet" href="/film.css"><link rel="stylesheet" href="/kind.css">
+  <link rel="stylesheet" href="/remake.css">
+  <link rel="stylesheet" href="/diary.css">
+  <link rel="stylesheet" href="/journal-ui.css">
+  <link rel="stylesheet" href="/wb-editor.css">
+  <link rel="stylesheet" href="/wb-day-drag.css">
+</head>
+<body>
+  <div class="shell">
+    <!-- 顶上只留在下一级才用得着的东西：返回、面包屑。首页与根页（计划 / 灵感 / 个人）
+         一条都没有，这一行就整条收起 —— 那些页自己已经有标题，再来一行品牌只是白占高度。
+         地图服务的连接情况挪到「个人 → AI 与地图设置」那一行。 -->
+    <header class="topbar">
+      <div class="topbar-left"><button id="page-back" class="page-back" type="button" hidden><i data-ui-slot="back" aria-hidden="true"></i><span id="page-back-label">首页</span></button><nav aria-label="页面路径"><ol id="page-path" class="page-path" hidden></ol></nav></div>
+    </header>
+
+    <main class="layout"><section id="workbench-area" hidden aria-label="地图行程编辑工作台"></section>
+      <section id="home-heading" class="plan-landing" aria-label="计划首页">
+        <div class="journal-cover">
+          <header class="journal-mast">
+            <span class="journal-signature">
+              <svg class="rwx-sail" viewBox="0 0 36 36" aria-hidden="true">
+                <g id="rwx-sail-mark" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65">
+                  <circle cx="28.6" cy="6.1" r="4.05" fill="#e7b84e" stroke="none"/>
+                  <path d="M2.7 9.3q2-1.3 3.7.4Q7 7.6 9.6 7.5M15.6 4l1.25 21M15.8 6Q12 17.3 7.5 22.6l9.1.1M16 5.5C22 9 26.7 15.8 27 21.7c-3.2-.9-7.3.1-10.1 1.7C19.6 18 19 11.6 16 5.5Z"/>
+                  <path d="M8.3 29.6q-1.9-1.8-2.2-3.9c8.2.2 15.5-.5 23.9-3q-.9 3.7-3.7 6.3M2.7 29.9c4.3 2.4 6.5-2.5 11.3-.1 6 3.1 7.7-3.1 13.7-.4 2.2 1 3.9 1 5.6.1M9.5 33q2.2-1.4 5.3 0c4.6 2 6.1-1.8 10.3-.7" stroke-width="1.45"/>
+                </g>
+              </svg>任我行</span>
+            <time id="journal-date"></time>
+          </header>
+          <h1 class="journal-title"><span id="journal-title-intro">我的</span><span id="journal-title-place">旅行手账</span></h1>
+          <div class="journal-prints">
+            <img class="journal-coast" src="/assets/remake-home/coast-print.jpg" width="800" height="1200" fetchpriority="high" alt="">
+            <button type="button" id="journal-postcard" class="journal-postcard" data-action="ask"><img class="journal-cafe" src="/assets/remake-home/cafe-print.jpg" width="280" height="420" decoding="async" alt=""><small class="print-credit" hidden>高德地图</small><span class="journal-note">还没想好去哪？</span><span class="journal-go">一起想想</span></button>
+            <button id="cover-edit" type="button" aria-label="更换首页封面" aria-haspopup="dialog"><span aria-hidden="true"><i data-ui-slot="edit" aria-hidden="true"></i></span></button>
+          </div>
+          <dialog id="cover-dialog" aria-labelledby="cover-title">
+            <form method="dialog"><h2 id="cover-title">首页照片</h2><button value="cancel" aria-label="关闭" data-ui-dismiss><i data-ui-slot="close" aria-hidden="true"></i></button></form>
+            <div class="cover-targets" role="group" aria-label="编辑哪张照片"><button type="button" data-target="main">大照片</button><button type="button" data-target="card">拍立得</button></div>
+            <div id="print-options" hidden>
+              <div class="print-sample"><img alt="平时的拍立得"><div><button id="print-import" type="button">从相册选择</button><button id="print-reset" type="button">恢复预设</button></div></div>
+              <input id="print-files" type="file" accept="image/*" hidden>
+              <label><input type="checkbox" id="print-trip">临近出发和途中，优先用地点实景</label>
+              <label><input type="checkbox" id="print-return">结束当天，允许显示到访照片</label>
+              <label><input type="checkbox" id="print-breeze">微风轻摆</label>
+            </div>
+            <div class="cover-modes" aria-label="显示方式" role="group"><button type="button" data-mode="preset">预设照片</button><button type="button" data-mode="fixed">固定一张</button><button type="button" data-mode="slides">自动轮播</button></div>
+            <div id="cover-options">
+              <div class="cover-source"><span>我的照片</span><button id="cover-import" type="button">选择相册照片</button><input id="cover-files" type="file" accept="image/*" multiple hidden></div>
+              <div id="cover-grid"></div>
+            </div>
+            <details id="diary-choose"><summary>从日记选照片</summary>
+              <p id="diary-hint"></p><div id="diary-grid"></div>
+              <button type="button" id="forget-recall" hidden>关闭往日回忆</button>
+            </details>
+            <p id="cover-status" role="status"></p>
+            <button id="cover-save" type="button">应用到首页</button>
+          </dialog>
+          <div class="journal-actions">
+            <button class="journal-action journal-create" type="button" data-root-view="plan">
+              <canvas class="journal-plane" width="120" height="90" aria-hidden="true"></canvas>
+              <span class="journal-action-label" data-ui-label="plan">创建计划</span>
+            </button>
+            <button class="journal-action journal-trips" type="button" data-root-view="trips">
+              <i data-ui-slot="trips" class="journal-action-icon" aria-hidden="true"></i>
+              <span class="journal-action-label" data-ui-label="trips">行程</span><span class="journal-detail" id="journal-next"></span>
+              <i data-ui-slot="forward" class="journal-arrow" aria-hidden="true"></i>
+            </button>
+            <button class="journal-action journal-live" type="button" id="home-live" data-live-state="none" aria-label="在路上，查看今天的行程">
+              <i data-ui-slot="live" class="journal-action-icon" aria-hidden="true"></i>
+              <span class="journal-action-label" data-ui-label="live">在路上</span><span class="journal-detail" id="journal-live-state"></span>
+              <i data-ui-slot="forward" class="journal-arrow" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <div id="rx-paper-journey" hidden>
+  <article class="rx-diary" aria-label="任我行旅行日记">
+    <section class="rx-log" aria-label="浏览日记">
+      <header class="rx-log-head">
+        <h1>旅行日记</h1>
+        <button type="button" class="rx-writing" data-do="compose" data-icon="pen" aria-label="写日记" title="写日记"></button>
+      </header>
+      <p class="rx-fetch" role="status" hidden></p>
+      <div class="rx-month-row">
+        <div class="rx-shortcuts" role="group" aria-label="按月份筛选日记"></div>
+        <button type="button" class="rx-archive-button" data-do="archive" aria-label="按年份查看各月篇数" aria-controls="rx-archive" aria-expanded="false" data-icon="calendar"></button>
+      </div>
+      <div class="rx-deck">
+        <div class="rx-carousel" role="region" aria-label="日记，左右滑动翻阅" aria-roledescription="轮播"></div>
+        <div class="rx-blank" hidden>
+          <svg class="rx-coast" viewBox="0 0 244 147" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+           <path fill="#e9eee6" d="M27 99C20 65 55 28 88 37c35 8 41-25 88-17 37 6 42 38 36 72-29 16-126 26-185 7Z"/>
+           <circle cx="151" cy="54" r="16" fill="#efc186"/>
+           <path d="M50 93c25-7 34-35 54-30 13 3 24 17 33 17 10 0 18-10 26-9 16 1 29 14 53 18" fill="#ccdcd8" stroke="#63867c" stroke-width="1.6"/>
+           <path d="M26 99q47-11 121-9t69-1l-9 18c-49 9-87 14-170-2" fill="#ccdde0"/>
+           <path d="m82 95 5-41 10-1 6 41M83 55l18-1m-14-1-.2-9 9.8-.6.4 10m-13-9 8-6 8 5Z" fill="#fffdf5" stroke="#305a4e" stroke-width="1.8"/>
+           <path d="M89 57h6l.6 7-8 2zM86 75l13-2 .8 7-15 2z" fill="#ba7958"/>
+           <path d="M91 92v-6l3-1 .4 7m-3-56v-4m-28 55V67m0-8c-8 0-14 22-1 21 13-1 8-22 1-21Z" stroke="#3b6858" stroke-width="1.6" fill="#8da890"/>
+           <path d="M31 99q32-3 42-6c20-8 34-3 57 4l-26 7-64 3Z" fill="#abc2a5" stroke="#507760" stroke-width="1.6"/>
+           <path d="M111 112q18-4 39-1m-26-12h36m23 0 16-2M50 119q21 2 31 0m8 7h24m56-11 12-1" stroke="#668b96" stroke-width="1.6"/>
+           <path d="M115 42q6-2 10 3 1-5 7-6m48 10q3-2 7 2 2-4 6-4" stroke="#486658" stroke-width="1.45"/>
+          </svg>
+          <p></p><small>到访的地方会留在这里，也可以随手写一篇。</small><button type="button" class="rx-flat" data-do="allDates">查看全部日记</button></div>
+        <nav class="rx-turn" aria-label="翻阅日记"></nav>
+      </div>
+    </section>
+    <section class="rx-years" id="rx-archive" aria-label="每月日记篇数" hidden>
+      <header class="rx-head">
+        <div class="rx-headleft"><button type="button" class="rx-list-back" data-do="closeArchive" data-icon="left" aria-label="返回日记"></button><h2>按月查看</h2></div>
+      </header>
+      <div class="rx-year-line">
+        <button type="button" data-do="prevYear" data-icon="left" aria-label="上一年"></button>
+        <div class="rx-year-name" aria-live="polite"></div>
+        <button type="button" data-do="nextYear" data-icon="right" aria-label="下一年"></button>
+      </div>
+      <div class="rx-year-grid" role="group" aria-label="选择月份"></div>
+      <button type="button" class="rx-all-time" data-do="allDates">全部日记<span></span></button>
+    </section>
+    <section class="rx-screen rx-story" aria-label="阅读日记" hidden>
+      <header class="rx-head">
+        <div class="rx-headleft"><button type="button" class="rx-list-back" data-do="closeStory" data-icon="left" aria-label="回到日记列表"></button><div class="rx-date"></div></div>
+        <span class="rx-quiet" hidden>足迹</span>
+        <button type="button" class="rx-flat" data-do="revise" data-icon="pen" hidden>编辑</button>
+      </header>
+      <div class="rx-meta"></div>
+      <div class="rx-page"></div>
+      <nav class="rx-turn" aria-label="翻阅全文"></nav>
+    </section>
+    <section class="rx-screen rx-picker" aria-label="日记的天气、心情和原因" hidden>
+      <header class="rx-head">
+        <div class="rx-headleft"><button type="button" class="rx-list-back" data-do="leave" data-icon="left" aria-label="返回日记，保留草稿"></button><div class="rx-date" data-date></div></div>
+        <button type="button" class="rx-flat" data-do="write" id="rx-quick"></button>
+      </header>
+      <nav class="rx-steps" aria-label="填写进度"></nav>
+      <div class="rx-phase">
+        <div class="rx-prompt">
+          <h2 id="rx-question"></h2>
+          <span class="rx-quiet" id="rx-count" hidden>可多选</span>
+        </div>
+        <div class="rx-catalog" role="group" aria-labelledby="rx-question"></div>
+        <div class="rx-addrow" hidden>
+          <input id="rx-custom" aria-label="自定义原因" type="text" placeholder="写一个原因" maxlength="12" autocomplete="off">
+          <button type="button" class="rx-flat" data-do="add">添加</button>
+          <button type="button" class="rx-close" data-do="dismiss" data-icon="x" aria-label="取消添加"></button>
+        </div>
+        <div class="rx-err" role="alert" hidden></div>
+        <footer class="rx-nav"></footer>
+      </div>
+    </section>
+    <section class="rx-screen rx-editor" aria-label="撰写日记" hidden>
+      <header class="rx-head">
+        <div class="rx-headleft"><button type="button" class="rx-back" aria-label="返回日记，保留草稿" data-do="leave" data-icon="left"></button><div class="rx-date" data-date></div></div>
+        <div class="rx-head-actions"><button type="button" class="rx-flat" id="rx-read" data-do="read">预览</button><button type="button" class="rx-writing" data-do="save">保存</button></div>
+      </header>
+      <div class="rx-chosen" aria-label="修改日记标签"></div>
+      <div class="rx-lines">
+        <textarea class="rx-title" rows="1" placeholder="标题" aria-label="日记标题，选填" enterkeyhint="next" maxlength="160" autocomplete="off"></textarea>
+        <div class="rx-blocks"></div>
+      </div>
+      <footer class="rx-foot">
+        <div class="rx-mini" hidden><span role="status"></span><button type="button" data-do="undo" hidden>撤销</button></div>
+        <div class="rx-fonts" hidden id="rx-fonts"></div>
+        <div class="rx-tools" role="group" aria-label="正文工具">
+          <button type="button" data-do="photo" data-icon="photo">照片</button>
+          <button type="button" data-do="todo" data-icon="todo">待办</button>
+          <button type="button" data-do="font" data-icon="font" aria-expanded="false" aria-controls="rx-fonts">字体</button>
+          <button type="button" data-do="time" data-icon="clock" aria-label="插入当前时间，精确到秒">时间</button>
+        </div>
+        <input type="file" id="rx-files" accept="image/*" multiple hidden aria-label="选择照片">
+      </footer>
+    </section>
+    <section class="rx-screen rx-reader" aria-label="日记预览" hidden>
+      <header class="rx-head"><div class="rx-date" data-date></div><div class="rx-head-actions"><button type="button" class="rx-flat" data-do="edit">继续写</button><button type="button" class="rx-writing" data-do="save">保存</button></div></header>
+      <div class="rx-meta"></div>
+      <div class="rx-page"></div>
+      <div class="rx-tail" aria-hidden="true"></div>
+    </section>
+    <div class="rx-notice" role="status" hidden><span></span><button type="button" data-do="retryLoad" hidden>重试</button><button type="button" data-do="restoreDiary" hidden>撤销</button></div>
+    <div class="rx-sr" role="status" aria-live="polite" aria-atomic="true"></div>
+  </article>
+      </div>
+      <section id="plan-page-heading" class="home-panel" hidden><div class="history-heading"><div class="hh-left"><h1 id="builder-step-heading" tabindex="-1">哪天出发？</h1></div></div><div id="builder-home-slot"></div><div id="builder-inline" class="builder-inline"><nav id="builder-inline-steps" class="builder-inline-steps" aria-label="填写步骤"><button type="button" data-step="time">时间</button><button type="button" data-step="places">地点</button><button type="button" data-step="people">同行人</button></nav><section class="builder-fold" data-fold="time" data-current="true"><div class="builder-fold-body" id="builder-inline-time"></div></section><section class="builder-fold" data-fold="places"><div class="builder-fold-body" id="builder-inline-places"></div></section><section class="builder-fold" data-fold="people"><div class="builder-fold-body" id="builder-inline-people"></div></section></div><div class="builder-next"><p id="builder-status" role="status"></p><div class="builder-pager"><button type="button" id="builder-back-step" class="secondary" hidden>上一步</button><button type="button" id="builder-next" class="primary">下一步：地点 <i data-ui-slot="forward" aria-hidden="true"></i></button></div></div></section>
+      <section id="trips-area" class="home-panel" hidden><div class="history-heading"><div class="hh-left"><h1>行程</h1></div><div class="hh-right"><button type="button" class="trips-order" id="trips-order" hidden>日期从新到旧</button><button type="button" id="trips-trash" class="history-trash">已删除</button></div></div><p id="trips-today" class="trips-today" hidden>今日暂无计划</p><div class="trips-bar"><div class="trips-filters" role="tablist" aria-label="筛选行程"><button type="button" role="tab" class="trips-filter is-on" data-trips-filter="all" aria-selected="true">全部<em></em></button><button type="button" role="tab" class="trips-filter" data-trips-filter="active" aria-selected="false">进行中<em></em></button><button type="button" role="tab" class="trips-filter" data-trips-filter="future" aria-selected="false">待出发<em></em></button><button type="button" role="tab" class="trips-filter" data-trips-filter="past" aria-selected="false">已结束<em></em></button><button type="button" role="tab" class="trips-filter" data-trips-filter="expired" aria-selected="false">已过期<em></em></button></div></div><div id="history-companions" hidden>
+        <label for="history-companion"><i data-ui-slot="people" aria-hidden="true"></i>同行人</label>
+        <span class="history-choice"><select id="history-companion"></select><i data-ui-slot="forward" aria-hidden="true"></i></span>
+        <span id="history-matches" role="status"></span>
+      </div><div id="trips-drafts" hidden></div><section id="trips-now" class="trips-now" hidden></section><p id="trips-message" role="status"></p><div id="trips-list" aria-live="polite"><section class="trips-group" data-trips-group="all" hidden><div class="trips-group-body"></div></section><section class="trips-group" data-trips-group="active" hidden><p class="trips-group-head"><b>进行中</b><em></em></p><div class="trips-group-body"></div></section><section class="trips-group" data-trips-group="future" hidden><p class="trips-group-head"><b>待出发</b><em></em></p><div class="trips-group-body"></div></section><section class="trips-group" data-trips-group="expired" hidden><p class="trips-group-head"><b>已过期</b><em></em></p><div class="trips-group-body"></div></section><section class="trips-group" data-trips-group="past" hidden><p class="trips-group-head"><b>已结束</b><em></em></p><div class="trips-group-body"></div></section></div><div id="trips-empty" class="trips-empty" hidden></div><p class="hp-end" id="trips-end" hidden><i></i><span></span><i></i></p></section>
+      <section id="inspiration-area" class="home-panel" hidden aria-labelledby="inspiration-heading">
+        <div class="history-heading">
+          <div class="hh-left"><h1 id="inspiration-heading">灵感</h1></div>
+          <button type="button" class="insp-day" id="insp-day" data-insp-day aria-haspopup="dialog">
+            <i data-ui-slot="calendar" aria-hidden="true"></i><span>为这天去</span>
+          </button>
+        </div>
+        <section class="insp-shelf" aria-label="灵感去处">
+          <div class="insp-shelf-head">
+            <!-- 两颗「从哪儿看」。本地灵感是自己贴进来的，线上灵感是高德替我找的 ——
+                 「前期没攒几处」时，后者才是这一页能玩起来的东西。 -->
+            <div class="insp-sources" role="group" aria-label="从哪里看">
+              <button type="button" class="insp-source" data-insp-source="local" aria-pressed="true">本地灵感<em id="insp-local-count"></em></button>
+              <button type="button" class="insp-source" data-insp-source="online" aria-pressed="false">线上灵感</button>
+            </div>
+            <p class="history-summary insp-summary" id="insp-summary"></p>
+
+            <div class="insp-head-acts">
+              <div class="insp-views" role="group" aria-label="怎么看这些素材">
+                <button type="button" data-insp-view="deck" aria-pressed="true">过一遍</button>
+                <button type="button" data-insp-view="grid" aria-pressed="false">查看全部</button>
+              </div>
+            </div>
+          </div>
+          <div id="insp-deck" class="insp-deck" aria-live="polite"></div>
+          <!-- 按城市挑一批看。只在「摊开」出现：卡组是随手抽一张，
+               先挑城市再洗牌，那个「随手」就没了。 -->
+          <div id="insp-cities" class="insp-cities" role="group" aria-label="按城市看" hidden></div>
+          <div id="insp-grid" class="insp-grid" hidden aria-live="polite"></div>
+          <div id="insp-packs" class="insp-packs" hidden aria-live="polite"></div>
+          <div id="insp-empty" class="insp-empty" hidden>
+            <div class="insp-empty-sheet">
+              <h2 class="insp-empty-title">还没有本地素材</h2>
+              <button type="button" class="insp-empty-import" data-insp-import><i data-ui-slot="reader" aria-hidden="true"></i><span data-ui-label="reader">贴攻略</span></button>
+            </div>
+          </div>
+        </section>
+        <!-- 一条都没存过的时候整块不出现：这里不是一块等着被填的空表，
+             是「已经存下的那些堆在这儿」—— 空着就先别占版面，别让人以为漏了一步。
+             第一次存下（右划「感兴趣」或右下角那一枚圆里的「存一个」）才摊开。 -->
+        <section class="wish-block" aria-labelledby="wish-block-heading" hidden>
+          <div class="wish-block-head">
+            <h2 id="wish-block-heading">想去的地方</h2>
+            <p class="history-summary" id="wish-summary"></p>
+            <!-- 清掉这一边从卡组挑的。分边删：眼前看的是本地灵感，删的就是本地那些；
+                 字由脚本填（带上条数），空着时整枚收起来。 -->
+            <button type="button" id="wish-purge" class="wish-purge" data-wish-purge hidden></button>
+          </div>
+          <!-- 只有一句：这堆东西是「存下来的」，不是「排好的」。
+               「看到就存下来，哪天空了再说」删掉了 —— 这块本身只在存过之后才出现，
+               那句话是在教一件已经做完的事。 -->
+          <button type="button" id="wish-selection" data-insp-day aria-haspopup="dialog" hidden></button>
+          <div id="wish-list" aria-live="polite"></div>
+          <details id="wish-planned" class="wish-planned" hidden>
+            <summary><i data-ui-slot="forward" class="ui-disclosure"></i><span id="wish-planned-label">已经排进日程</span></summary>
+            <div id="wish-planned-list" class="wish-planned-list"></div>
+          </details>
+          <p class="wish-note" id="wish-note" hidden></p>
+        </section>
+
+      </section>
+      <section id="profile-area" class="home-panel personal-center" hidden aria-labelledby="personal-heading">
+        <div class="personal-landscape">
+          <svg class="personal-shore" aria-hidden="true" viewBox="0 0 390 18" preserveAspectRatio="none"><path d="M0 8 Q87 -3 190 7 T390 5 V18 H0 Z"/></svg>
+          <button type="button" data-ai-settings class="personal-settings" aria-label="AI 与地图设置" aria-describedby="personal-ai-meta"><i data-ui-slot="mapTools"></i></button>
+          <span class="personal-sr" id="personal-ai-meta"></span>
+        </div>
+        <header class="personal-heading"><button type="button" class="personal-avatar" id="personal-avatar" aria-label="换头像"></button><h1 id="personal-heading">我的空间</h1></header>
+        <div id="personal-stats" class="personal-stats" aria-live="polite"></div>
+        <p id="personal-data-error" class="personal-data-error" role="status" hidden>部分信息暂时读不到。<button type="button" id="personal-data-retry">重试</button></p>
+        <section id="personal-stamps" class="personal-stamps" aria-labelledby="personal-stamps-heading">
+          <header class="personal-section-head"><h2 id="personal-stamps-heading">出行者印记</h2><span class="personal-stamps-tools"><span id="personal-stamps-count" class="personal-section-note"></span><button type="button" id="personal-stamps-toggle" class="personal-stamps-toggle" aria-label="打开全部印记" hidden>全部<i data-ui-slot="forward" aria-hidden="true"></i></button><button type="button" id="personal-seal-replay" class="personal-seal-replay" hidden>重播盖章</button></span></header>
+          <div id="personal-stamps-grid" class="personal-stamps-grid"></div>
+        </section>
+        <section class="personal-people" aria-labelledby="personal-people-title">
+          <header class="personal-section-head"><h2 id="personal-people-title">一起出发的人</h2>
+            <button type="button" class="personal-stamps-toggle" data-root-view="relationships" aria-describedby="personal-rel-meta">关系档案<i data-ui-slot="forward"></i></button>
+            <span id="personal-rel-meta" class="personal-sr"></span>
+          </header>
+          <div class="personal-friends" id="personal-friends"></div>
+        </section>
+        <div class="personal-menu">
+          <button type="button" data-interests class="personal-entry"><span class="personal-entry-icon" aria-hidden="true"><i data-ui-slot="interests"></i></span><span><strong>我的出行偏好</strong><small id="personal-int-meta"></small></span><span class="personal-chevron" aria-hidden="true"><i data-ui-slot="forward"></i></span></button>
+          <button type="button" data-personal-memory class="personal-entry"><span class="personal-entry-icon" aria-hidden="true"><i data-ui-slot="ask"></i></span><span><strong>助手记住了什么</strong><small>管理个人偏好与出行参考</small></span><span class="personal-chevron" aria-hidden="true"><i data-ui-slot="forward"></i></span></button>
+        </div>
+        <p class="personal-storage">资料保存在当前设备，暂未开通云端同步。</p>
+      </section>
+      <section id="stamps-area" class="home-panel" hidden aria-labelledby="stamps-heading">
+        <div class="history-heading">
+          <div class="hh-left"><h1 id="stamps-heading">出行者印记</h1></div>
+          <div class="hh-right"><button type="button" id="stamps-replay" class="history-trash" hidden>重播盖章</button><p class="history-summary" id="stamps-summary"></p></div>
+        </div>
+        <div id="stamps-list" aria-live="polite"></div>
+        <p class="hp-end" id="stamps-end" hidden><i></i><span></span><i></i></p>
+      </section>
+      <section id="relationships-area" class="home-panel" hidden aria-label="关系档案"></section>
+      <section class="workspace" id="workspace" aria-label="约会规划">
+        <details id="criteria-details" class="criteria-details" open>
+          <summary><span>出行条件</span><small id="criteria-summary">填写时间、地点和预算</small><i data-ui-slot="forward" class="ui-disclosure"></i></summary>
+          <form id="plan-form" class="create-plan-form">
+            <section class="create-section create-location" aria-labelledby="location-heading">
+              <h2 id="location-heading">在哪里玩</h2>
+              <fieldset class="region-field"><legend>活动区域</legend><div class="region-selects"><select id="province" aria-label="省份" required><option value="">选择省份</option></select><select id="city" aria-label="城市" required><option value="">选择城市</option></select><select id="district" aria-label="区县" required><option value="">选择区县</option></select></div><p id="region-message" class="field-hint" role="status"></p><button type="button" class="text-link" id="region-retry" hidden>重新读取地区</button></fieldset>
+            </section>
+            <section class="create-section create-time" aria-labelledby="time-heading">
+              <h2 id="time-heading">什么时候出发</h2>
+              <input id="date" type="hidden"><input id="trip-end-date" type="hidden"><div id="trip-calendar" class="date-calendar"></div>
+              <input id="start-time" type="hidden" value="09:00"><input id="end-time" type="hidden" value="21:00">
+            </section>
+            <footer class="create-footer"><p id="map-availability" class="field-hint"></p><button class="primary" id="submit-button" type="submit">下一步，选地点 <i data-ui-slot="forward" aria-hidden="true"></i></button><p id="form-message" class="form-message" role="status"></p></footer>
+          </form>
+        </details>
+        
+      </section>
+
+      <section id="pick-area" class="pick-area" hidden aria-label="选择出发地点">
+        <div class="pick-heading"><h1>从哪儿出发？</h1><p id="pick-context"></p></div>
+        <div id="pick-explorer"></div>
+        <footer class="pick-finish"><p id="pick-message" role="status"></p><button id="confirm-picks" class="primary" type="button" hidden>改回按区县中心</button></footer>
+      </section>
+
+      <section class="result-area" id="result-area" aria-label="出行路线">
+        <div class="section-heading"><div><h1>这一天</h1><p id="result-subtitle">选好出发地与时间，就能安排当天路线</p></div><button id="edit-criteria" class="text-link" type="button" hidden>修改条件</button></div>
+        <div id="plan-result" class="plan-result"><div class="empty-state"><strong>还没有路线</strong></div></div>
+      </section>
+
+      <section class="date-area" id="date-area" hidden><div class="section-heading"><div><h2 id="date-title">约会中</h2><p id="date-subtitle"></p></div></div><div id="date-content"></div></section>
+    </main>
+  </div>
+
+    <div class="insp-quick" id="insp-quick" data-open="false">
+      <form class="insp-quick-sheet" id="insp-quick-sheet" data-insp-form inert novalidate>
+        <div class="insp-quick-inner">
+          <header class="quick-head">
+            <p><i data-ui-slot="reader" aria-hidden="true"></i><span data-ui-label="reader">贴攻略</span></p>
+            <button type="button" data-insp-reader-close data-ui-dismiss aria-label="关闭贴攻略"><i data-ui-slot="close" aria-hidden="true"></i></button>
+          </header>
+          <div class="insp-read-field quick-compose">
+            <textarea data-insp-url rows="1" aria-label="链接、正文或地名" placeholder="输入攻略链接、正文或地名"></textarea>
+            <div class="quick-tools">
+              <button type="button" data-insp-paste data-ui-caption="linkPaste"><i data-ui-slot="clipboard" aria-hidden="true"></i>从剪贴板粘贴</button>
+              <span class="quick-verb" aria-live="polite"></span>
+              <button type="submit" class="insp-read-go" data-insp-read aria-label="读攻略" disabled><i data-ui-slot="send" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <p class="insp-read-error" role="alert"></p>
+          <!-- 免费通道读不到时才露出来：一次 TikHub 详情是一笔钱，得人自己按。
+               平时藏起来 —— 平时就摆着会像「还有别的读法」，反而让人犹豫。 -->
+          <button type="button" class="insp-read-paid" data-insp-paid hidden>改用付费通道再读一次</button>
+          <div class="insp-cands" data-insp-cands hidden></div>
+        </div>
+      </form>
+      <form class="insp-chat" id="insp-chat" aria-label="出行助手" data-open="false" data-insp-chat-form inert novalidate>
+        <header class="insp-chat-head quick-head">
+          <p><i data-ui-slot="ask" aria-hidden="true"></i><span>出行助手</span></p>
+          <button type="button" data-insp-chat-expand aria-label="展开对话" aria-pressed="false" title="展开对话"><i data-ui-slot="fit" aria-hidden="true"></i><i data-ui-slot="minus" aria-hidden="true"></i></button>
+          <button type="button" data-insp-chat-close data-ui-dismiss aria-label="关闭出行助手"><i data-ui-slot="close" aria-hidden="true"></i></button>
+        </header>
+        <div class="insp-chat-welcome">
+          <h3>想去哪儿走走？</h3>
+          <div class="insp-chat-egs">
+            <button type="button" aria-label="填入今天下午、预算 200 元、别太远" data-insp-chat-eg="今天下午有空，预算 200，别太远"><i data-ui-slot="sun" aria-hidden="true"></i><span>附近逛半天</span></button>
+            <button type="button" aria-label="填入明天一整天、想走远一点" data-insp-chat-eg="明天一整天，想走远一点"><i data-ui-slot="map" aria-hidden="true"></i><span>明天走远点</span></button>
+            <button type="button" aria-label="填入按收藏地点排一天" data-insp-chat-eg="就按我留下的那几处排一天"><i data-ui-slot="like" aria-hidden="true"></i><span>用收藏排一天</span></button>
+          </div>
+        </div>
+        <div class="insp-chat-scroll" id="insp-chat-scroll" aria-live="polite"></div>
+        <div class="insp-chat-compose quick-compose">
+          <textarea data-insp-chat-input rows="1" aria-label="出行想法"></textarea>
+          <div class="quick-tools">
+          <div class="insp-chat-hello">
+            <div class="insp-chat-who">
+              <label class="insp-chat-who-pick"><i data-ui-slot="people" aria-hidden="true"></i>
+                <select data-insp-chat-who aria-label="同行人">
+                  <option value="">同行人</option>
+                  <option value="solo">一个人</option>
+                  <option value="couple">约会</option>
+                  <option value="friends">和朋友</option>
+                  <option value="kids">带娃</option>
+                  <option value="elders">带长辈</option>
+                  <option value="family">全家</option>
+                </select>
+                <i data-ui-slot="down" aria-hidden="true"></i>
+              </label>
+            </div>
+          </div>
+            <button type="submit" class="insp-chat-send" data-ui-hint="sendMessage" aria-label="发送消息" title="发送（⌘ / Ctrl + Enter）" disabled><i data-ui-slot="send" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <!-- 八条边：把这块纸当窗口使，哪条边、哪个角都能拖。纯鼠标动作，读屏念不出什么，藏掉。 -->
+        <div class="insp-chat-grip" data-insp-chat-grip="n" aria-hidden="true"></div>
+        <div class="insp-chat-grip" data-insp-chat-grip="s" aria-hidden="true"></div>
+        <div class="insp-chat-grip" data-insp-chat-grip="w" aria-hidden="true"></div>
+        <div class="insp-chat-grip" data-insp-chat-grip="e" aria-hidden="true"></div>
+        <div class="insp-chat-grip" data-insp-chat-grip="nw" aria-hidden="true"></div>
+        <div class="insp-chat-grip" data-insp-chat-grip="ne" aria-hidden="true"></div>
+        <div class="insp-chat-grip" data-insp-chat-grip="sw" aria-hidden="true"></div>
+        <div class="insp-chat-grip" data-insp-chat-grip="se" aria-hidden="true"></div>
+      </form>
+      <div class="insp-fish" id="insp-fish" data-edge="right" data-logo="ask" data-open="false">
+        <button class="insp-fish-toggle" type="button" aria-label="贴攻略或问 AI" aria-controls="insp-fish-choices" aria-expanded="false">
+          <span class="quick-lens" aria-hidden="true"><i data-ui-slot="reader" aria-hidden="true"></i><i data-ui-slot="ask" aria-hidden="true"></i></span>
+        </button>
+        <div class="insp-fish-stage" id="insp-fish-choices" inert aria-label="快捷操作" role="group">
+          <button type="button" data-insp-fish-word="left"></button>
+          <button type="button" data-insp-fish-word="right"></button>
+        </div>
+        <span class="quick-cue" aria-live="polite"></span>
+      </div>
+    </div>
+
+  <nav id="bottom-nav" class="bottom-nav" aria-label="主导航"><button type="button" data-root-view="home" data-ui-caption="home"><span aria-hidden="true"><i data-ui-slot="home" aria-hidden="true"></i></span>计划</button><button type="button" data-root-view="inspiration" data-ui-caption="inspiration"><span aria-hidden="true"><i data-ui-slot="inspiration" aria-hidden="true"></i></span>灵感</button><button type="button" data-root-view="diary" data-ui-caption="diary"><span aria-hidden="true"><i data-ui-slot="diary" aria-hidden="true"></i></span>日记</button><button type="button" data-root-view="profile" data-ui-caption="profile"><span aria-hidden="true"><i data-ui-slot="profile" aria-hidden="true"></i></span>个人</button></nav>
+  <div id="builder-modules" class="builder-modules">
+    <button type="button" data-builder="time"><i data-ui-slot="time" aria-hidden="true"></i><span><strong data-ui-label="time">时间</strong><small id="builder-time-summary">选择出行日期</small></span><span class="builder-module-state" aria-hidden="true"><i data-ui-slot="add" aria-hidden="true"></i></span></button>
+    <button type="button" data-builder="places"><i data-ui-slot="places" aria-hidden="true"></i><span><strong data-ui-label="places">地点</strong><small id="builder-place-summary">选好省、市、区，具体去哪些地方可以先空着</small></span><span class="builder-module-state" aria-hidden="true"><i data-ui-slot="add" aria-hidden="true"></i></span></button>
+    <button type="button" data-builder="people"><i data-ui-slot="people" aria-hidden="true"></i><span><strong data-ui-label="people">同行人</strong><small id="builder-people-summary"></small></span><span class="builder-module-state" aria-hidden="true"><i data-ui-slot="add" aria-hidden="true"></i></span></button>
+  </div>
+  <dialog id="builder-dialog" aria-labelledby="builder-dialog-title"><header class="builder-dialog-heading"><h2 id="builder-dialog-title">时间</h2><button type="button" id="builder-close" aria-label="关闭设置" data-ui-dismiss><i data-ui-slot="close" aria-hidden="true"></i></button></header><nav id="builder-steps" hidden aria-label="填写步骤"><button type="button" data-step="time">时间</button><button type="button" data-step="places">地点</button><button type="button" data-step="people">同行人</button></nav><div id="builder-dialog-body"></div><p id="builder-dialog-error" role="alert"></p><footer id="builder-dialog-footer"><button type="button" id="builder-back" class="secondary" hidden><i data-ui-slot="back" aria-hidden="true"></i>上一步</button><button type="button" id="builder-skip" class="secondary" hidden>不选具体地点，下一步<i data-ui-slot="forward" aria-hidden="true"></i></button><button type="button" id="builder-save" class="primary">保存时间</button></footer></dialog>
+  <dialog id="lodging-dialog" aria-labelledby="lodging-heading"><header class="builder-dialog-heading"><h2 id="lodging-heading">添加住宿</h2><button type="button" id="lodging-close" aria-label="关闭住宿设置" data-ui-dismiss><i data-ui-slot="close" aria-hidden="true"></i></button></header><form id="lodging-form"><label>住宿名称<input name="name" maxlength="80" required placeholder="酒店、民宿或朋友家"></label><label>地址<input name="address" maxlength="180" placeholder="详细位置，选填"></label><div class="field-grid"><label>入住日期<input name="checkIn" type="date" required></label><label>入住时间<input name="checkInTime" type="time" value="18:00" required></label><label>退房日期<input name="checkOut" type="date" required></label><label>退房时间<input name="checkOutTime" type="time" value="09:00" required></label></div><label>放在行程的哪个位置<select name="index"></select></label><label>从上一站到住宿 · 分钟<input name="travelBefore" type="number" min="1" max="240" placeholder="未填写时提示补充通勤"></label><label>住宿备注<textarea name="note" maxlength="2000" placeholder="入住要求、预订信息等"></textarea></label><p id="lodging-error" role="alert"></p><button class="primary" type="submit">加入住宿</button></form></dialog>
+  <!-- 装进手机时，这一行把 /api/* 接到进程内的 handler；在电脑上打开会立刻退出。 -->
+  <script type="module" src="/native-boot.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

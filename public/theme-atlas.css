@@ -1,0 +1,1280 @@
+/* ============================================================
+   行途志 · 中性文艺小清新 主题层
+   原则：只覆盖视觉（色板 / 字体 / 圆角 / 线色 / 局部表面）
+        不改结构、不改交互、不改 JS
+   加载顺序：放在所有样式表之后
+   注意：原 style.css 末尾有一批同名规则会压过后加入的同名规则，
+        故所有覆盖统一使用"提高一级优先级"的选择器写法。
+   ============================================================ */
+
+/* ---------- 1. 色板 ---------- */
+:root {
+  --ink: #3b3833;            /* 墨（暖黑） */
+  --ink-strong: #4a3f2f;     /* 深墨（按钮底） */
+  --muted: #8a8478;          /* 次级文字 */
+  --subtle: #b8b0a0;         /* 三级文字 */
+  --line: #ddd5c6;           /* 主分隔线（暖灰） */
+  --line-soft: #ede7da;      /* 次级分隔线 */
+
+  --accent: #b4553a;         /* 赭：主行动色（笺注） */
+  --accent-dark: #99482f;
+  --accent-soft: #f3e7e0;
+
+  --highlight: #b4553a;      /* 赭：高亮 / 进行中 */
+  --highlight-soft: #f6ebe4;
+
+  --paper: #ffffff;
+  --canvas: #faf8f3;         /* 纸面底 */
+  --action: #b4553a;
+
+  --motion-fast: 180ms;
+  --motion-normal: 280ms;
+  --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+html body { background: var(--canvas); color: var(--ink); }
+html body ::selection { background: var(--accent-soft); color: var(--ink); }
+
+/* 首页自带一套作用域变量（body[data-view="home"]），需同优先级覆盖 */
+body[data-view="home"] {
+  --home-bg: #faf8f3;
+  --home-ink: #3b3833;
+  --home-muted: #8a8478;
+  --home-line: #ddd5c6;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+/* ---------- 2. 字体：标题走衬线 ---------- */
+body h1, body h2, body .brand,
+body .criteria-details > summary span,
+body .ov-moment h2, body .ov-big-time,
+body .ov-section-heading h2, body .ov-total {
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+}
+body .brand { font-weight: 600; letter-spacing: 0.01em; }
+body .topbar { border-bottom-color: var(--line); }
+body .data-state { color: var(--muted); }
+
+/* ---------- 3. 控件 ---------- */
+body .field input, body .field select, body .replace-panel input,
+body .date-card textarea, body .date-card select {
+  border-color: var(--line); border-radius: 12px; background: var(--paper);
+}
+body .field input:focus, body .field select:focus, body .replace-panel input:focus,
+body .date-card textarea:focus, body .date-card select:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px #b4553a1c;
+}
+body .field label, body .replace-panel label { color: var(--ink); }
+body .field-hint, body .scope-note, body .optional { color: var(--muted); }
+
+/* 主行动按钮：统一为杏橙底 + 深墨字（与全局 action 语义一致，避免深底深字） */
+button.primary, body .primary, #workbench-area .primary {
+  background: var(--action); color: #2f2a24; border-radius: 14px;
+  transition: background var(--motion-fast) var(--motion-ease);
+}
+button.primary:hover, body .primary:hover, #workbench-area .primary:hover {
+  background: #99482f; color: #fffdf9;
+}
+
+body .secondary {
+  border-color: var(--line); background: transparent; border-radius: 12px;
+  transition: background var(--motion-fast) var(--motion-ease);
+}
+body .secondary:hover { background: #f4f0e8; }
+body .search-option { border-color: var(--line-soft); border-radius: 12px; }
+body .search-option:hover { border-color: var(--accent); }
+body .check input { accent-color: var(--accent); }
+
+/* ---------- 4. 总览页 ---------- */
+body .ov { --ov-ink: #1f1d1a; --ov-muted: #6f6a5e; --ov-accent: #b4553a; }
+body .ov ::selection { background: var(--accent-soft); }
+body .ov-toolbar { background: transparent; }
+
+/* Tab：下划线式 → 胶囊式 */
+body .ov-tabs { border-bottom: 0; gap: 8px; }
+/* 工具栏是 sticky 的，必须是实底 + 一条分隔线，
+   否则内容滚到「行程 / 记录 / 准备」这排页签下面时，两者会糊在一起。 */
+body .ov-toolbar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+/* 分隔线交给工具栏的 padding-bottom，页签自身不再留间距 */
+body .ov-toolbar .ov-tabs { margin-bottom: 0; }
+body .ov-tabs button {
+  border-radius: 999px; padding: 10px 14px; color: var(--muted);
+  transition: background var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+}
+body .ov-tabs [aria-selected="true"] {
+  background: var(--ink-strong) !important; color: #fffef9 !important; font-weight: 600;
+}
+body .ov-tabs [aria-selected="true"]::after { display: none; }
+
+/* 时间读数区 */
+body .ov-big-time { color: var(--ink); font-weight: 600; }
+body .ov-current > small, body .ov-journey-meta { color: var(--muted); }
+body .ov-real-time { color: var(--subtle) !important; }
+body .ov-current [data-ov-now] { border-color: var(--accent); color: var(--accent); border-radius: 999px; }
+body .ov-moment h2 { color: var(--ink); }
+body .ov-moment p { color: var(--accent); }
+body .ov-moment svg { color: var(--highlight); }
+
+/* 双轨：轨道与事件 */
+body .ov-rail { background: var(--line); }
+body .ov-event-icon::before { background: #c9c2b4; }
+body .ov-event[aria-pressed="true"] .ov-event-icon { background: var(--highlight); }
+body .ov-event[aria-pressed="true"] strong { color: #c88a5c; font-weight: 650; }
+body .ov-event-text small { color: var(--subtle); }
+body .ov-no-times { color: var(--muted); }
+
+/* 转盘：弧线 / 刻度颜色（CSS 覆盖 JS 里写死的 SVG stroke 值） */
+body .ov-arc-slider { color: var(--accent); }
+body .ov-arc-slider path[stroke="#d5d4d4"] { stroke: #d5cfc2; }
+body .ov-arc-slider path[stroke="#aba8ab"] { stroke: #a8a29a; stroke-width: 1.2; }
+body .ov-arc-slider path[stroke="#d8d6d8"] { stroke: #cfc8ba; }
+
+/* 地点预览 */
+body .ov-connection > svg { color: var(--ink) !important; }
+body .ov-connection small { color: var(--muted); }
+body .ov-reference img { border-radius: 12px; }
+body .ov-reference figcaption { background: #fffef9eb; color: var(--muted); border-radius: 6px; }
+body .ov-photo-empty { background: #f4f0e8; border-radius: 12px; color: var(--muted); }
+body .ov-photo-empty svg { color: var(--accent) !important; }
+body .ov-place-open strong { color: var(--ink); }
+body .ov-place-open small { color: var(--muted); }
+
+/* 记录三件套 */
+body .ov-journey-actions { border-top-color: var(--line); background: var(--canvas); }
+body .ov-journey-actions .ov-record-actions button { color: var(--ink); }
+body .ov-journey-actions .ov-record-actions svg { color: var(--accent) !important; }
+body .ov-record-actions button { color: var(--accent); }
+body .ov-journey-actions .ov-record-actions button + button::before { background: var(--line-soft); }
+
+/* 备注 / 脚注 / 折叠 */
+body .ov-day-note { color: #6b6459; }
+body .ov-feedback { color: var(--muted); }
+body .ov-trip-summary { border-top-color: var(--line); }
+body .ov-trip-summary > button { border-top-color: var(--line-soft); }
+body .ov-trip-summary span { color: var(--muted); }
+
+/* 记录 Tab */
+body .ov-records article { border-bottom-color: var(--line-soft); }
+body .ov-photos img, body .ov-photos video { border-radius: 12px; }
+body .ov-photos video { background: #f4f0e8; }
+body .ov-empty { color: var(--muted); }
+
+/* 准备 Tab */
+body .ov-templates button { border-color: var(--line); border-radius: 999px; }
+body .ov-packing li { border-bottom-color: var(--line-soft); }
+body .ov-packing input[type="checkbox"] { accent-color: var(--accent); }
+body .ov-packing li > button { color: var(--accent); }
+body .ov-pack-form input, body .ov-pack-form select { border-radius: 12px; }
+body .ov-stop-strip button { border-color: var(--line); border-radius: 12px; }
+body .ov-stop-strip button[aria-pressed="true"] { background: var(--highlight-soft); border-color: var(--highlight); }
+body .ov-stop-strip span { color: var(--accent); }
+
+/* ---------- 5. 动效 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  body button, body .ov-event, body .ov-tabs button, body .search-option {
+    transition: background var(--motion-fast) var(--motion-ease),
+                color var(--motion-fast) var(--motion-ease),
+                border-color var(--motion-fast) var(--motion-ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body * { transition: none !important; }
+}
+
+/* ============================================================
+   笺注 · Marginalia 主题层（追加于全部样式之后）
+   原则同上：只换视觉 token，不碰排布/交互/JS。
+   三铁律：结构排印化 / 手绘只做批注(每屏≤3处) / 全屏唯一强调色(赭 #B4553A)
+   所有覆盖用 html body 提权（高于 home/history/personal 的 body[data-view] 写法）。
+   ============================================================ */
+
+/* ---------- 1. 色板：素纸 + 墨 + 赭 ---------- */
+:root {
+  --ink: #1f1d1a;
+  --ink-strong: #1f1d1a;
+  --dark: #1f1d1a;
+  --muted: #6f6a5e;          /* 纸面 ≥4.9:1，过 AA（替代 8a8478 的 3.5:1） */
+  --subtle: #8a8478;
+  --line: #e3ddd0;           /* 发丝线 */
+  --line-soft: #ede8dd;
+  --accent: #b4553a;         /* 赭：唯一强调色 */
+  --accent-dark: #99482f;
+  --accent-soft: #f3e7e0;
+  --highlight: #b4553a;
+  --highlight-soft: #f6ebe4;
+  --paper: #fffdf9;
+  --canvas: #faf8f4;
+  --action: #b4553a;
+}
+html body { background: var(--canvas); color: var(--ink); }
+html body ::selection { background: #f3e7e0; color: var(--ink); }
+
+/* 纸感底：点阵 + 纸纹噪点。挂在 body[data-view] 上，压过 home/history 的 background 简写。 */
+html body, html body[data-view] {
+  background-image:
+    radial-gradient(#1f1d1a0a 1px, transparent 1.1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .1 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 22px 22px, 140px 140px;
+  background-repeat: repeat, repeat;
+  background-attachment: fixed, fixed;
+}
+
+/* 各页作用域变量一并接管 */
+html body[data-view="home"] {
+  --home-bg: #faf8f4; --home-ink: #1f1d1a; --home-muted: #6f6a5e; --home-line: #e3ddd0;
+  --mount: #e5dcc6; --sheet: #fffdf9;   /* 卡纸与纸面拉开层次，齿孔才看得见 */
+  background-color: var(--canvas); color: var(--ink);
+}
+html body .ov { --ov-ink: #1f1d1a; --ov-muted: #6f6a5e; --ov-accent: #b4553a; }
+html body .stop-journal,
+html body .wb-stop-dialog .stop-journal {
+  --checkin-text: #1f1d1a; --checkin-muted: #6f6a5e; --checkin-line: #e3ddd0;
+  --checkin-surface: #fffdf9; --checkin-accent: #b4553a;
+}
+html body .orbit-card { --route-muted: #6f6a5e; --route-line: #e3ddd0; }
+html body .personal-stamp { --perf-ink: #d8cfc0; }
+/* 历史页的桌面 = 一张很浅的暖灰纸。
+   定稿图的桌面实测 **246,244,240** —— 不是白。之前这里是 #fffdfa 再叠一层
+   .72 的白散光，实测 251,249,246：桌面比纸还亮，票只能靠投影"贴"上去。
+   桌上那道光也收掉了（.72/440px → .26/300px）：定稿图的桌面几乎是平的，
+   光在纸上，不在桌上。 */
+html body:is([data-view="trips"],[data-view="stamps"]) {
+  --mount: #e5dcc6; --sheet: #fffdf9;
+  /* ★ 桌面定稿实测 RGB 246,244,240。这里写 #faf8f4(=250,248,244)，
+     因为下面那层纸纹 + 22px 网格点在浏览器里恒定吃掉 4 阶，落到屏幕正好 246,244,240。
+     曾经直接写 #f6f4f0（= 目标值本身），实测只有 242,240,236 ——
+     桌面比纸暗 4 阶，票就"陷"进桌子里，怎么调纸色都不对。 */
+  background-color: #faf8f4;
+  background-image:
+    linear-gradient(to bottom,
+      rgba(255, 255, 255, .26) 0, rgba(255, 255, 255, 0) 300px,
+      rgba(255, 255, 255, 0) 72%, rgba(122, 106, 78, .04) 100%),
+    radial-gradient(#1f1d1a0a 1px, transparent 1.1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .1 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 22px 22px, 140px 140px;
+  background-repeat: no-repeat, repeat, repeat;
+  background-attachment: scroll, fixed, fixed;
+}
+
+/* ---------- 2. 字体：标题全衬线，小字靠字距 ---------- */
+html body h1, html body h2, html body h3,
+body .brand, body .ov-big-time, body .ov-moment h2, body .ov-total,
+body .ov-section-heading h2, body .builder-modules strong,
+body .criteria-details > summary span {
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+}
+html body .data-state { color: var(--muted); }
+
+/* 眉题：排印短杠 + 赭色（唯一一处彩色小字，其余小字靠字距） */
+html body[data-view="home"] .plan-landing-title::before {
+  color: var(--accent);
+  border-left: 2px solid var(--accent);
+  padding-left: 9px;
+}
+
+/* ---------- 3. 控件 ---------- */
+html body .field input, html body .field select, html body .replace-panel input,
+html body .date-card textarea, html body .date-card select {
+  border-color: var(--line); border-radius: 10px; background: var(--paper);
+}
+html body .field input:focus, html body .field select:focus,
+html body .replace-panel input:focus, html body .date-card textarea:focus,
+html body .date-card select:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px #b4553a1c;
+}
+html body .field-hint, html body .scope-note, html body .optional { color: var(--muted); }
+
+/* 主行动：赭底纸字 */
+button.primary, html body .primary, #workbench-area .primary {
+  background: var(--action); color: #fffdf9; border-radius: 12px;
+}
+button.primary:hover, html body .primary:hover, #workbench-area .primary:hover {
+  background: var(--accent-dark); color: #fffdf9;
+}
+html body .secondary {
+  border-color: var(--line); background: transparent; border-radius: 10px; color: var(--ink);
+}
+html body .secondary:hover { background: #f4f0e8; }
+html body .text-link { color: var(--accent); }
+html body .check input, html body .ov-packing input[type="checkbox"] { accent-color: var(--accent); }
+
+/* 向导三卡 */
+html body .builder-modules > button { border-color: var(--line); background: var(--paper); }
+html body .builder-modules > button:hover { border-color: var(--accent); background: #fdf6f1; }
+html body .builder-modules > button > svg { color: var(--accent); }
+html body .builder-modules [data-complete="true"] .builder-module-state { color: var(--accent); }
+html body #builder-dialog-footer #builder-skip { border-color: var(--line); color: var(--accent); }
+
+/* ---------- 4. 首页邮票卡：换纸换墨 ---------- */
+html body[data-view="home"] .plan-landing-title { border-bottom-color: var(--ink); }
+html body[data-view="home"] .plan-landing-title h1 span { color: var(--accent); }
+html body[data-view="home"] .plan-choice { background: var(--mount); }
+html body[data-view="home"] .plan-choice-trips { background: #e9e1d0; }
+html body[data-view="home"] .choice-paper { background: var(--sheet); }
+html body[data-view="home"] .choice-paper::before { border-color: #e8e1d2; }
+html body[data-view="home"] .choice-copy { border-top-color: var(--line); }
+html body[data-view="home"] .choice-action { border-color: var(--line); color: var(--accent-dark); }
+html body[data-view="home"] .plan-choice:hover .choice-action { background: var(--accent-soft); border-color: var(--accent); }
+/* 邮戳与插画里的绿全部归赭（SVG presentation attribute 可被 CSS 覆盖） */
+html body[data-view="home"] .choice-seal,
+html body .stamp-seal { color: var(--accent); }
+html body .home-route-art [stroke="#7e9678"], html body .home-archive-art [stroke="#7e9678"] { stroke: var(--accent); }
+html body .home-route-art [fill="#7e9678"], html body .home-archive-art [fill="#7e9678"] { fill: var(--accent); }
+html body .home-archive-art [stroke="#5f7659"] { stroke: var(--accent-dark); }
+html body .home-route-art [fill="#e4ebdf"], html body .home-archive-art [fill="#e4ebdf"],
+html body .home-archive-art [fill="#eef3ea"] { fill: #f3e7e0; }
+html body .home-route-art [stroke="#e3ece7"], html body .home-archive-art [stroke="#e3ece7"] { stroke: #efe4dc; }
+html body .home-route-art [stroke="#fff9ed"], html body .home-archive-art [stroke="#fff9ed"] { stroke: #fbf3ec; }
+html body .home-archive-art [fill="#5f7659"] { fill: var(--accent-dark); }
+
+/* ---------- 5. 总览页 ---------- */
+html body .ov button:hover:not(:disabled) { background: #f4efe6; }
+html body .ov button:active:not(:disabled) { background: #eae3d4; }
+html body .ov ::selection { background: var(--accent-soft); }
+html body .ov-toolbar { background: var(--paper); border-bottom-color: var(--line); }
+html body .ov-tabs { background: #f1ece1; }
+html body .ov-tabs [aria-selected="true"] {
+  background: var(--accent) !important; color: #fffdf9 !important;
+}
+html body .ov-current [data-ov-now] { border-color: var(--accent); color: var(--accent); }
+html body .ov-moment { background: #f4efe6; }
+html body .ov-moment h2 { color: var(--ink); }
+html body .ov-moment p, body .ov-moment-label { color: var(--accent); }
+html body .ov-moment svg { color: var(--accent); }
+html body .ov-rail { background: var(--line); }
+html body .ov-event-icon::before { background: #cfc7b6; }
+html body .ov-event[aria-pressed="true"] .ov-event-icon { background: var(--accent); }
+html body .ov-event[aria-pressed="true"] strong { color: var(--accent); font-weight: 650; }
+html body .ov-real-time { color: var(--subtle) !important; }
+/* 转盘弧线里 JS 写死的灰 → 发丝/墨 */
+html body .ov-arc-slider { color: var(--accent); }
+html body .ov-arc-slider path[stroke="#d5d4d4"] { stroke: #d9d2c3; }
+html body .ov-arc-slider path[stroke="#aba8ab"] { stroke: #a49c8d; stroke-width: 1.2; }
+html body .ov-arc-slider path[stroke="#d8d6d8"] { stroke: #ddd6c8; }
+html body .ov path[stroke="#ddd5c6"] { stroke: var(--line); }
+html body .ov-connection > svg { color: var(--ink) !important; }
+html body .ov-photo-empty { background: #f4efe6; color: var(--muted); }
+html body .ov-photo-empty svg { color: var(--accent) !important; }
+html body .ov-journey-actions { border-top-color: var(--line); background: var(--canvas); }
+html body .ov-record-actions button { color: var(--accent); }
+html body .ov-record-actions svg { color: var(--accent) !important; }
+html body .ov-journey-actions .ov-record-actions button + button::before { background: var(--line-soft); }
+html body .ov-records article { border-bottom-color: var(--line-soft); }
+html body .ov-templates button { border-color: var(--line); }
+html body .ov-packing li { border-bottom-color: var(--line-soft); }
+html body .ov-packing li > button { color: var(--accent); }
+html body .ov-stop-strip button { border-color: var(--line); }
+html body .ov-stop-strip button[aria-pressed="true"] { background: var(--highlight-soft); border-color: var(--accent); }
+html body .ov-stop-strip span { color: var(--accent); }
+html body .ov-trip-summary { border-top-color: var(--line); }
+html body .ov-trip-summary > button { border-top-color: var(--line-soft); }
+
+/* ---------- 6. 个人中心 / 历史 / 伴侣页 ---------- */
+html body .personal-menu .personal-entry { border-bottom-color: var(--line-soft); }
+html body .personal-stats .personal-stats-cell { border-color: var(--line-soft); }
+html body .personal-section-head .personal-label { color: var(--muted); }
+html body .stamp-seal path[stroke="#c9714a"], html body .stamp-seal [stroke="#c9714a"] { stroke: var(--accent); }
+html body .stamp-seal path[fill="#c9714a"], html body .stamp-seal [fill="#c9714a"] { fill: var(--accent); }
+html body .history-paper { background: var(--sheet); }
+html body .history-record { border-bottom-color: var(--line-soft); }
+html body .rel-stats-cell { border-color: var(--line-soft); }
+html body .rel-digest-dot { background: var(--accent-soft); }
+
+/* ---------- 7. 选点页 / 工作台杂项 ---------- */
+html body [stroke="#a94728"] { stroke: var(--accent); }
+html body [fill="#f27b4714"], html body [fill="#f27b4719"] { fill: #b4553a12; }
+html body [stroke="#deded4"] { stroke: var(--line); }
+html body [fill="#444a43"] { fill: #1f1d1a; }
+html body .demo-banner { color: #7a4a2b !important; }
+html body .ov-feedback, html body .ov-empty, html body .ov-no-times { color: var(--muted); }
+
+/* ---------- 8. 硬编码色扫尾：绿→赭 / 杏橙→赭 / 绿灰→暖灰 ---------- */
+/* 日历 */
+html body .date-calendar-mode input { accent-color: var(--accent); }
+html body .date-calendar-mode button { color: var(--accent); }
+html body .date-calendar .date-calendar-help { color: var(--muted); }
+html body .date-calendar-week { color: var(--muted); }
+html body .date-calendar-nav button { border-color: var(--line); color: var(--ink); }
+html body .date-calendar .date-calendar-grid .is-selected { background: var(--accent-soft); }
+html body .date-calendar .date-calendar-grid .is-edge {
+  background: var(--accent); color: #fffdf9;
+}
+
+/* 工作台 */
+html body #workbench-area { background: #f4efe6; color: var(--ink); }
+html body .wb-item { background: #f4efe6; }
+html body .wb-handle:hover span, html body .wb-handle:focus-visible span { background: var(--accent); }
+html body .wb-media-grid figcaption > button,
+html body .wb-pack-memo-body [data-memo-retry] { color: var(--accent); }
+html body .wb-record { color: var(--accent); }
+html body .wb-stop-dialog .journal-status { color: var(--accent); }
+html body .wb-transport-preference svg { color: var(--accent); }
+html body .wb-transport-preference small { color: var(--muted); }
+html body .wb-transport-preference select:focus-visible { outline-color: var(--accent); }
+html body .wb-route-notice { background: var(--accent-soft); border-left-color: var(--accent); color: var(--ink); }
+html body .wb-route-details p { color: var(--muted); }
+html body .wb-addbar button svg { color: var(--accent); }
+html body .wb-map-jump { color: var(--accent); }
+html body .wb-origin-go { color: var(--accent); }
+html body .wb-orig-result.is-active { border-color: var(--accent); background: #faf3ee; }
+html body .wb-switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent-dark); }
+html body .wb-tab-add:hover:not(:disabled) { border-color: var(--accent); background: #faf3ee; }
+
+/* 选点 */
+html body .pick-stack-item.is-drop-target { border-color: var(--accent); background: var(--accent-soft); }
+html body .pick-search #pick-suggestion-list button:hover,
+html body .pick-search #pick-suggestion-list button[aria-selected="true"] { background: var(--accent-soft); }
+html body .pick-suggestion-icon { color: var(--accent); }
+@keyframes pick-pulse { from { outline: 8px solid #b4553a1f; } to { outline: 0 solid transparent; } }
+html body .pick-candidate button, html body .rel-empty button {
+  background: var(--accent-soft); color: var(--accent-dark);
+}
+html body .route-item .route-edit-trigger { background: var(--accent-soft); color: var(--accent-dark); }
+
+/* route 暗卡（结果页 orbit）与 journal 暗组 */
+html body .orbit-card { --checkin-text: #f4f0e8; --checkin-muted: #c9c2b4; --checkin-line: #a49c8d3d; --checkin-surface: #ffffff08; --checkin-accent: #e08a68; }
+html body .orbit-copy > span { color: #c9c2b4; }
+html body .orbit-stops { border-top-color: #a49c8d40; }
+html body .orbit-top button, html body .orbit-controls button { border-color: #a49c8d40; }
+html body .orbit-context .stop-journal { border-top-color: #a49c8d33; }
+html body .orbit-context input, html body .orbit-context textarea { border-color: #a49c8d44; }
+html body .orbit-context .journal-upload,
+html body .orbit-context .journal-save { background: #4a2f24; color: #f3e7e0; border-color: #a49c8d44; }
+
+/* journal 亮组 focus 边 */
+html body .stop-journal textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #b4553a1c; }
+
+/* ---------- 9. 笺注强化层（肉眼可见：纸纹 / 纸叠 / 胶带 / 虚线批注） ---------- */
+
+/* 纸面点阵加深到真正看得见（滚动固定，不改布局）
+   注意：home.css 的 body[data-view="home"] 特异性 (0,1,1) 高于 html body (0,0,2)，
+        故首页必须写成 html body[data-view="home"] (0,1,2) 才吃得下。 */
+html body,
+html body[data-view="home"],
+html body:is([data-view="trips"],[data-view="stamps"]),
+html body[data-view="personal"] {
+  background-image:
+    radial-gradient(#1f1d1a17 1px, transparent 1.25px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 22px 22px, 140px 140px;
+  background-attachment: fixed, fixed;
+}
+
+/* 卡片：不规则圆角（手撕纸边）+ 纸叠阴影 */
+html body[data-view="home"] .choice-paper,
+html body .history-paper {
+  border-radius: 15px 11px 16px 12px;
+  box-shadow: 0 12px 24px -20px rgba(31,29,26,.4);
+}
+html body[data-view="home"] .plan-choice { border-radius: 17px 13px 18px 14px; }
+
+/* 胶带：斜贴一条赭色半透明（全站唯一贴纸元素）
+   卡片有齿孔 mask + overflow:hidden，出不了边界，故贴在纸面内侧顶边。 */
+html body[data-view="home"] .choice-paper::after,
+html body .history-paper::after {
+  content: "";
+  position: absolute; top: 4px; left: 50%;
+  width: 74px; height: 20px;
+  transform: translateX(-50%) rotate(-2.6deg);
+  background: repeating-linear-gradient(90deg,
+    rgba(180,85,58,.22) 0 6px, rgba(180,85,58,.12) 6px 12px);
+  border-left: 1px dashed rgba(180,85,58,.4);
+  border-right: 1px dashed rgba(180,85,58,.4);
+  pointer-events: none;
+}
+
+/* 虚线批注：卡内分隔改手绘虚线 */
+html body[data-view="home"] .choice-copy { border-top-style: dashed; border-top-color: #d5cbb6; }
+html body .history-record { border-bottom-style: dashed; border-bottom-color: #d5cbb6; }
+html body .personal-menu .personal-entry { border-bottom-style: dashed; }
+
+/* 小标题下的一笔（笺注批注，每屏 ≤3 处） */
+html body .ov-section-heading h2::after {
+  content: "";
+  display: block; height: 7px; margin-top: 7px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 7' preserveAspectRatio='none'%3E%3Cpath d='M2 4 Q 20 1.5 38 4 T 76 3.5 T 118 4' fill='none' stroke='%23b4553a' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat left center / 120px 7px;
+}
+
+/* 数字：衬线 + 字距，排印感 */
+html body .ov-big-time, html body .ov-total { letter-spacing: .02em; }
+
+/* 卡片纸面也带一点纸纹 */
+html body .choice-paper,
+html body .history-paper {
+  background-image: radial-gradient(#1f1d1a0d 1px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+/* ---------- 10. 笺注 · 标识（logo）与首页重排印 ---------- */
+
+/* 品牌标记：一方微斜的朱文印（白文路线 + 两点），纸上唯一的红 */
+html body .home-brand-mark,
+html body[data-view="home"] .home-brand-mark {
+  box-sizing: border-box;
+  width: 30px; height: 30px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: var(--ink);
+  overflow: visible;
+  flex-shrink: 0;
+}
+/* 题名：衬线、字距替代加粗（笺注：小字靠字距，不靠颜色） */
+html body .brand,
+html body[data-view="home"] .brand {
+  gap: 11px;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  html body .brand,
+  html body[data-view="home"] .brand { font-size: 15px; letter-spacing: .12em; gap: 9px; }
+  html body .home-brand-mark,
+  html body[data-view="home"] .home-brand-mark { width: 26px; height: 26px; }
+}
+
+/* 数据来源：药丸边框 → 排印小字 */
+html body .data-state,
+html body[data-view="home"] .data-state {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 11px;
+  letter-spacing: .16em;
+  color: var(--muted);
+}
+
+/* 底部导航：深色浮空胶囊 → 纸面浮条 + 发丝线；选中态 = 赭色批注下划线 */
+html body .bottom-nav,
+html body[data-view="home"] .bottom-nav {
+  background: #fffdf9;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 22px -18px rgba(31,29,26,.5);
+  padding: 6px;
+  gap: 4px;
+}
+html body .bottom-nav button,
+html body[data-view="home"] .bottom-nav button {
+  color: var(--muted);
+  background: none;
+  border-radius: 9px;
+  font-size: 12.5px; font-weight: 500;
+  letter-spacing: .06em;
+  box-shadow: none;
+}
+html body .bottom-nav button:hover:not([aria-current="page"]),
+html body[data-view="home"] .bottom-nav button:hover:not([aria-current="page"]) {
+  background: #f4efe6;
+  color: var(--ink);
+}
+html body .bottom-nav button[aria-current="page"],
+html body[data-view="home"] .bottom-nav button[aria-current="page"] {
+  background: none;
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: inset 0 -2px var(--accent);
+}
+html body .bottom-nav button[aria-current="page"] svg,
+html body[data-view="home"] .bottom-nav button[aria-current="page"] svg { color: var(--accent); }
+html body .bottom-nav button:focus-visible,
+html body[data-view="home"] .bottom-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 刊头重排印：眉题疏排 / 标题去掉黑体感（标题下那根墨线由 home.css 画） */
+html body[data-view="home"] .plan-landing-title { position: relative; }
+html body[data-view="home"] .plan-landing-title::before {
+  font-size: 10.5px;
+  letter-spacing: .18em;
+  margin-bottom: 12px;
+}
+/* 这里原来还有一根离墨线 4px 的发丝线（「文武线」）。目次版把行间线也换成了
+   同色发丝线之后，那两根就贴在一起成了一道重线，看着像画歪了两遍 —— 只留墨线。 */
+html body[data-view="home"] .plan-landing-title::after { content: none; }
+html body[data-view="home"] .plan-landing-title h1 {
+  font-weight: 600;
+  letter-spacing: -.005em;
+  line-height: 1.18;
+}
+html body[data-view="home"] .plan-landing-title p {
+  font-size: 13px;
+  letter-spacing: .1em;
+  color: var(--home-muted);
+}
+
+/* 焦点环：绿 → 赭（全站唯一强调色） */
+html body button:focus-visible, html body a:focus-visible,
+html body summary:focus-visible, html body input:focus-visible,
+html body textarea:focus-visible, html body select:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* ---------- 11. 笺注 · 首页重设计：两张卡片纸 ---------- */
+/* 取代「行途志」齿孔邮票卡：不再是优惠券，是摊在桌上的两页纸 */
+
+html body[data-view="home"] .plan-choices { gap: 30px; }
+
+/* 外框不再当卡纸衬底：透明，只负责点击 / 抬起 / 那一点点没放正的歪 */
+html body[data-view="home"] .plan-choice {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 352px;
+  overflow: visible;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+html body[data-view="home"] .plan-choice-create  { transform: rotate(-.7deg); }
+html body[data-view="home"] .plan-choice-trips { transform: rotate(.55deg); }
+html body[data-view="home"] .plan-choice-create:hover  { transform: rotate(-.15deg) translateY(-5px); }
+html body[data-view="home"] .plan-choice-trips:hover { transform: rotate(.15deg) translateY(-5px); }
+html body[data-view="home"] .plan-choice:active { transform: translateY(-1px) rotate(0deg); }
+@media (prefers-reduced-motion: reduce) {
+  html body[data-view="home"] .plan-choice { transition: none; }
+  html body[data-view="home"] .plan-choice:hover { transform: none; }
+}
+
+/* 纸：手撕边 + 极轻投影 + 点阵；去掉齿孔 mask */
+html body[data-view="home"] .choice-paper {
+  -webkit-mask: none;
+  mask: none;
+  overflow: visible;
+  padding: 30px 32px 32px;
+  background-color: var(--sheet);
+  border: 0;
+  border-radius: 20px 15px 22px 17px;
+  box-shadow: 0 16px 32px -26px rgba(31,29,26,.5);
+}
+html body[data-view="home"] .choice-paper::before {
+  inset: 11px;
+  border: 1px solid #efe8d9;
+  border-radius: 16px 12px 18px 13px;
+}
+
+/* 插画：给手绘留更大空间 */
+html body[data-view="home"] .home-route-art,
+html body[data-view="home"] .home-archive-art {
+  top: 28px; left: 26px; right: 26px; height: 172px;
+}
+
+/* 票根文案区：保持位置，只换排印与虚线 */
+html body[data-view="home"] .choice-copy {
+  border-top: 1px dashed #d5cbb6;
+  padding-top: 18px;
+  gap: 10px;
+}
+html body[data-view="home"] .choice-copy strong { font-size: 27px; }
+
+/* 闲章（邮戳）：压在纸角，随纸一起退回水平 */
+html body[data-view="home"] .choice-seal {
+  top: 24px; right: 24px;
+  width: 52px; height: 52px;
+  font-size: 15px;
+  transform: rotate(-9deg);
+  opacity: .82;
+}
+
+/* 圆钮：纸上的一枚墨圈 */
+html body[data-view="home"] .choice-action {
+  width: 44px; height: 44px;
+  border: 1.5px solid var(--line);
+  background: #fffdf9;
+  color: var(--ink);
+}
+html body[data-view="home"] .plan-choice:hover .choice-action {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 刊头：拉开留白节奏 */
+html body[data-view="home"] .plan-landing-title { margin-bottom: 40px; }
+
+@media (max-width: 700px) {
+  html body[data-view="home"] .plan-choices { gap: 22px; }
+  html body[data-view="home"] .plan-choice { min-height: 268px; }
+  html body[data-view="home"] .plan-choice-create,
+  html body[data-view="home"] .plan-choice-trips { transform: none; }
+  html body[data-view="home"] .plan-choice-create:hover,
+  html body[data-view="home"] .plan-choice-trips:hover { transform: translateY(-3px); }
+  html body[data-view="home"] .choice-paper {
+    padding: 24px 22px 24px;
+    border-radius: 17px 13px 19px 14px;
+  }
+  html body[data-view="home"] .home-route-art,
+  html body[data-view="home"] .home-archive-art { top: 22px; left: 18px; right: 18px; height: 124px; }
+  html body[data-view="home"] .choice-seal { width: 44px; height: 44px; top: 16px; right: 16px; font-size: 13px; }
+  html body[data-view="home"] .choice-copy strong { font-size: 23px; }
+}
+
+/* ============================================================
+   12. 笺注 · 首页目次化（破掉「卡片 UI」锚点）
+   首页不是两个功能入口卡，而是一页书的「目次」：
+   整页即纸，条目即目录行；唯一的红是编号上的朱笔圈。
+   必须置于文件末尾（压过 §11 的卡片样式）。
+   ============================================================ */
+
+/* 内容收窄到一栏书宽，居中。600 = 未来出行 / 历史计划 / 创建计划 的同一栏 */
+html body[data-view="home"] .plan-landing { max-width: 600px; margin: 0 auto; }
+
+/* 插画、闲章、卡纸装饰全部退场——目次页不需要它们 */
+html body[data-view="home"] .home-route-art,
+html body[data-view="home"] .home-archive-art,
+html body[data-view="home"] .choice-seal { display: none; }
+html body[data-view="home"] .choice-paper::before,
+html body[data-view="home"] .choice-paper::after { content: none; }
+
+/* 三个入口不再自带「目　次」小题：这一页的标题已经说了是哪儿，
+   再标一次目录等于替读者念一遍版式。 */
+html body[data-view="home"] .plan-choices {
+  display: block;
+  max-width: 600px;
+  margin: 0 auto;
+  gap: 0;
+}
+
+/* 条目 = 目录行：无卡、无影、无歪斜，行间发丝线 */
+html body[data-view="home"] .plan-choice,
+html body[data-view="home"] .plan-choice-create,
+html body[data-view="home"] .plan-choice-trips {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  transform: none;
+  border-top: 1px solid var(--line);
+  transition: background var(--motion-fast) var(--motion-ease);
+}
+html body[data-view="home"] .plan-choice:last-child { border-bottom: 1px solid var(--line); }
+html body[data-view="home"] .plan-choice:hover,
+html body[data-view="home"] .plan-choice-create:hover,
+html body[data-view="home"] .plan-choice-trips:hover {
+  transform: none;
+  background: rgba(255,253,249,.8);
+}
+html body[data-view="home"] .plan-choice:active { transform: none; }
+html body[data-view="home"] .plan-choice:focus-visible { outline-offset: -2px; }
+
+/* 行内：题名注脚在左，箭头在右 */
+html body[data-view="home"] .choice-paper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 14px;
+  background: none;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+html body[data-view="home"] .choice-copy {
+  border-top: 0;
+  padding-top: 0;
+  gap: 9px;
+}
+html body[data-view="home"] .choice-copy strong {
+  /* 题名是 flex 行：space-between 会把编号和文字按容器宽撑开，
+     两个字的那条于是中间空一大段。目录行里编号是前缀，不是两端对齐。 */
+  justify-content: flex-start;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+html body[data-view="home"] .plan-choice:hover .choice-copy strong { transform: translateX(6px); }
+@media (prefers-reduced-motion: reduce) {
+  html body[data-view="home"] .plan-choice:hover .choice-copy strong { transform: none; }
+}
+
+/* 题名就是整行：下面不再挂注脚，前面不再印「壹 贰 叁」。
+   目录的次序本来就由行序说明，再加一枚编号等于替读者数一遍。 */
+html body[data-view="home"] .choice-copy strong::before { content: none; }
+
+/* 第三枚「在路上」：只在真有行程在走的时候才印在目次上。
+   它读完就消失，所以不做任何"空占位"：目次该是两枚还是三枚，
+   取决于今天有没有在走，这本来就是这页要回答的第一句话。 */
+html body[data-view="home"] .plan-choice[hidden] { display: none; }
+/* 末条的下边框：第三枚是 last-child，但它被藏起来时不该带走「行程」的收口线 */
+html body[data-view="home"] .plan-choices:not(:has(.plan-choice-live:not([hidden]))) .plan-choice-trips {
+  border-bottom: 1px solid var(--line);
+}
+
+/* 行尾箭头：不是按钮，是目录的引导符 */
+html body[data-view="home"] .choice-action {
+  position: static;
+  width: auto; height: auto;
+  border: 0; border-radius: 0;
+  background: none;
+}
+@media (max-width: 700px) {
+  html body[data-view="home"] .plan-landing,
+  html body[data-view="home"] .plan-choices { max-width: none; }
+  html body[data-view="home"] .choice-paper { padding: 22px 10px; }
+  html body[data-view="home"] .choice-copy strong { font-size: 24px; }
+  html body[data-view="home"] .choice-action::after { font-size: 26px; }
+}
+
+/* ============================================================
+   13. 笺注 · 灵活出行勾选（把裸复选框做成一行说明清楚的批注）
+   默认不勾选（连续出行），勾上即「只去你点的那几天」。
+   ============================================================ */
+html body .date-calendar-mode {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 13px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line, #e3ddd0);
+  border-radius: 12px;
+  background: rgba(255, 253, 249, .72);
+  transition: background var(--motion-fast, 180ms) var(--motion-ease, ease), border-color var(--motion-fast, 180ms) var(--motion-ease, ease);
+}
+html body .date-calendar-mode label { gap: 9px; font-size: 14px; min-height: 40px; }
+html body .date-calendar-mode label > span { display: flex; flex-direction: column; gap: 3px; }
+/* 副说明跟着写死在标签里，省得用户猜这两种模式差在哪 */
+html body .date-calendar-mode label > span::after {
+  content: "不勾 = 连续日期　·　勾上 = 只去你点的那几天，可以不连续";
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .04em;
+  color: var(--muted, #6f6a5e);
+}
+html body .date-calendar-mode input { width: 20px !important; height: 20px !important; min-height: 20px !important; accent-color: var(--accent, #b4553a); }
+html body .date-calendar-mode:has(input:checked) { background: rgba(180, 85, 58, .07); border-color: rgba(180, 85, 58, .38); }
+html body .date-calendar-help { font-size: 12px; color: var(--muted, #6f6a5e); }
+
+/* ============================================================
+   14. 笺注 · 行程总览页（补齐风格迁移漏掉的一页）
+   组件与交互不动；页签从「胶囊色块」回到「排印页签」，
+   全页唯一的红只给批注与「当前」。
+   ============================================================ */
+
+/* 面板纸底：工作台弹层里的总览不再是纯白 */
+html body .wb-sheet:has(.ov) { background: var(--paper); }
+
+/* 页签：胶囊 → 排印页签（墨字 + 赭色批注下划线，压在发丝线上） */
+html body .ov-tabs { gap: 22px; }
+html body .ov-tabs button {
+  border-radius: 0;
+  padding: 10px 2px;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: .06em;
+}
+html body .ov-tabs button svg { color: currentColor !important; }
+html body .ov-tabs [aria-selected="true"] {
+  background: transparent !important;
+  color: var(--ink) !important;
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--accent);
+}
+@media (max-width: 600px) {
+  html body .ov-tabs { gap: 14px; }
+  html body .ov-tabs button { padding: 8px 2px; font-size: 13px; }
+}
+
+/* 顶部工具行：小字靠字距 */
+html body .ov-date { letter-spacing: .05em; }
+
+/* 大时钟与地点题名：衬线排印 */
+html body .ov-big-time {
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+html body .ov-moment h2 {
+  font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  letter-spacing: .02em !important;
+}
+/* 状态行（尚未到达…）：回归 muted，红只留给批注 */
+html body .ov-moment p { color: var(--muted); }
+html body .ov-moment p svg { color: var(--accent) !important; }
+
+/* 「回到现在」：描边小件回归排印 */
+html body .ov-current [data-ov-now] {
+  border-color: var(--line);
+  color: var(--ink);
+  border-radius: 10px;
+}
+html body .ov-current [data-ov-now] svg { color: var(--accent) !important; }
+
+/* 双轨：发丝轨道；「当前事项」用唯一的红点与红字 */
+html body .ov-rail { background: var(--line); }
+html body .ov-event-icon::before { background: #cfc7b6; }
+html body .ov-event[aria-pressed="true"] .ov-event-icon { background: var(--accent); }
+html body .ov-event[aria-pressed="true"] strong { color: var(--accent); font-weight: 650; }
+
+/* 站点快选条：手撕小纸片，按下态淡赭 */
+html body .ov-stop-strip button {
+  border-color: var(--line);
+  border-radius: 10px 8px 11px 9px;
+}
+html body .ov-stop-strip button[aria-pressed="true"] {
+  background: rgba(180, 85, 58, .08);
+  border-color: rgba(180, 85, 58, .45);
+}
+html body .ov-stop-strip span { color: var(--accent); }
+
+/* 地点参考图：手撕圆角 + 轻投影 */
+html body .ov-reference img {
+  border-radius: 12px 9px 13px 10px;
+  box-shadow: 0 10px 20px -16px rgba(31, 29, 26, .45);
+}
+
+/* 行程摘要 / 记录三件套：发丝线、纸底 */
+html body .ov-trip-summary,
+html body .ov-trip-summary > button { border-color: var(--line); }
+html body .ov-journey-actions { background: var(--paper); }
+
+/* ============================================================
+   15. 首页 = 一页书的「目　次」（10-25 晚回退）
+   —— 10-25 凌晨我把"还是不对"读成了"首页还不够像那张票"，
+      于是把首页改成「刊头 + 两条 600×92 的票」（原 §16/§17，已整段删除）。
+      用户复查后指出：主页不该动。这里整体退回 §12 的目次版 ——
+      §12 的规则一直没被删，只要把压在上面的两轮改写拿掉，它就重新生效。
+      唯一保留的是 10-25 全局统一的页脚导航（四个视图共用，不跟着回退）。
+   ============================================================ */
+
+/* 大标题：56px 宋体、−1.4px 字距。
+   依据 10-20 定稿逐字实测：字距 56px/字（下 665→一 775→站 890，2x），
+   "站"字墨迹 60×53 —— 对应 font-size 56px。 */
+html body[data-view="home"] .plan-landing-title h1 {
+  font-size: 56px;
+  font-weight: 600;
+  letter-spacing: -1.4px;
+  line-height: 1.18;
+  margin: 0;
+}
+
+/* 窄屏：56px 在 390 宽会折成两行，收一档 */
+@media (max-width: 700px) {
+  html body[data-view="home"] .plan-landing-title h1 {
+    font-size: 42px;
+    letter-spacing: -.6px;
+  }
+}
+
+/* ---------- 页脚导航（10-25 全局统一：发丝线 + 排印词 + 18px 赭色短线）---------- */
+html body .bottom-nav,
+html body[data-view="home"] .bottom-nav {
+  left: 0; right: 0; bottom: 0;
+  width: 100%; max-width: none;
+  transform: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  background: rgba(246, 244, 240, .95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+  gap: 42px;
+  justify-content: center;
+}
+html body .bottom-nav button,
+html body[data-view="home"] .bottom-nav button {
+  /* 图标在上、词在下（竖排）。首页那条 style.css:835 写的是横排
+     （display:flex + row），其余页是 style.css:661 的 grid 竖排，
+     所以页面之间一直一个横一个竖，条高 53 / 77 两种。
+     style.css:929 只补了 flex-direction:row —— grid 不认 flex-direction，
+     那行等于没写。这里改用显式的 flex column，三页一起对齐。 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  min-height: 0;
+  font-size: 11.5px;
+  line-height: 17px;
+  letter-spacing: .14em;
+  border-radius: 0;
+  position: relative;
+}
+/* 图标框定成 26 高：style.css:662 给 span 的 line-height 是 26，
+   图标本身 22，上下各留 2px，条高才停在 77（原来个人页就是这个数）。 */
+html body .bottom-nav button span,
+html body[data-view="home"] .bottom-nav button span {
+  display: flex;
+  align-items: center;
+  height: 26px;
+}
+html body .bottom-nav button[aria-current="page"],
+html body[data-view="home"] .bottom-nav button[aria-current="page"] {
+  box-shadow: none !important;
+}
+html body .bottom-nav button[aria-current="page"]::after,
+html body[data-view="home"] .bottom-nav button[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 18px;
+  height: 1px;
+  margin-left: -9px;
+  background: var(--accent);
+}
+
+/* 右上状态文字压到最淡 —— 它是系统状态，不该跟标题抢 */
+html body[data-view="home"] #mode-label { color: #a9a294; }
+
+/* ==========================================================================
+   18. 纸：平涂 + 材质（无渐变、无打光）
+   --------------------------------------------------------------------------
+   用户定调：「材质搞得有质感，然后色泽不要渐变和打光」。
+
+   之前错在哪：我把定稿图里**纸被光打出来的明暗**当成纸本身的颜色抄了下来，
+   写成 5~6 段色标横铺全幅 —— 单看是一层渐变蒙版，整页看是舞台打光。
+
+   现在只有两层，而且只有一层是"颜色"：
+
+   ① 色泽 —— 平涂。全幅零方向性明暗。`--paper-flat` 只是兜底色，
+      真正盖在上面的是 ② 这张不透明的"纸"。
+   ② 材质 —— 一张 192×192 的逐像素白噪 PNG（`paper-grain.png`）。
+
+   ★ 为什么必须换掉 SVG feTurbulence（这一节是核心，折腾了四五轮）
+     问题：不管怎么调 baseFrequency / numOctaves / 权重，纸面看起来都是
+     "海绵、水磨石、发霉"，始终不像纸。原因不是参数没调对，而是**噪声的
+     谱型根本不对**：
+
+        feTurbulence 不管 fractalNoise 还是 turbulence，都是**分形噪声** ——
+        在整数格点上插值，相邻像素强相关，能量按 1/f 衰减。
+        放大看是一团团圆润的云斑（周期 3~10 CSS px 那一档能量最高）。
+
+        真纸的颗粒是**彼此独立的散点**，谱是平的（白噪）：
+        1px、3px、8px 三个尺度上的残差几乎相等（实测 0.71 / 0.79 / 0.79）。
+
+     实测对比（同一张 600×92 的卡、同样的 24 行纯纸窗口，单位：阶）：
+       ┌──────────┬───────┬───────┬───────┬───────┐
+       │          │ std   │ r1    │ r3    │ r8    │
+       ├──────────┼───────┼───────┼───────┼───────┤
+       │ 参考图    │ 1.48  │ 0.71  │ 0.79  │ 0.79  │  ← 近乎平谱
+       │ 旧 SVG 版 │ 4.41  │ 0.87  │ 1.28  │ 1.66  │  ← 低频比高频高 2 倍
+       │ 现 PNG 版 │ 0.96  │ 0.90  │ 0.94  │ 0.96  │  ← 平谱，幅度接近
+       └──────────┴───────┴───────┴───────┴───────┘
+     旧版 r8 是参考的 2.1 倍、r3 是 1.6 倍 —— 这就是"团块感"的量化解释。
+
+   ★ 为什么 PNG 而不是 SVG：
+     SVG 里做不出"每像素独立"的噪声。baseFrequency 提到 2~4 也不行，
+     一是插值仍然相关（r8 降不到 r1 的水平），二是会被浏览器按 DPR 重采样
+     糊成柔光。PNG 是唯一能逐像素精确控制的手段，代价 18KB。
+
+   ★ 为什么 192px 的图配 `background-size: 96px`：
+     用户看的是 2x 屏。96 CSS px = 192 设备 px → 1 图像素正好 = 1 设备像素，
+     颗粒是锐的。若用 96px 的图铺 96px，2x 下每颗噪点会摊成 2×2 的柔块，
+     立刻退回"数码噪点"观感。
+
+   ★ 配方（生成脚本见 memory 记录，参数固定，勿随手改）：
+     底色 #f8f3e6；每通道独立高斯噪声，亮度 σ=0.80 阶；
+     蓝通道幅度 ×1.55（纸的"黄"在变，G-B 起伏天然大于 R-G）；
+     另撒 0.12% 概率的 3~8px 短纤维，走向偏纵向（抄纸流向）。
+
+   校验口径（定稿图 2x 真空白区 x470..900 / y8..32）：
+     定稿均值 247.3（含顶亮部）| 本版 248.0 243.0 230.0，全幅 240.3
+   ========================================================================== */
+:root {
+  /* 纸纹 = 192×192 的**逐像素白噪** PNG（同目录 paper-grain.png）。
+     不是 SVG feTurbulence —— 那是分形噪声、低频主导，放大是"云/海绵"，
+     永远不像纸。理由见本节末「为什么必须换掉 feTurbulence」。 */
+  --paper-tex: url("paper-grain.png");
+  --paper-flat: #f8f3e6;
+}
+
+/* 两张纸（历史页票身 / 票根）共用同一张纸。
+   ★ 首页是「目次」，没有纸片 —— 别再把这套 background 挂回 .choice-paper，
+     否则目录行会被铺成一条纸带。 */
+html body:is([data-view="trips"],[data-view="stamps"]) .hp-plate-paper,
+html body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper {
+  background-color: var(--paper-flat) !important;
+  background-image: var(--paper-tex) !important;
+  background-size: 96px 96px !important;
+  background-repeat: repeat !important;
+  background-position: 0 0 !important;
+  background-blend-mode: normal !important;
+  background-clip: border-box !important;
+  background-attachment: scroll !important;
+}
+/* 票根从自己的 0 起算，而票身已经铺了 516px（600 − 84）。
+   516 mod 480 = 36 → 票根要给 −36px 才能让接缝两侧是同一张纸的同一处。
+   漏这一句，接缝处会出现一条"换了张纸"的错位。 */
+html body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper {
+  background-position: -36px 0 !important;
+}
+
+/* 纸的切边：四条等重的中性细线（8 阶）。不是"顶受光 + 底沉边"那种打光 ——
+   四个方向一样重，眼睛读作"裁切边"，不会读出光源在哪。 */
+html body:is([data-view="trips"],[data-view="stamps"]) .hp-plate-paper::after,
+html body:is([data-view="trips"],[data-view="stamps"]) .hp-stub-paper::after {
+  background: none !important;
+  box-shadow: inset 0 0 0 1px rgba(78, 62, 40, .052) !important;
+  inset: 0 !important;
+}
+
+/* 孔环：一圈等重的中性暗环。去掉"左内壁受光"的白弧 —— 那就是打光。 */
+html body:is([data-view="trips"],[data-view="stamps"]) .hp-hole-ring {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5.2' height='5.75' viewBox='0 0 5.2 5.75'%3E%3Ccircle cx='2.6' cy='2.875' r='1.2' fill='none' stroke='%234b3a22' stroke-opacity='.38' stroke-width='.5'/%3E%3C/svg%3E")
+    0 0.9px / 100% var(--hp-pitch) repeat-y !important;
+}
+
+/* 页面底板：撤掉"顶白 .26 / 300px → 底棕 .04"那层纵向渐隐 —— 那就是打光。
+   只留点阵 + 一层很淡的颗粒，色值平铺。 */
+html body {
+  background-image:
+    radial-gradient(#1f1d1a0a 1px, transparent 1.1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .1 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+  background-size: 22px 22px, 140px 140px !important;
+  background-repeat: repeat, repeat !important;
+  background-attachment: fixed, fixed !important;
+}
+
+/* ============================================================
+   行程 · 一栏五筛
+   ------------------------------------------------------------
+   标签是一排文字，不是胶囊：选中只压一条细线、把字色压实。
+   一枚标签一种状态，所以列表里不再出现节头（点「已结束」还要先
+   读一行「已结束」，是同一句话说两遍）。
+   进行中的票在「全部」里被钉在筛选条下方（.trips-now），是整页
+   唯一的「现在」；到了自己那一栏就是一枚普通票。
+   0 张的标签压淡但保留位置 —— 顺序不能跳。
+   ============================================================ */
+/* 从首页「在路上」进来、而今天没有安排：一句就够 ——
+   它回答的是「今天」，往下的票才是「往后」。 */
+#trips-area .trips-today {
+  margin: 0 0 22px;
+  font-family: var(--hp-song, "Songti SC", serif);
+  font-size: 15px; font-weight: 600; letter-spacing: .16em; line-height: 1.4;
+  color: var(--hp-sub, #4a4741);
+}
+#trips-area .trips-today[hidden] { display: none; }
+
+#trips-area .trips-bar {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 18px;
+  margin: 0 0 30px; padding-bottom: 12px;
+  border-bottom: 1px solid rgba(126, 108, 76, .16);
+}
+#trips-area .trips-bar[hidden] { display: none; }
+#trips-area .trips-filters { display: flex; align-items: baseline; gap: 20px; }
+#trips-area .trips-filter {
+  position: relative;
+  background: none; border: 0; min-height: 0; padding: 0 0 7px;
+  font-family: var(--hp-sans, -apple-system, "PingFang SC", sans-serif);
+  font-size: 12px; letter-spacing: .16em; line-height: 1;
+  color: var(--hp-faint, #8b8476);
+  cursor: pointer; transition: color .2s;
+}
+#trips-area .trips-filter em {
+  font-style: normal; margin-left: 6px;
+  font-size: 9.5px; letter-spacing: .06em; font-variant-numeric: tabular-nums;
+  opacity: .62;
+}
+/* 一张都没有的标签：位置留着（顺序不能跳），字压到几乎只剩影子 */
+#trips-area .trips-filter.is-zero:not(.is-on) { opacity: .45; }
+#trips-area .trips-filter:hover { color: var(--hp-ink, #23211c); opacity: 1; }
+#trips-area .trips-filter.is-on { color: var(--hp-ink, #23211c); }
+/* 选中线用赭：一条 1px 的笔迹，不作色块 */
+#trips-area .trips-filter.is-on::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--accent, #b4553a);
+}
+#trips-area .trips-order {
+  background: none; border: 0; min-height: 0; padding: 0;
+  font-family: var(--hp-sans, -apple-system, "PingFang SC", sans-serif);
+  font-size: 10.5px; letter-spacing: .12em; white-space: nowrap;
+  color: var(--hp-faint, #8b8476); cursor: pointer; transition: color .2s;
+}
+#trips-area .trips-order[hidden] { display: none; }
+#trips-area .trips-order:hover { color: var(--accent, #b4553a); }
+
+/* 正在路上：一枚独立的票，不参与筛选与排序 */
+#trips-now { display: block; margin: 0 0 34px; }
+#trips-now[hidden] { display: none; }
+#trips-now .trips-now-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  margin: 0 0 14px;
+}
+#trips-now .trips-now-head b {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--hp-song, "Songti SC", serif);
+  font-size: 15px; font-weight: 600; letter-spacing: .18em;
+  color: var(--hp-ink, #23211c);
+}
+#trips-now .trips-now-head s {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent, #b4553a); transform: translateY(-1px);
+}
+/* 这枚票不印状态（标题已经说过一遍），把那一行的高度补回来，
+   票根四行字才和下面的票齐平 */
+#trips-now .hp-stub-paper { padding-top: 31px; }
+#trips-now .trips-now-head em {
+  font-style: normal;
+  font-family: var(--hp-sans, -apple-system, "PingFang SC", sans-serif);
+  font-size: 10.5px; letter-spacing: .14em; color: var(--hp-faint, #8b8476);
+}
+
+#trips-list .trips-group { display: block; margin: 0 0 30px; }
+#trips-list .trips-group[hidden] { display: none; }
+#trips-list .trips-group + .trips-group { margin-top: 38px; }
+#trips-list .trips-group:last-child { margin-bottom: 0; }
+#trips-list .trips-group.is-headless .trips-group-head { display: none; }
+#trips-list .trips-group-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 18px;
+  margin: 0 0 4px; padding-top: 13px;
+  border-top: 1px solid rgba(126, 108, 76, .18);
+}
+/* 第一节头顶是筛选条那根线：再画一根会读成一套错位的表格 */
+#trips-list .trips-group.is-first .trips-group-head { border-top: none; padding-top: 0; }
+#trips-list .trips-group-head b {
+  font-family: var(--hp-song, "Songti SC", serif);
+  font-size: 15px; font-weight: 600; letter-spacing: .18em;
+  color: var(--hp-ink, #23211c);
+}
+#trips-list .trips-group-head em {
+  font-style: normal;
+  font-family: var(--hp-sans, -apple-system, "PingFang SC", sans-serif);
+  font-size: 10.5px; letter-spacing: .14em;
+  color: var(--hp-faint, #8b8476);
+  text-align: right;
+}
+/* 「进行中」那一栏的票：票面右侧报「第 N 天」，和其他票同一个位置 */
+#trips-list [data-trips-group="active"] .hp-rec .hp-state {
+  color: var(--accent, #b4553a);
+}
+
+@media (max-width: 700px) {
+  #trips-area .trips-today { font-size: 14px; letter-spacing: .14em; margin-bottom: 18px; }
+  #trips-area .trips-bar {
+    gap: 8px; margin-bottom: 24px; padding-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  #trips-area .trips-filters { gap: 14px; }
+  #trips-area .trips-filter { font-size: 11px; letter-spacing: .1em; }
+  #trips-area .trips-filter em { margin-left: 4px; font-size: 9px; letter-spacing: .02em; }
+  /* 五枚标签已经占满一行，方向按钮落到第二行靠右，不跟标签抢位置 */
+  #trips-area .trips-order {
+    flex-basis: 100%; text-align: right;
+    font-size: 10px; letter-spacing: .08em;
+  }
+  #trips-now { margin-bottom: 26px; }
+  #trips-now .trips-now-head em { font-size: 10px; letter-spacing: .1em; }
+  #trips-list .trips-group { margin-bottom: 24px; }
+  #trips-list .trips-group + .trips-group { margin-top: 28px; }
+  #trips-list .trips-group-head { gap: 12px; }
+  #trips-list .trips-group-head b { font-size: 14px; letter-spacing: .14em; }
+  #trips-list .trips-group-head em { font-size: 10px; letter-spacing: .1em; }
+}
