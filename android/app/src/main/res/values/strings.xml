@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">任我行·实验版</string>
-    <string name="title_activity_main">任我行·实验版</string>
-    <string name="package_name">app.renwoxing.trip.lab</string>
-    <string name="custom_url_scheme">app.renwoxing.trip.lab</string>
+    <string name="app_name">任我行</string>
+    <string name="title_activity_main">任我行</string>
+    <string name="package_name">app.renwoxing.trip.mobile</string>
+    <string name="custom_url_scheme">app.renwoxing.trip.mobile</string>
 </resources>
